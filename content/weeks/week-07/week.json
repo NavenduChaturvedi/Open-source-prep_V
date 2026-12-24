@@ -1,0 +1,220 @@
+{
+  "week": 7,
+  "title": "Databases, SQL and Python Integration",
+  "theme": "Build RepoShelf, a SQLite-backed repository catalogue that imports, queries and exports GitHub repository data.",
+  "objectives": [
+    "Design a small relational schema from application requirements.",
+    "Write joins, aggregation, subqueries and useful filters.",
+    "Explain when constraints, indexes and transactions matter.",
+    "Connect Python to SQLite using the standard library.",
+    "Write safe parameterised queries and handle database errors.",
+    "Import JSON/CSV records idempotently and export query results.",
+    "Test database behaviour and explain your design trade-offs."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 43,
+      "title": "From Requirements to a Relational Schema",
+      "goal": "Translate application requirements into entities, relationships, keys and constraints.",
+      "activities": [
+        {
+          "id": "w07-d01-lesson",
+          "type": "lesson",
+          "title": "Day 1: lesson",
+          "minutes": 30,
+          "file": "weeks/week-07/day-01.md"
+        },
+        {
+          "id": "w07-d01-exercise",
+          "type": "exercise",
+          "title": "Day 1: guided and independent work",
+          "minutes": 45,
+          "file": "weeks/week-07/day-01.md"
+        },
+        {
+          "id": "w07-d01-review",
+          "type": "review",
+          "title": "Day 1: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-07/day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 44,
+      "title": "Querying for Answers: Joins, Aggregates and Subqueries",
+      "goal": "Write readable SQL queries using filtering, joins, aggregation and subqueries.",
+      "activities": [
+        {
+          "id": "w07-d02-lesson",
+          "type": "lesson",
+          "title": "Day 2: lesson",
+          "minutes": 30,
+          "file": "weeks/week-07/day-02.md"
+        },
+        {
+          "id": "w07-d02-exercise",
+          "type": "exercise",
+          "title": "Day 2: guided and independent work",
+          "minutes": 45,
+          "file": "weeks/week-07/day-02.md"
+        },
+        {
+          "id": "w07-d02-review",
+          "type": "review",
+          "title": "Day 2: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-07/day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 45,
+      "title": "Transactions, Integrity and Indexes",
+      "goal": "Use transactions, constraints and indexes safely and inspect query plans.",
+      "activities": [
+        {
+          "id": "w07-d03-lesson",
+          "type": "lesson",
+          "title": "Day 3: lesson",
+          "minutes": 30,
+          "file": "weeks/week-07/day-03.md"
+        },
+        {
+          "id": "w07-d03-exercise",
+          "type": "exercise",
+          "title": "Day 3: guided and independent work",
+          "minutes": 45,
+          "file": "weeks/week-07/day-03.md"
+        },
+        {
+          "id": "w07-d03-review",
+          "type": "review",
+          "title": "Day 3: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-07/day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 46,
+      "title": "Python and SQLite: A Clean Database Layer",
+      "goal": "Connect Python to SQLite with a clean database layer and parameterised SQL.",
+      "activities": [
+        {
+          "id": "w07-d04-lesson",
+          "type": "lesson",
+          "title": "Day 4: lesson",
+          "minutes": 30,
+          "file": "weeks/week-07/day-04.md"
+        },
+        {
+          "id": "w07-d04-exercise",
+          "type": "exercise",
+          "title": "Day 4: guided and independent work",
+          "minutes": 45,
+          "file": "weeks/week-07/day-04.md"
+        },
+        {
+          "id": "w07-d04-review",
+          "type": "review",
+          "title": "Day 4: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-07/day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 47,
+      "title": "JSON/CSV Imports, Validation and Export",
+      "goal": "Validate and import JSON/CSV data idempotently and export query results.",
+      "activities": [
+        {
+          "id": "w07-d05-lesson",
+          "type": "lesson",
+          "title": "Day 5: lesson",
+          "minutes": 30,
+          "file": "weeks/week-07/day-05.md"
+        },
+        {
+          "id": "w07-d05-exercise",
+          "type": "exercise",
+          "title": "Day 5: guided and independent work",
+          "minutes": 45,
+          "file": "weeks/week-07/day-05.md"
+        },
+        {
+          "id": "w07-d05-review",
+          "type": "review",
+          "title": "Day 5: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-07/day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 48,
+      "title": "Testing Database Code",
+      "goal": "Test database constraints, transactions, imports and queries with isolated fixtures.",
+      "activities": [
+        {
+          "id": "w07-d06-lesson",
+          "type": "lesson",
+          "title": "Day 6: lesson",
+          "minutes": 30,
+          "file": "weeks/week-07/day-06.md"
+        },
+        {
+          "id": "w07-d06-exercise",
+          "type": "exercise",
+          "title": "Day 6: guided and independent work",
+          "minutes": 45,
+          "file": "weeks/week-07/day-06.md"
+        },
+        {
+          "id": "w07-d06-review",
+          "type": "review",
+          "title": "Day 6: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-07/day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 49,
+      "title": "RepoShelf Integration and Weekly Assessment",
+      "goal": "Integrate RepoShelf end to end, review the result and complete the weekly assessment.",
+      "activities": [
+        {
+          "id": "w07-d07-lesson",
+          "type": "lesson",
+          "title": "Day 7: lesson",
+          "minutes": 30,
+          "file": "weeks/week-07/day-07.md"
+        },
+        {
+          "id": "w07-d07-exercise",
+          "type": "exercise",
+          "title": "Day 7: guided and independent work",
+          "minutes": 20,
+          "file": "weeks/week-07/day-07.md"
+        },
+        {
+          "id": "w07-d07-review",
+          "type": "review",
+          "title": "Day 7: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-07/day-07.md"
+        },
+        {
+          "id": "w07-d07-quiz",
+          "type": "quiz",
+          "title": "Week 7 assessment",
+          "minutes": 25,
+          "quiz": "weeks/week-07/quiz-week-07.json"
+        }
+      ]
+    }
+  ]
+}

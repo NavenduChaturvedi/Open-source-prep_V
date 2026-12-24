@@ -1,0 +1,362 @@
+(function () {
+  "use strict";
+
+  var A = window.Academy;
+  var root = document.getElementById("settings-root");
+  if (!A || !root) return;
+
+  var state = {
+    programme: null,
+    startDate: null,
+    health: null,
+    saving: false
+  };
+
+  function plural(count, singular, pluralWord) {
+    return count === 1 ? singular : (pluralWord || singular + "s");
+  }
+
+  function statusLabel(status) {
+    if (status === "active") return "Active schedule";
+    if (status === "before_start") return "Before start";
+    if (status === "after_end") return "After schedule";
+    return "Schedule";
+  }
+
+  function statusPillClass(status) {
+    if (status === "active") return "status-pill--active";
+    if (status === "before_start") return "status-pill--before";
+    if (status === "after_end") return "status-pill--after";
+    return "status-pill--neutral";
+  }
+
+  function renderScheduleInner(today, error) {
+    var heading =
+      '<h2 id="schedule-title">Current schedule</h2>' +
+      "<p>Live summary from your saved start date and today's date.</p>";
+
+    if (!state.startDate) {
+      return (
+        heading +
+        '<div class="schedule-status-row"><span class="status-pill status-pill--neutral">Not scheduled</span></div>' +
+        '<div style="margin-top:14px">' +
+        A.emptyStateHtml({
+          icon: "calendar",
+          title: "No start date is set",
+          message: "Choose a start date above to activate the 84-day schedule and see today's planned activities.",
+          actionHtml: '<button type="button" class="btn btn-secondary btn-sm" id="focus-start-date">Choose a start date</button>'
+        }) +
+        "</div>"
+      );
+    }
+
+    if (error) {
+      return (
+        heading +
+        '<div class="schedule-status-row"><span class="status-pill status-pill--failed">Unavailable</span></div>' +
+        '<div class="notice notice--warning" style="margin-top:13px"><div>Schedule could not be loaded: ' +
+        A.escapeHtml(error.message || "request failed") +
+        ' <button type="button" class="btn btn-secondary btn-sm" data-action="refresh-schedule" style="margin-left:8px">Retry</button></div></div>'
+      );
+    }
+
+    if (!today) {
+      return heading + A.emptyStateHtml({ icon: "calendar", title: "No schedule data", message: "Refresh the page to load the current schedule." });
+    }
+
+    var facts =
+      '<div class="schedule-facts">' +
+      '<div class="schedule-fact"><span>Start date</span><strong>' + A.escapeHtml(A.formatDateOnly(today.start_date)) + "</strong></div>" +
+      '<div class="schedule-fact"><span>Today</span><strong>' + A.escapeHtml(A.formatDateOnly(today.date)) + "</strong></div>" +
+      '<div class="schedule-fact"><span>Current position</span><strong>' +
+      (today.status === "active" && today.day_number
+        ? "Day " + today.day_number + " of 84"
+        : today.status === "before_start"
+          ? "Not started yet"
+          : today.status === "after_end"
+            ? "84-day window complete"
+            : "—") +
+      "</strong></div>" +
+      '<div class="schedule-fact"><span>Projected finish</span><strong>' +
+      A.escapeHtml(A.formatDateOnly(A.addDaysToDateString(today.start_date, 83), "short")) +
+      "</strong></div>" +
+      "</div>";
+
+    var body = "";
+    if (today.status === "before_start") {
+      body =
+        '<div class="schedule-day">' +
+        '<div class="notice notice--info"><div><strong>Before the start date.</strong> Day 1 begins on ' +
+        A.escapeHtml(A.formatDateOnly(today.start_date)) +
+        ". You can preview Week 1 until the schedule starts.</div></div>" +
+        '<div class="today-actions"><a class="btn btn-secondary btn-sm" href="/weeks/1">Preview Week 1</a></div>' +
+        "</div>";
+    } else if (today.status === "after_end") {
+      body =
+        '<div class="schedule-day">' +
+        '<div class="notice notice--info"><div><strong>The 84-day schedule has ended.</strong> Your completed work and quiz attempts are still available to revisit.</div></div>' +
+        '<div class="today-actions"><a class="btn btn-secondary btn-sm" href="/">Open dashboard</a><a class="btn btn-secondary btn-sm" href="/progress">Review progress</a></div>' +
+        "</div>";
+    } else if (today.status === "active" && today.day) {
+      var day = today.day;
+      var isReady = day.week_status === "ready";
+      var progress = day.progress || { completed: 0, available: 0, percent: 0 };
+      var activities = (day.activities || []).length
+        ? '<div class="activity-list">' + day.activities.map(function (activity) {
+            return A.activityRow(activity, { unavailableLabel: "Outline" });
+          }).join("") + "</div>"
+        : A.emptyStateHtml({ icon: "list", title: "No activities scheduled", message: "There are no activities planned for today." });
+      body =
+        (isReady
+          ? ""
+          : '<div class="notice notice--warning" style="margin-top:13px">This week is still an outline. Scheduled activities are not yet available.</div>') +
+        '<div class="schedule-day">' +
+        '<div class="chip-row" style="margin-bottom:8px">' +
+        '<span class="chip chip--lesson">Week ' + day.week + "</span>" +
+        '<span class="chip">Day ' + day.day + "</span>" +
+        '<span class="chip">' + A.escapeHtml(A.formatMinutes(day.planned_minutes) || "") + " planned</span>" +
+        "</div>" +
+        "<h3>" + A.escapeHtml(day.title) + "</h3>" +
+        "<p>" + A.escapeHtml(day.goal || "") + "</p>" +
+        activities +
+        (isReady
+          ? '<div class="progress-wrap" style="margin-top:14px">' +
+            "<div class=\"progress-row\"><span>Today's progress</span><strong>" +
+            A.formatNumber(progress.completed) + " / " + A.formatNumber(progress.available) + " complete</strong></div>" +
+            A.progressBar(progress.percent || 0, { thin: true, label: "Today's progress", variant: "sage" }) +
+            "</div>"
+          : "") +
+        '<div class="today-actions">' +
+        '<a class="btn btn-secondary btn-sm" href="/weeks/' + day.week + '">Open Week ' + day.week + "</a>" +
+        '<a class="btn btn-secondary btn-sm" href="/">Dashboard</a>' +
+        "</div>" +
+        "</div>";
+    } else {
+      body = '<div class="notice notice--info" style="margin-top:13px">No day is scheduled for today\'s date.</div>';
+    }
+
+    return (
+      heading +
+      '<div class="schedule-status-row"><span class="status-pill ' + statusPillClass(today.status) + '">' +
+      A.escapeHtml(statusLabel(today.status)) + "</span>" +
+      '<span class="chip">' + A.escapeHtml(A.formatDateOnly(today.date)) + "</span></div>" +
+      facts +
+      body
+    );
+  }
+
+  function renderScheduleError(error) {
+    return renderScheduleInner(null, error);
+  }
+
+  async function refreshSchedule() {
+    var card = document.getElementById("schedule-card");
+    if (!card) return;
+    if (!state.startDate) {
+      card.innerHTML = renderScheduleInner(null, null);
+      bindScheduleEmptyAction();
+      return;
+    }
+    card.innerHTML = A.loadingHtml("Loading schedule…");
+    try {
+      var today = await A.api.get("/api/today");
+      card.innerHTML = renderScheduleInner(today, null);
+    } catch (error) {
+      card.innerHTML = renderScheduleError(error);
+    }
+  }
+
+  function bindScheduleEmptyAction() {
+    var focusButton = document.getElementById("focus-start-date");
+    if (focusButton) {
+      focusButton.addEventListener("click", function () {
+        var input = document.getElementById("start-date-input");
+        if (input) input.focus();
+      });
+    }
+  }
+
+  function renderInfoCard(programme, health) {
+    var weeks = programme.weeks || [];
+    var readyWeeks = weeks.filter(function (week) { return week.status === "ready"; }).length;
+    var outlineWeeks = weeks.length - readyWeeks;
+    var apiHealthy = health && health.status === "ok";
+
+    return (
+      '<section class="card info-card" aria-labelledby="app-info-title">' +
+      '<h2 id="app-info-title">Application information</h2>' +
+      "<p>" + A.escapeHtml(programme.description || "") + "</p>" +
+      '<ul class="info-list">' +
+      "<li><span>Programme</span><strong>" + A.escapeHtml(programme.title) + "</strong></li>" +
+      "<li><span>Format</span><strong>" + A.formatNumber(programme.total_weeks) + " weeks · " + A.formatNumber(programme.days_per_week) + " days per week</strong></li>" +
+      "<li><span>Daily study target</span><strong>" + A.escapeHtml(A.formatMinutes(programme.daily_minutes)) + "</strong></li>" +
+      "<li><span>Ready weeks</span><strong>" + A.formatNumber(readyWeeks) + " of " + A.formatNumber(weeks.length) + "</strong></li>" +
+      "<li><span>Outline weeks</span><strong>" + A.formatNumber(outlineWeeks) + "</strong></li>" +
+      "<li><span>API health</span><strong>" + (apiHealthy ? "OK" : "Unavailable") + "</strong></li>" +
+      "<li><span>Storage</span><strong>Local SQLite on this device</strong></li>" +
+      "</ul>" +
+      '<div class="notice notice--info local-note">This is a single-learner, local-first workspace. There is no account, cloud sync or telemetry, and curriculum content stays in local files.</div>' +
+      "</section>"
+    );
+  }
+
+  function renderPage(programme, startDate, health) {
+    var readyWeeks = (programme.weeks || []).filter(function (week) { return week.status === "ready"; }).length;
+    var totalWeeks = (programme.weeks || []).length;
+
+    root.innerHTML =
+      '<div class="settings-grid">' +
+      '<div class="settings-column">' +
+      '<section class="card form-card" aria-labelledby="start-date-title">' +
+      '<h2 id="start-date-title">Programme start date</h2>' +
+      "<p>Set the day your 84-day schedule begins. You can change it at any time without losing completed activities or quiz attempts.</p>" +
+      '<form class="settings-form" id="start-date-form" novalidate>' +
+      '<div class="form-field">' +
+      '<label for="start-date-input">Start date</label>' +
+      '<input class="form-control" type="date" id="start-date-input" name="start_date" required value="' +
+      A.escapeHtml(startDate || "") +
+      '" aria-describedby="start-date-hint start-date-message">' +
+      '<p class="form-hint" id="start-date-hint">Changing the start date only shifts the schedule. Completed activities and quiz attempts are kept.</p>' +
+      "</div>" +
+      '<div class="form-actions">' +
+      '<button type="submit" class="btn btn-primary" id="start-date-submit">Save start date</button>' +
+      '<span class="chip" id="start-date-current-chip">' + (startDate ? "Current: " + A.escapeHtml(A.formatDateOnly(startDate, "short")) : "Not set") + "</span>" +
+      "</div>" +
+      '<p class="inline-message" id="start-date-message" role="status" aria-live="polite" hidden></p>' +
+      "</form>" +
+      "</section>" +
+      '<section class="card schedule-card" id="schedule-card" aria-labelledby="schedule-title">' +
+      A.loadingHtml("Loading schedule…") +
+      "</section>" +
+      "</div>" +
+      '<div class="settings-column">' +
+      renderInfoCard(programme, health) +
+      "</div>" +
+      "</div>";
+
+    var form = document.getElementById("start-date-form");
+    var input = document.getElementById("start-date-input");
+    var submit = document.getElementById("start-date-submit");
+    var messageEl = document.getElementById("start-date-message");
+
+    function showMessage(text, type) {
+      if (!messageEl) return;
+      messageEl.className = "inline-message " + (type === "error" ? "inline-message--error" : "inline-message--success");
+      messageEl.textContent = text;
+      messageEl.hidden = false;
+    }
+
+    function clearMessage() {
+      if (!messageEl) return;
+      messageEl.hidden = true;
+      messageEl.textContent = "";
+    }
+
+    if (form) {
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (state.saving) return;
+        clearMessage();
+
+        var value = input ? input.value.trim() : "";
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+          showMessage("Choose a valid start date before saving.", "error");
+          if (input) input.focus();
+          return;
+        }
+
+        state.saving = true;
+        if (submit) {
+          submit.disabled = true;
+          submit.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Saving…</span>';
+        }
+        if (input) input.disabled = true;
+
+        try {
+          var result = await A.api.put("/api/settings/start-date", { start_date: value });
+          state.startDate = result.start_date;
+          state.programme.start_date = result.start_date;
+          if (input) input.value = result.start_date;
+          var currentChip = document.getElementById("start-date-current-chip");
+          if (currentChip) currentChip.textContent = "Current: " + A.formatDateOnly(result.start_date, "short");
+          showMessage("Start date saved. Your completed activities and quiz attempts were not changed.", "success");
+          A.showToast("Start date saved. Your progress was preserved.", "success");
+          state.saving = false;
+          if (submit) {
+            submit.disabled = false;
+            submit.innerHTML = "Save start date";
+          }
+          if (input) input.disabled = false;
+          await refreshSchedule();
+        } catch (error) {
+          var failure = error && error.message ? error.message : "The start date could not be saved.";
+          showMessage(failure, "error");
+          A.showToast(failure, "error");
+        } finally {
+          state.saving = false;
+          if (submit) {
+            submit.disabled = false;
+            submit.innerHTML = "Save start date";
+          }
+          if (input) input.disabled = false;
+        }
+      });
+    }
+
+    if (!startDate) {
+      var scheduleCard = document.getElementById("schedule-card");
+      if (scheduleCard) {
+        scheduleCard.innerHTML = renderScheduleInner(null, null);
+        bindScheduleEmptyAction();
+      }
+    } else {
+      refreshSchedule();
+    }
+  }
+
+  async function loadSettings() {
+    A.setLoading(root, "Loading settings…");
+    try {
+      var results = await Promise.allSettled([
+        A.api.get("/api/programme"),
+        A.api.get("/api/settings/start-date"),
+        A.api.get("/api/health")
+      ]);
+      if (results[0].status !== "fulfilled") throw results[0].reason;
+
+      var programme = results[0].value;
+      var startDate = programme.start_date || null;
+      if (results[1].status === "fulfilled") {
+        startDate = results[1].value.start_date || null;
+      }
+      var health = results[2].status === "fulfilled" ? results[2].value : null;
+
+      state.programme = programme;
+      state.startDate = startDate;
+      state.health = health;
+      state.saving = false;
+      renderPage(programme, startDate, health);
+    } catch (error) {
+      root.innerHTML = A.errorStateHtml({
+        title: "Settings could not be loaded",
+        message: error && error.message ? error.message : "The settings data could not be loaded.",
+        retry: true,
+        backHref: "/",
+        backLabel: "Back to dashboard"
+      });
+    }
+  }
+
+  root.addEventListener("click", function (event) {
+    if (!event.target.closest) return;
+    var refresh = event.target.closest('[data-action="refresh-schedule"]');
+    if (refresh) {
+      refreshSchedule();
+      return;
+    }
+    var retry = event.target.closest("[data-retry]");
+    if (retry) loadSettings();
+  });
+
+  loadSettings();
+})();

@@ -1,0 +1,205 @@
+{
+  "week": 9,
+  "id": "week-09",
+  "title": "From Issue to Contribution",
+  "status": "ready",
+  "global_day_start": 57,
+  "global_day_end": 63,
+  "duration_minutes_per_day": 90,
+  "overview": "overview.md",
+  "revision": "revision.md",
+  "resources": "resources.md",
+  "days": [
+    {
+      "day": 1,
+      "global_day": 57,
+      "title": "Issue Triage: Is This a Good Task?"
+    },
+    {
+      "day": 2,
+      "global_day": 58,
+      "title": "Reproduction: Turn a Report into Evidence"
+    },
+    {
+      "day": 3,
+      "global_day": 59,
+      "title": "From Reproduction to a Regression Test"
+    },
+    {
+      "day": 4,
+      "global_day": 60,
+      "title": "Make the Smallest Correct Change"
+    },
+    {
+      "day": 5,
+      "global_day": 61,
+      "title": "Validation: Run the Right Checks"
+    },
+    {
+      "day": 6,
+      "global_day": 62,
+      "title": "Write a Pull Request Maintainers Can Review"
+    },
+    {
+      "day": 7,
+      "global_day": 63,
+      "title": "Contribution Simulation and Retrospective"
+    }
+  ],
+  "activities": [
+    {
+      "id": "w09-d01-lesson",
+      "type": "lesson",
+      "title": "Day 1: lesson",
+      "minutes": 30,
+      "file": "day-01.md"
+    },
+    {
+      "id": "w09-d01-exercise",
+      "type": "exercise",
+      "title": "Day 1: contribution work",
+      "minutes": 45,
+      "file": "day-01.md"
+    },
+    {
+      "id": "w09-d01-review",
+      "type": "review",
+      "title": "Day 1: exit check and evidence",
+      "minutes": 15,
+      "file": "day-01.md"
+    },
+    {
+      "id": "w09-d02-lesson",
+      "type": "lesson",
+      "title": "Day 2: lesson",
+      "minutes": 30,
+      "file": "day-02.md"
+    },
+    {
+      "id": "w09-d02-exercise",
+      "type": "exercise",
+      "title": "Day 2: contribution work",
+      "minutes": 45,
+      "file": "day-02.md"
+    },
+    {
+      "id": "w09-d02-review",
+      "type": "review",
+      "title": "Day 2: exit check and evidence",
+      "minutes": 15,
+      "file": "day-02.md"
+    },
+    {
+      "id": "w09-d03-lesson",
+      "type": "lesson",
+      "title": "Day 3: lesson",
+      "minutes": 30,
+      "file": "day-03.md"
+    },
+    {
+      "id": "w09-d03-exercise",
+      "type": "exercise",
+      "title": "Day 3: contribution work",
+      "minutes": 45,
+      "file": "day-03.md"
+    },
+    {
+      "id": "w09-d03-review",
+      "type": "review",
+      "title": "Day 3: exit check and evidence",
+      "minutes": 15,
+      "file": "day-03.md"
+    },
+    {
+      "id": "w09-d04-lesson",
+      "type": "lesson",
+      "title": "Day 4: lesson",
+      "minutes": 30,
+      "file": "day-04.md"
+    },
+    {
+      "id": "w09-d04-exercise",
+      "type": "exercise",
+      "title": "Day 4: contribution work",
+      "minutes": 45,
+      "file": "day-04.md"
+    },
+    {
+      "id": "w09-d04-review",
+      "type": "review",
+      "title": "Day 4: exit check and evidence",
+      "minutes": 15,
+      "file": "day-04.md"
+    },
+    {
+      "id": "w09-d05-lesson",
+      "type": "lesson",
+      "title": "Day 5: lesson",
+      "minutes": 30,
+      "file": "day-05.md"
+    },
+    {
+      "id": "w09-d05-exercise",
+      "type": "exercise",
+      "title": "Day 5: contribution work",
+      "minutes": 45,
+      "file": "day-05.md"
+    },
+    {
+      "id": "w09-d05-review",
+      "type": "review",
+      "title": "Day 5: exit check and evidence",
+      "minutes": 15,
+      "file": "day-05.md"
+    },
+    {
+      "id": "w09-d06-lesson",
+      "type": "lesson",
+      "title": "Day 6: lesson",
+      "minutes": 30,
+      "file": "day-06.md"
+    },
+    {
+      "id": "w09-d06-exercise",
+      "type": "exercise",
+      "title": "Day 6: contribution work",
+      "minutes": 45,
+      "file": "day-06.md"
+    },
+    {
+      "id": "w09-d06-review",
+      "type": "review",
+      "title": "Day 6: exit check and evidence",
+      "minutes": 15,
+      "file": "day-06.md"
+    },
+    {
+      "id": "w09-d07-lesson",
+      "type": "lesson",
+      "title": "Day 7: lesson",
+      "minutes": 30,
+      "file": "day-07.md"
+    },
+    {
+      "id": "w09-d07-exercise",
+      "type": "exercise",
+      "title": "Day 7: contribution work",
+      "minutes": 45,
+      "file": "day-07.md"
+    },
+    {
+      "id": "w09-d07-review",
+      "type": "review",
+      "title": "Day 7: exit check and evidence",
+      "minutes": 15,
+      "file": "day-07.md"
+    },
+    {
+      "id": "w09-quiz",
+      "type": "quiz",
+      "title": "Week 9 assessment",
+      "minutes": 0,
+      "quiz": "quiz-week-09.json"
+    }
+  ]
+}

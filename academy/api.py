@@ -1,0 +1,526 @@
+"""JSON API for programme retrieval, scheduling, learning progress and quizzes."""
+
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path, PurePosixPath
+
+from flask import Blueprint, current_app, jsonify, request
+
+from . import db, learning, quiz
+from .content import (
+    DAYS_PER_WEEK,
+    TOTAL_DAYS,
+    Activity,
+    ContentValidationError,
+    Day,
+    Programme,
+    Week,
+    load_programme,
+)
+
+api = Blueprint("api", __name__, url_prefix="/api")
+
+
+class ApiError(Exception):
+    """An expected API error with a stable code and HTTP status."""
+
+    def __init__(self, status_code: int, code: str, message: str):
+        super().__init__(message)
+        self.status_code = status_code
+        self.code = code
+
+
+@api.errorhandler(ApiError)
+def handle_api_error(error: ApiError):
+    return (
+        jsonify({"error": {"code": error.code, "message": str(error)}}),
+        error.status_code,
+    )
+
+
+def _get_programme() -> Programme:
+    cached = current_app.extensions.get("academy_programme")
+    if cached is not None:
+        return cached
+    try:
+        programme = load_programme(current_app.config["CONTENT_DIR"])
+    except ContentValidationError as exc:
+        raise ApiError(
+            503,
+            "content_unavailable",
+            "The curriculum content could not be loaded.",
+        ) from exc
+    current_app.extensions["academy_programme"] = programme
+    return programme
+
+
+def _read_markdown(relative_path: str) -> str:
+    root = Path(current_app.config["CONTENT_DIR"]).resolve()
+    relative = PurePosixPath(relative_path)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ApiError(503, "content_unavailable", "Invalid content path.")
+    full_path = (root / Path(*relative.parts)).resolve()
+    if not full_path.is_relative_to(root):
+        raise ApiError(503, "content_unavailable", "Invalid content path.")
+    try:
+        return full_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise ApiError(
+            503,
+            "content_unavailable",
+            "The activity content file could not be read.",
+        ) from exc
+
+
+def _require_start_date() -> date:
+    start_date = learning.get_start_date(db.get_db())
+    if start_date is None:
+        raise ApiError(
+            409,
+            "start_date_not_set",
+            "Set the programme start date before requesting a schedule.",
+        )
+    return start_date
+
+
+def _request_date() -> date:
+    raw = request.args.get("date")
+    if raw is None:
+        return date.today()
+    try:
+        return learning.parse_iso_date(raw, field="date")
+    except ValueError as exc:
+        raise ApiError(400, "invalid_date", str(exc)) from exc
+
+
+def _json_object() -> dict[str, object]:
+    if not request.is_json:
+        raise ApiError(400, "invalid_json", "Request body must be a JSON object.")
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        raise ApiError(400, "invalid_json", "Request body must be a JSON object.")
+    return data
+
+
+def _submission_key(data: dict[str, object]) -> str | None:
+    body_key: str | None = None
+    if "submission_id" in data:
+        value = data["submission_id"]
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+            or len(value.strip()) > 200
+        ):
+            raise ApiError(
+                400,
+                "invalid_request",
+                "'submission_id' must be a non-empty string of at most 200 "
+                "characters.",
+            )
+        body_key = value.strip()
+
+    header_key = request.headers.get("Idempotency-Key")
+    if header_key is not None:
+        header_key = header_key.strip()
+        if not header_key or len(header_key) > 200:
+            raise ApiError(
+                400,
+                "invalid_request",
+                "Idempotency-Key must be a non-empty string of at most 200 "
+                "characters.",
+            )
+        if body_key is not None and body_key != header_key:
+            raise ApiError(
+                400,
+                "invalid_request",
+                "'submission_id' and Idempotency-Key must match when both are "
+                "provided.",
+            )
+        return header_key
+    return body_key
+
+
+def _activity_payload(
+    programme: Programme,
+    activity: Activity,
+    completed: dict[str, str],
+) -> dict[str, object]:
+    available = learning.is_activity_available(programme, activity)
+    completed_at = learning.activity_completed_at(programme, activity, completed)
+    quiz = activity.quiz
+    quiz_payload = None
+    if quiz is not None:
+        # Never expose quiz questions, answer keys or explanations here.
+        quiz_payload = {
+            "id": quiz.id,
+            "title": quiz.title,
+            "pass_percentage": quiz.pass_percentage,
+            "question_count": len(quiz.questions),
+        }
+    return {
+        "id": activity.id,
+        "type": activity.type,
+        "title": activity.title,
+        "minutes": activity.minutes,
+        "week": activity.week,
+        "day": activity.day,
+        "available": available,
+        "completed": completed_at is not None,
+        "completed_at": completed_at,
+        "file": activity.file,
+        "quiz": quiz_payload,
+        "project_id": activity.project_id,
+        "milestone_id": activity.milestone_id,
+    }
+
+
+def _progress(activities: list[dict[str, object]]) -> dict[str, int]:
+    total = len(activities)
+    available = sum(1 for item in activities if item["available"])
+    completed = sum(1 for item in activities if item["completed"])
+    return {
+        "completed": completed,
+        "available": available,
+        "total": total,
+        "percent": learning.completion_percent(completed, total),
+    }
+
+
+def _day_payload(
+    programme: Programme,
+    week: Week,
+    day: Day,
+    completed: dict[str, str],
+) -> dict[str, object]:
+    activities = [
+        _activity_payload(programme, activity, completed)
+        for activity in day.activities
+    ]
+    return {
+        "day": day.day,
+        "week": week.week,
+        "week_status": week.status,
+        "title": day.title,
+        "goal": day.goal,
+        "planned_minutes": day.planned_minutes,
+        "activities": activities,
+        "progress": _progress(activities),
+    }
+
+
+def _week_payload(
+    programme: Programme,
+    week: Week,
+    completed: dict[str, str],
+) -> dict[str, object]:
+    days = [
+        _day_payload(programme, week, day, completed) for day in week.days
+    ]
+    all_activities = [
+        activity
+        for day in days
+        for activity in day["activities"]  # type: ignore[union-attr]
+    ]
+    return {
+        "week": week.week,
+        "title": week.title,
+        "theme": week.theme,
+        "objectives": list(week.objectives),
+        "status": week.status,
+        "is_ready": week.is_ready,
+        "days": days,
+        "progress": _progress(all_activities),
+    }
+
+
+def _programme_payload(
+    programme: Programme,
+    start_date: date | None,
+    completed: dict[str, str],
+) -> dict[str, object]:
+    weeks: list[dict[str, object]] = []
+    for week in programme.weeks:
+        activities = [
+            _activity_payload(programme, activity, completed)
+            for day in week.days
+            for activity in day.activities
+        ]
+        weeks.append(
+            {
+                "week": week.week,
+                "title": week.title,
+                "theme": week.theme,
+                "status": week.status,
+                "is_ready": week.is_ready,
+                "objectives": list(week.objectives),
+                "day_start": week.days[0].day,
+                "day_end": week.days[-1].day,
+                "progress": _progress(activities),
+            }
+        )
+
+    projects = [
+        {
+            "id": project["id"],
+            "title": project["title"],
+            "progress": project["progress"],
+        }
+        for project in learning.project_progress(programme, completed)
+    ]
+    return {
+        "id": programme.id,
+        "title": programme.title,
+        "description": programme.description,
+        "total_weeks": programme.total_weeks,
+        "days_per_week": programme.days_per_week,
+        "daily_minutes": programme.daily_minutes,
+        "start_date": start_date.isoformat() if start_date else None,
+        "weeks": weeks,
+        "projects": projects,
+    }
+
+
+@api.get("/programme")
+def get_programme():
+    programme = _get_programme()
+    connection = db.get_db()
+    start_date = learning.get_start_date(connection)
+    completed = learning.completed_activity_map(connection)
+    return jsonify(_programme_payload(programme, start_date, completed))
+
+
+@api.get("/weeks/<int:week_number>")
+def get_week(week_number: int):
+    programme = _get_programme()
+    if week_number < 1 or week_number > len(programme.weeks):
+        raise ApiError(404, "week_not_found", f"Unknown week '{week_number}'")
+    week = programme.weeks[week_number - 1]
+    completed = learning.completed_activity_map(db.get_db())
+    return jsonify(_week_payload(programme, week, completed))
+
+
+@api.get("/days/<int:day_number>")
+def get_day(day_number: int):
+    programme = _get_programme()
+    if day_number < 1 or day_number > TOTAL_DAYS:
+        raise ApiError(404, "day_not_found", f"Unknown day '{day_number}'")
+    week = programme.weeks[(day_number - 1) // DAYS_PER_WEEK]
+    day = week.days[(day_number - 1) % DAYS_PER_WEEK]
+    completed = learning.completed_activity_map(db.get_db())
+    return jsonify(_day_payload(programme, week, day, completed))
+
+
+@api.get("/activities/<activity_id>")
+def get_activity(activity_id: str):
+    programme = _get_programme()
+    found = learning.find_activity(programme, activity_id)
+    if found is None:
+        raise ApiError(
+            404, "activity_not_found", f"Unknown activity '{activity_id}'"
+        )
+    week, _day, activity = found
+    completed = learning.completed_activity_map(db.get_db())
+    payload = _activity_payload(programme, activity, completed)
+    content = None
+    if week.is_ready and activity.file is not None:
+        content = _read_markdown(activity.file)
+    payload["content"] = content
+    return jsonify(payload)
+
+
+@api.get("/settings/start-date")
+def read_start_date():
+    start_date = learning.get_start_date(db.get_db())
+    return jsonify({"start_date": start_date.isoformat() if start_date else None})
+
+
+@api.put("/settings/start-date")
+def update_start_date():
+    data = _json_object()
+    unknown = sorted(set(data) - {"start_date"})
+    if unknown:
+        raise ApiError(
+            400,
+            "invalid_request",
+            f"Unknown field(s): {', '.join(unknown)}",
+        )
+    if "start_date" not in data:
+        raise ApiError(400, "invalid_request", "'start_date' is required.")
+    try:
+        start_date = learning.set_start_date(db.get_db(), data["start_date"])
+    except ValueError as exc:
+        raise ApiError(400, "invalid_start_date", str(exc)) from exc
+    return jsonify({"start_date": start_date.isoformat()})
+
+
+@api.get("/today")
+def get_today():
+    programme = _get_programme()
+    connection = db.get_db()
+    start_date = _require_start_date()
+    on_date = _request_date()
+    schedule = learning.resolve_schedule(programme, start_date, on_date)
+    day_payload = None
+    if schedule.day is not None and schedule.week is not None:
+        completed = learning.completed_activity_map(connection)
+        day_payload = _day_payload(
+            programme, schedule.week, schedule.day, completed
+        )
+    return jsonify(
+        {
+            "date": on_date.isoformat(),
+            "start_date": start_date.isoformat(),
+            "status": schedule.status,
+            "day_number": schedule.day_number,
+            "day": day_payload,
+        }
+    )
+
+
+@api.get("/catch-up")
+def get_catch_up():
+    programme = _get_programme()
+    connection = db.get_db()
+    start_date = _require_start_date()
+    on_date = _request_date()
+    current_day = learning.scheduled_day_number(start_date, on_date)
+    through_day = min(max(current_day - 1, 0), TOTAL_DAYS)
+    items = learning.catch_up_activities(
+        connection, programme, start_date, on_date
+    )
+    completed = learning.completed_activity_map(connection)
+    activities = [
+        {
+            "day_title": item.day.title,
+            **_activity_payload(programme, item.activity, completed),
+        }
+        for item in items
+    ]
+    return jsonify(
+        {
+            "date": on_date.isoformat(),
+            "start_date": start_date.isoformat(),
+            "through_day": through_day,
+            "count": len(activities),
+            "activities": activities,
+        }
+    )
+
+
+@api.post("/activities/<activity_id>/complete")
+def complete_activity(activity_id: str):
+    programme = _get_programme()
+    connection = db.get_db()
+    try:
+        _week, _day, activity, completed_at, _created = learning.complete_activity(
+            connection, programme, activity_id
+        )
+    except learning.ActivityNotFoundError as exc:
+        raise ApiError(404, "activity_not_found", str(exc)) from exc
+    except learning.QuizActivityRequiresSubmissionError as exc:
+        raise ApiError(409, "quiz_submission_required", str(exc)) from exc
+    except learning.ActivityNotCompletableError as exc:
+        raise ApiError(409, "activity_not_available", str(exc)) from exc
+    payload = _activity_payload(
+        programme, activity, {activity.id: completed_at}
+    )
+    return jsonify(payload)
+
+
+@api.delete("/activities/<activity_id>/complete")
+def undo_activity(activity_id: str):
+    programme = _get_programme()
+    connection = db.get_db()
+    try:
+        _week, _day, activity, _removed = learning.undo_activity(
+            connection, programme, activity_id
+        )
+    except learning.ActivityNotFoundError as exc:
+        raise ApiError(404, "activity_not_found", str(exc)) from exc
+    except learning.QuizActivityRequiresSubmissionError as exc:
+        raise ApiError(409, "quiz_submission_required", str(exc)) from exc
+    except learning.ActivityNotCompletableError as exc:
+        raise ApiError(409, "activity_not_available", str(exc)) from exc
+    return jsonify(_activity_payload(programme, activity, {}))
+
+
+@api.get("/quizzes/<quiz_id>")
+def get_quiz(quiz_id: str):
+    programme = _get_programme()
+    found = quiz.find_ready_quiz(programme, quiz_id)
+    if found is None:
+        raise ApiError(404, "quiz_not_found", f"Unknown quiz '{quiz_id}'")
+    week, day, activity, quiz_model = found
+    return jsonify(quiz.quiz_taking_payload(week, day, activity, quiz_model))
+
+
+@api.post("/quizzes/<quiz_id>/attempts")
+def submit_quiz_attempt(quiz_id: str):
+    programme = _get_programme()
+    data = _json_object()
+    unknown = sorted(set(data) - {"answers", "submission_id"})
+    if unknown:
+        raise ApiError(
+            400,
+            "invalid_request",
+            f"Unknown field(s): {', '.join(unknown)}",
+        )
+    if "answers" not in data:
+        raise ApiError(400, "invalid_request", "'answers' is required.")
+    submission_key = _submission_key(data)
+
+    try:
+        attempt, created = quiz.submit_attempt(
+            db.get_db(),
+            programme,
+            quiz_id,
+            data["answers"],
+            submission_key=submission_key,
+        )
+    except quiz.QuizNotFoundError as exc:
+        raise ApiError(404, "quiz_not_found", str(exc)) from exc
+    except quiz.AnswerValidationError as exc:
+        raise ApiError(400, "invalid_answers", str(exc)) from exc
+    except quiz.IdempotencyConflictError as exc:
+        raise ApiError(409, "idempotency_conflict", str(exc)) from exc
+    return jsonify(attempt), 201 if created else 200
+
+
+@api.get("/quizzes/<quiz_id>/attempts")
+def list_quiz_attempts(quiz_id: str):
+    programme = _get_programme()
+    if quiz.find_ready_quiz(programme, quiz_id) is None:
+        raise ApiError(404, "quiz_not_found", f"Unknown quiz '{quiz_id}'")
+    attempts = quiz.list_attempts(db.get_db(), quiz_id)
+    return jsonify(
+        {"quiz_id": quiz_id, "count": len(attempts), "attempts": attempts}
+    )
+
+
+@api.get("/attempts/<int:attempt_id>")
+def get_attempt(attempt_id: int):
+    attempt = quiz.get_attempt(db.get_db(), attempt_id)
+    if attempt is None:
+        raise ApiError(
+            404, "attempt_not_found", f"Unknown attempt '{attempt_id}'"
+        )
+    return jsonify(attempt)
+
+
+@api.get("/projects")
+def list_projects():
+    programme = _get_programme()
+    completed = learning.completed_activity_map(db.get_db())
+    projects = learning.project_progress(programme, completed)
+    return jsonify({"count": len(projects), "projects": projects})
+
+
+@api.get("/projects/<project_id>")
+def get_project(project_id: str):
+    programme = _get_programme()
+    completed = learning.completed_activity_map(db.get_db())
+    for project in learning.project_progress(programme, completed):
+        if project["id"] == project_id:
+            return jsonify(project)
+    raise ApiError(404, "project_not_found", f"Unknown project '{project_id}'")

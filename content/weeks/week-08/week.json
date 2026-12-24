@@ -1,0 +1,220 @@
+{
+  "week": 8,
+  "title": "Understanding an Unfamiliar Codebase",
+  "theme": "Investigate a real open-source codebase and produce an evidence-based investigation dossier.",
+  "objectives": [
+    "Assess a repository's purpose, maturity, structure and contribution guidance.",
+    "Find the likely entry points and trace a request or command through layers.",
+    "Understand imports, dependencies, configuration and generated files.",
+    "Run a project safely and reproduce one observable behaviour.",
+    "Locate, run and interpret relevant tests.",
+    "Use debugging and targeted search instead of reading files randomly.",
+    "Produce a concise evidence-based investigation report."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 50,
+      "title": "Repository Reconnaissance: Know What You Are Looking At",
+      "goal": "Assess a repository's purpose, health, contribution guidance and most useful first files.",
+      "activities": [
+        {
+          "id": "w08-d01-lesson",
+          "type": "lesson",
+          "title": "Day 1: lesson",
+          "minutes": 30,
+          "file": "weeks/week-08/day-01.md"
+        },
+        {
+          "id": "w08-d01-exercise",
+          "type": "exercise",
+          "title": "Day 1: investigation work",
+          "minutes": 45,
+          "file": "weeks/week-08/day-01.md"
+        },
+        {
+          "id": "w08-d01-review",
+          "type": "review",
+          "title": "Day 1: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-08/day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 51,
+      "title": "Architecture and Directory Structure",
+      "goal": "Map entry points, architectural boundaries, modules and data flow.",
+      "activities": [
+        {
+          "id": "w08-d02-lesson",
+          "type": "lesson",
+          "title": "Day 2: lesson",
+          "minutes": 30,
+          "file": "weeks/week-08/day-02.md"
+        },
+        {
+          "id": "w08-d02-exercise",
+          "type": "exercise",
+          "title": "Day 2: investigation work",
+          "minutes": 45,
+          "file": "weeks/week-08/day-02.md"
+        },
+        {
+          "id": "w08-d02-review",
+          "type": "review",
+          "title": "Day 2: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-08/day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 52,
+      "title": "Trace One Behaviour End-to-End",
+      "goal": "Trace one user-visible behaviour end to end and record verifiable evidence.",
+      "activities": [
+        {
+          "id": "w08-d03-lesson",
+          "type": "lesson",
+          "title": "Day 3: lesson",
+          "minutes": 30,
+          "file": "weeks/week-08/day-03.md"
+        },
+        {
+          "id": "w08-d03-exercise",
+          "type": "exercise",
+          "title": "Day 3: investigation work",
+          "minutes": 45,
+          "file": "weeks/week-08/day-03.md"
+        },
+        {
+          "id": "w08-d03-review",
+          "type": "review",
+          "title": "Day 3: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-08/day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 53,
+      "title": "Dependencies, Configuration, Build and Tooling",
+      "goal": "Identify dependencies, configuration, build tooling and generated artifacts.",
+      "activities": [
+        {
+          "id": "w08-d04-lesson",
+          "type": "lesson",
+          "title": "Day 4: lesson",
+          "minutes": 30,
+          "file": "weeks/week-08/day-04.md"
+        },
+        {
+          "id": "w08-d04-exercise",
+          "type": "exercise",
+          "title": "Day 4: investigation work",
+          "minutes": 45,
+          "file": "weeks/week-08/day-04.md"
+        },
+        {
+          "id": "w08-d04-review",
+          "type": "review",
+          "title": "Day 4: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-08/day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 54,
+      "title": "Tests: Discover the Project's Safety Net",
+      "goal": "Locate and run the project's tests and connect them to protected behaviour.",
+      "activities": [
+        {
+          "id": "w08-d05-lesson",
+          "type": "lesson",
+          "title": "Day 5: lesson",
+          "minutes": 30,
+          "file": "weeks/week-08/day-05.md"
+        },
+        {
+          "id": "w08-d05-exercise",
+          "type": "exercise",
+          "title": "Day 5: investigation work",
+          "minutes": 45,
+          "file": "weeks/week-08/day-05.md"
+        },
+        {
+          "id": "w08-d05-review",
+          "type": "review",
+          "title": "Day 5: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-08/day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 55,
+      "title": "Debug One Behaviour, Safely",
+      "goal": "Reproduce a behaviour safely and use logs and breakpoints to find its cause.",
+      "activities": [
+        {
+          "id": "w08-d06-lesson",
+          "type": "lesson",
+          "title": "Day 6: lesson",
+          "minutes": 30,
+          "file": "weeks/week-08/day-06.md"
+        },
+        {
+          "id": "w08-d06-exercise",
+          "type": "exercise",
+          "title": "Day 6: investigation work",
+          "minutes": 45,
+          "file": "weeks/week-08/day-06.md"
+        },
+        {
+          "id": "w08-d06-review",
+          "type": "review",
+          "title": "Day 6: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-08/day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 56,
+      "title": "Investigation Dossier and Contribution Hypothesis",
+      "goal": "Consolidate investigation evidence and propose a plausible newcomer-sized contribution area.",
+      "activities": [
+        {
+          "id": "w08-d07-lesson",
+          "type": "lesson",
+          "title": "Day 7: lesson",
+          "minutes": 30,
+          "file": "weeks/week-08/day-07.md"
+        },
+        {
+          "id": "w08-d07-exercise",
+          "type": "exercise",
+          "title": "Day 7: investigation work",
+          "minutes": 30,
+          "file": "weeks/week-08/day-07.md"
+        },
+        {
+          "id": "w08-d07-review",
+          "type": "review",
+          "title": "Day 7: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-08/day-07.md"
+        },
+        {
+          "id": "w08-d07-quiz",
+          "type": "quiz",
+          "title": "Week 8 assessment",
+          "minutes": 15,
+          "quiz": "weeks/week-08/quiz-week-08.json"
+        }
+      ]
+    }
+  ]
+}

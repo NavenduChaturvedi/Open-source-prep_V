@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set active_page = "progress" %}
+
+{% block title %}Progress · GSoC Academy{% endblock %}
+{% block breadcrumb %}Progress{% endblock %}
+
+{% block content %}
+<section class="page-heading" aria-labelledby="progress-title">
+  <div class="page-heading-copy">
+    <p class="eyebrow">Learning record</p>
+    <h1 id="progress-title">Progress</h1>
+    <p class="page-subtitle">A simple record of completed activities, quiz attempts and project milestones — all read from your local learner database.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="/curriculum">Open curriculum</a>
+  </div>
+</section>
+
+<div id="progress-root" aria-live="polite">
+  <div class="loading-state" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>Loading your progress…</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/progress.js') }}" defer></script>
+{% endblock %}

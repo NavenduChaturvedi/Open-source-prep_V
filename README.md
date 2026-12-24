@@ -1,0 +1,411 @@
+# GSoC Academy
+
+A small, local-first learning platform for a 12-week Google Summer of Code preparation curriculum.
+
+The project is deliberately simple: one learner, one Flask process, one SQLite file, and curriculum content kept in Markdown and JSON files.
+
+## Current status
+
+**Phase 0, Phase 1, Phase 2 and the Phase 3 frontend are complete.** The Weeks 1–10 curriculum packs are integrated and validated; Weeks 11–12 remain outlines. Phase 3 is ready for review.
+
+Phase 0 provides:
+
+- The minimal project structure
+- A local Python virtual environment and pinned dependencies
+- A Flask application factory and `/api/health` endpoint
+- The Markdown/JSON curriculum format
+- A content loader and validator
+- The SQLite schema and database helpers
+- Initial automated tests
+
+Phase 1 provides:
+
+- Programme, week, day and activity retrieval endpoints
+- Start-date setting and retrieval
+- Today's schedule calculation based on the start date
+- Catch-up list for incomplete activities from earlier scheduled days
+- Manual activity completion and undo
+- Basic project milestone grouping and progress
+- Automated tests for the learning logic and JSON API
+
+Phase 2 provides:
+
+- Secure quiz retrieval with an allowlisted question/option payload
+- Server-side scoring for single-choice, multi-choice, true/false and short-answer questions
+- Passing and failing attempts with explanations returned after submission
+- Immutable SQLite attempt snapshots with content and scoring versions
+- Multiple attempts per quiz and optional submission idempotency keys
+- Transactional quiz-attempt storage and activity completion
+- Manual completion/undo rejection for quiz activities
+- Automated tests for scoring, persistence, confidentiality, validation and API behaviour
+
+Phase 3 provides:
+
+- Server-rendered Jinja page shells and page-specific vanilla JavaScript, with no frontend framework or build step
+- Dashboard, Curriculum, Week, Lesson reader, Quiz, Progress and Settings pages
+- A safe client-side Markdown renderer with escaped raw HTML, validated links, tables, task lists, fenced code blocks and lightweight syntax highlighting
+- Activity completion and undo, quiz submission review, attempt history and retry, week-by-week progress and project milestone views driven by the existing JSON API
+- Loading, empty and error states, responsive layouts, keyboard-friendly navigation and accessible form labels
+- Frontend/API integration tests, safe Markdown renderer tests and page screenshots
+
+Curriculum packs:
+
+- Weeks 1–10 are migrated from the supplied curriculum packs and marked `ready`. Their lessons, overviews, revision sheets, templates and weekly quizzes are in `content/weeks/week-01` … `week-10`.
+- Weeks 7–10 required metadata adaptation from the packs' legacy week and quiz formats to the canonical content schema; lesson Markdown, question prompts, options, explanations and answer keys were preserved.
+- Weeks 11–12 are `outline` placeholders with no fabricated lesson content. They become ready when real material is authored and reviewed.
+
+Not yet implemented:
+
+- Curriculum content for Weeks 11–12
+- Activity notes UI/API: the `activity_notes` table exists in the schema, but there are no notes API endpoints yet, so the Phase 3 reader intentionally omits a notes editor
+- User accounts, cloud sync or deployment infrastructure
+
+## Tech stack
+
+- Python 3.11+ (tested with Python 3.14.6 on Windows 11)
+- Flask 3.1.3
+- SQLite through Python's standard library `sqlite3`
+- Markdown for content and JSON for structured metadata and quizzes
+- Jinja templates, HTML, CSS and vanilla JavaScript for the frontend
+- pytest 9.2.0 for Python and frontend integration tests
+- Node.js's built-in test runner (optional) for the Markdown renderer tests; Node is not needed to run the application
+
+Flask is the only runtime dependency, and pytest is the only development dependency. The frontend has no package manager, bundler or build step.
+
+## Setup on Windows
+
+Open PowerShell and run:
+
+```powershell
+cd C:\Users\Lenovo\Projects\GSoC-Academy
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+```
+
+If PowerShell blocks the activation script, use the virtual environment's Python directly instead:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+All remaining commands can then use `.\.venv\Scripts\python.exe` in place of `python`.
+
+## Run the application
+
+```powershell
+python app.py
+```
+
+Then open [http://127.0.0.1:5000/](http://127.0.0.1:5000/) for the dashboard. The health check is at [http://127.0.0.1:5000/api/health](http://127.0.0.1:5000/api/health) and should return:
+
+```json
+{"status":"ok"}
+```
+
+Stop the server with `Ctrl+C`.
+
+On first run, the application creates `data/academy.sqlite3`. The application binds only to `127.0.0.1` and has no authentication, so do not expose it to a network.
+
+The curriculum content directory defaults to `content/` and can be overridden with the `CONTENT_DIR` Flask configuration value (useful for tests). Content is validated lazily and cached in memory when an endpoint needs it. If the content pack is missing or invalid, curriculum endpoints return `503` with error code `content_unavailable`; `/api/health` works regardless.
+
+The real pack currently has Weeks 1–10 ready and Weeks 11–12 as outline placeholders. Ready days use the source pack's lesson, exercise and review activities referencing the daily Markdown file, and Day 7 of each ready week also carries that week's quiz activity so the safe quiz summary is available through `/api/activities/<activity_id>` and the quiz can be retrieved by its quiz ID.
+
+## Frontend
+
+The frontend is server-rendered as small Jinja page shells and enhanced with page-specific vanilla JavaScript. Every value and progress indicator comes from the existing `/api/*` endpoints; the frontend never invents state or calculates authoritative quiz scores.
+
+| Page | Route | What it shows |
+|---|---|---|
+| Dashboard | `/` | Welcome, overall curriculum progress, ready versus outline weeks, completed activities, today's schedule, upcoming activities, catch-up activities and project milestone progress where projects are configured |
+| Curriculum | `/curriculum` | All 12 weeks with number, title, description, completion progress, activity count and ready/outline status; only ready weeks link through |
+| Week | `/weeks/<week_number>` | Week overview, learning objectives, seven days, daily progress, activities per day, estimated durations and related project/resources |
+| Lesson reader | `/activities/<activity_id>` | Safely rendered Markdown lesson content, code highlighting and copy buttons, previous/next activity navigation, completion and undo, day/week/project sidebars and an unavailable state for outline activities |
+| Quiz | `/quizzes/<quiz_id>` | Single-choice, multiple-choice, true/false and short-answer questions; answers and explanations stay hidden until submission; server-scored result review, attempt history and retry |
+| Progress | `/progress` | Overall completion, week-by-week progress, activity completion, quiz attempts and results, and project milestones |
+| Settings | `/settings` | Start-date configuration through the existing settings endpoint, current schedule summary and basic local workspace information |
+
+Frontend notes:
+
+- **No notes editor:** personal activity notes are not exposed by the existing API, so the reader does not display a notes form. The database table remains reserved for a future notes feature.
+- **Outline weeks:** Weeks 11–12 are visible in the curriculum and week views, but their activities are disabled placeholders and cannot be opened, completed or attempted.
+- **Safe Markdown:** `academy/static/js/markdown.js` escapes raw HTML, validates link URLs, supports headings, paragraphs, emphasis, lists, task lists, tables, blockquotes, horizontal rules, inline/fenced code and lightweight syntax highlighting for common languages.
+- **Quiz behaviour:** the form uses the allowlisted quiz payload, posts answers to the existing attempts endpoint with a stable `submission_id`/`Idempotency-Key`, disables repeat submission while a request is in flight, and shows previous attempts newest first. Answers, correct options and explanations are only rendered from the server response after submission.
+- **Projects:** `content/programme.json` currently defines no projects, so project sections show a clear empty state. The project UI reads `/api/projects` and was also verified against a temporary project-bearing content pack.
+- **Start dates:** changing the start date on the Settings page only shifts the schedule; completed activities and quiz attempts are preserved by the backend.
+
+### Screenshots
+
+Captured from a temporary local learner database using the real Weeks 1–10 content (responsive 800 px browser viewport):
+
+| Page | Screenshot |
+|---|---|
+| Dashboard | [dashboard.png](docs/screenshots/dashboard.png) |
+| Curriculum | [curriculum.png](docs/screenshots/curriculum.png) |
+| Week 1 | [week-1.png](docs/screenshots/week-1.png) |
+| Lesson reader | [lesson-reader.png](docs/screenshots/lesson-reader.png) |
+| Quiz (before submission) | [quiz.png](docs/screenshots/quiz.png) |
+| Quiz result and explanations | [quiz-result.png](docs/screenshots/quiz-result.png) |
+| Progress | [progress.png](docs/screenshots/progress.png) |
+| Settings | [settings.png](docs/screenshots/settings.png) |
+
+## Run the tests
+
+```powershell
+python -m pytest
+```
+
+The suite covers:
+
+- Loading a complete 12-week / 84-day content pack
+- Outline versus ready-week rules
+- Missing, empty and unsafe content paths
+- Flexible daily minute warnings
+- Duplicate activity and quiz IDs
+- Quiz definitions for all four supported question types
+- Project metadata and milestone scheduling
+- The content-validation CLI
+- Flask health endpoint and database creation
+- SQLite schema, constraints, versioning and request-scoped connections
+- Start-date validation, storage and persistence
+- Schedule boundaries, week transitions and today's day calculation
+- Catch-up filtering for ready weeks and completed activities
+- Manual completion, idempotent re-completion, undo and outline-week rejection
+- Project milestone grouping and progress
+- All Phase 1 JSON endpoints, including error responses and quiz-answer safety
+- Quiz scoring for every question type, pass/fail thresholds and short-answer normalization
+- Malformed quiz submissions, invalid question IDs and invalid option IDs
+- Answer-key confidentiality before submission and explanations after submission
+- Attempt persistence, snapshots, multiple attempts and historical immutability
+- Idempotent quiz submissions and idempotency conflicts
+- Quiz activity completion rules through the API and learning logic
+- Frontend page shells, asset links, dynamic route escaping and active navigation
+- Dashboard loading with and without a start date, and curriculum/week outline restrictions
+- Lesson reader Markdown rendering and completion/undo flows
+- Safe Markdown rendering and dangerous-link/raw-HTML rejection in the Node test suite
+- Quiz retrieval confidentiality, submission, idempotency, review and attempt history flows
+- Progress aggregation, project milestones and start-date changes preserving progress
+
+`tests/test_frontend.py` uses Flask's test client and temporary content packs to exercise the same API flows used by the page scripts. The Markdown renderer tests live in `tests/js/markdown.test.mjs` and use Node's built-in test runner. Pytest invokes that Node suite automatically when `node` is available and skips it otherwise; it can also be run directly:
+
+```powershell
+node --test tests/js/markdown.test.mjs
+```
+
+## API endpoints
+
+All responses are JSON. Request dates use strict `YYYY-MM-DD` format.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Health check |
+| `GET` | `/api/programme` | Programme overview with week summaries, progress, projects and start date |
+| `GET` | `/api/weeks/<week_number>` | One week with its seven days, activities and progress |
+| `GET` | `/api/days/<day_number>` | One global day (1–84) with activities and progress |
+| `GET` | `/api/activities/<activity_id>` | One activity; includes Markdown `content` for ready-week file activities |
+| `GET` | `/api/settings/start-date` | Read the start date (`null` if unset) |
+| `PUT` | `/api/settings/start-date` | Set or replace the start date with `{"start_date": "YYYY-MM-DD"}` |
+| `GET` | `/api/today` | Today's scheduled day; optional `?date=YYYY-MM-DD` override |
+| `GET` | `/api/catch-up` | Incomplete ready-week activities from earlier scheduled days; optional `?date=YYYY-MM-DD` |
+| `POST` | `/api/activities/<activity_id>/complete` | Manually complete a ready-week non-quiz activity (idempotent) |
+| `DELETE` | `/api/activities/<activity_id>/complete` | Undo a non-quiz completion (idempotent) |
+| `GET` | `/api/quizzes/<quiz_id>` | Safe quiz-taking payload for a ready-week quiz |
+| `POST` | `/api/quizzes/<quiz_id>/attempts` | Submit answers, score on the server and store an attempt |
+| `GET` | `/api/quizzes/<quiz_id>/attempts` | List stored attempts for a ready-week quiz, newest first |
+| `GET` | `/api/attempts/<attempt_id>` | Read one stored attempt |
+| `GET` | `/api/projects` | All projects grouped with milestones and progress |
+| `GET` | `/api/projects/<project_id>` | One project with milestones and progress |
+
+### API behaviour notes
+
+- **Start date required:** `/api/today` and `/api/catch-up` return `409` with code `start_date_not_set` until a start date is stored.
+- **Today status:** `/api/today` returns `status` as `before_start`, `active`, or `after_end`, with `day_number` and `day` when active.
+- **Catch-up:** only activities from ready weeks are included; outline-week activities are never completable. The response includes `through_day` (the last earlier programme day considered).
+- **Completion:** only ready-week activities can be completed or undone. Outline-week attempts return `409` with code `activity_not_available`. For quiz activities, manual completion and undo return `409` with code `quiz_submission_required`; a valid quiz attempt completes the activity transactionally instead. Completing an already-complete non-quiz activity keeps its original `completed_at`. Undoing something not complete succeeds without error. Changing the start date never clears progress.
+- **Project progress:** milestones are grouped by project from `programme.json`; `progress` reports `completed`, `available` (scheduled in ready weeks), `total` and rounded `percent`.
+- **Quiz confidentiality:** activity, programme, week, day, catch-up and today responses expose only a safe quiz summary (`id`, `title`, `pass_percentage`, `question_count`). Before submission, quiz retrieval exposes only `id`, `title`, `pass_percentage`, `question_count`, `max_score`, `activity_id`, `week`, `day` and each question's `id`, `type`, `prompt`, `points` and option `id`/`text`. Answer keys, accepted answers and explanations are never returned before submission; explanations and correct answers are returned after submission.
+- **Quiz submission:** send `{"answers": {"<question_id>": <answer>}}` where single-choice answers are option ID strings, multi-choice answers are lists of unique option IDs, true/false answers are JSON booleans, and short-answer answers are strings. Missing questions are treated as unanswered and score zero. Unknown question IDs, invalid option IDs and wrong answer types return `400` with code `invalid_answers`. Unknown top-level fields such as client-provided `score` or `passed` return `400` with code `invalid_request`.
+- **Scoring (v1):** each correct question earns all of its `points`; multi-choice has no partial credit. A short answer is compared case-insensitively after Unicode NFKC normalization, trimming, and collapsing internal whitespace. An attempt passes when `score * 100 >= pass_percentage * max_score`. `percentage` is rounded to two decimal places.
+- **Quiz attempts:** each successful submission returns `201` with the attempt and completes the quiz activity (any valid attempt completes it, whether passing or failing). The stored quiz snapshot, submitted answers, scoring result, content version (`sha256:` of the canonical quiz snapshot), scoring version (`1`) and UTC timestamp remain unchanged. There are no update or delete attempt endpoints. Attempts can be submitted repeatedly without a submission key to create multiple attempts.
+- **Idempotency:** send a stable `Idempotency-Key` header or `submission_id` field (if both are sent they must match) to make retries safe. Repeating a key with the same quiz and answers returns the existing attempt with `200` and does not insert a duplicate; reusing it with different answers returns `409` with code `idempotency_conflict`. Without a key, every valid `POST` creates a new attempt.
+- **Quiz errors:** unknown or non-ready quiz IDs return `404` with code `quiz_not_found`; unknown attempt IDs return `404` with code `attempt_not_found`; malformed JSON returns `400` with code `invalid_json`.
+- **Error format:** errors have the shape `{"error": {"code": "machine_code", "message": "Human-readable message"}}`.
+- **Status codes:** `400` invalid input, `404` unknown resource, `409` state conflict (missing start date, non-completable activity, quiz submission required or idempotency conflict), `503` curriculum content unavailable.
+
+### Quiz API example
+
+Retrieve a quiz without leaking its answer key:
+
+```http
+GET /api/quizzes/quiz-w01
+```
+
+```json
+{
+  "id": "quiz-w01",
+  "title": "Week 1 check",
+  "pass_percentage": 70,
+  "question_count": 4,
+  "max_score": 6,
+  "activity_id": "w01-d01.quiz",
+  "week": 1,
+  "day": 1,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_choice",
+      "prompt": "Which command shows the working tree status?",
+      "points": 2,
+      "options": [
+        {"id": "a", "text": "git log"},
+        {"id": "b", "text": "git status"}
+      ]
+    }
+  ]
+}
+```
+
+Submit answers:
+
+```http
+POST /api/quizzes/quiz-w01/attempts
+Content-Type: application/json
+Idempotency-Key: optional-stable-key
+
+{
+  "answers": {
+    "q1": "b",
+    "q2": ["a", "c"],
+    "q3": true,
+    "q4": "git status"
+  }
+}
+```
+
+A new passing attempt returns `201` (only the first question is shown here):
+
+```json
+{
+  "id": 1,
+  "quiz_id": "quiz-w01",
+  "content_version": "sha256:...",
+  "scoring_version": 1,
+  "submitted_at": "2026-12-24T10:00:00Z",
+  "score": 6,
+  "max_score": 6,
+  "percentage": 100.0,
+  "passed": true,
+  "pass_percentage": 70,
+  "answers": {
+    "q1": "b",
+    "q2": ["a", "c"],
+    "q3": true,
+    "q4": "git status"
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_choice",
+      "prompt": "Which command shows the working tree status?",
+      "submitted_answer": "b",
+      "answered": true,
+      "correct": true,
+      "points_awarded": 2,
+      "points_possible": 2,
+      "explanation": "git status reports the working tree and index.",
+      "correct_answer": "b"
+    }
+  ]
+}
+```
+
+## Validate curriculum content
+
+```powershell
+python -m academy.validate_content content
+```
+
+The command prints warnings and errors, then exits with code `0` on success or `1` on failure.
+
+The real content pack validates successfully and finishes with `OK: 12 weeks, 233 activities, 10 ready, 2 outline.` Weeks 1–10 are ready and Weeks 11–12 are outline placeholders. In Weeks 1–4, Day 7 adds a 10-minute weekly quiz activity to the existing 90-minute lesson/exercise/review trio, so the validator reports four planning warnings for those days (100 minutes versus the 90-minute target). Weeks 5–10 fit each weekly quiz within the 90-minute Day 7 plan, so there are no additional duration warnings. These warnings are intentional and do not prevent loading. The Markdown/JSON format is documented in [content/README.md](content/README.md) and exercised by the test suite.
+
+## Project structure
+
+```text
+GSoC-Academy/
+  app.py                       Entry point: python app.py
+  requirements.txt             Runtime dependency
+  requirements-dev.txt         Development dependencies
+  .gitignore
+  README.md
+  academy/
+    __init__.py                Flask application factory
+    api.py                     JSON API blueprint (Phases 1–2)
+    web.py                     Page shell blueprint (Phase 3)
+    content.py                 Content loader, models and validator
+    learning.py                Schedule, manual completion and project progress logic
+    quiz.py                    Quiz scoring and attempt persistence logic
+    validate_content.py        Validator command-line entry point
+    db.py                      SQLite connection and schema helpers
+    schema.sql                 Version 1 database schema
+    templates/                 Jinja page shells and shared layout
+    static/
+      css/app.css              Design system and page styles
+      js/app.js                Shared API, escaping, UI-state and navigation helpers
+      js/markdown.js           Safe Markdown renderer and syntax highlighter
+      js/dashboard.js          Dashboard page script
+      js/curriculum.js         Curriculum page script
+      js/week.js               Week page script
+      js/activity.js           Lesson reader page script
+      js/quiz.js               Quiz page script
+      js/progress.js           Progress page script
+      js/settings.js           Settings page script
+      favicon.svg
+  content/
+    README.md                  Curriculum file format and authoring rules
+    programme.json             Programme definition (12 weeks)
+    weeks/
+      week-01/ … week-10/      Ready curriculum packs and weekly quizzes
+      week-11/ … week-12/      Outline placeholders only
+  docs/screenshots/            Page screenshots captured during Phase 3 verification
+  tests/
+    conftest.py                Temporary 12-week content pack builder
+    support.py                 Shared helpers for tests
+    test_content.py            Content format and validator tests
+    test_db.py                 Database helper and schema tests
+    test_app.py                Flask foundation tests
+    test_learning.py           Learning logic tests
+    test_quiz.py               Quiz scoring and persistence tests
+    test_quiz_api.py           Quiz and attempt API tests
+    test_api.py                Phase 1 API endpoint tests
+    test_frontend.py           Phase 3 page-shell, escaping and frontend/API flow tests
+    js/markdown.test.mjs       Safe Markdown renderer tests (Node test runner)
+  data/                        Created at runtime; ignored by Git
+```
+
+The Phase 3 frontend has no build step: `web.py` renders the page shells in `academy/templates/`, and the scripts in `academy/static/js/` fetch and update data through the existing `/api/*` endpoints.
+
+## Database
+
+The SQLite database is created at `data/academy.sqlite3`.
+
+| Table | Purpose |
+|---|---|
+| `settings` | Small key/value settings, such as the learner's start date (`start_date`) |
+| `activity_progress` | One row per completed activity |
+| `quiz_attempts` | Historical quiz attempts with content version, scoring version, full quiz snapshot, submitted answers and scoring result |
+| `activity_notes` | Reserved for future personal notes; no API or UI is implemented yet |
+
+Phase 2 uses the existing version 1 schema without changes: `quiz_attempts` already has all required columns. Attempts are insert-only through the application; no endpoint updates or deletes them. The optional idempotency key is stored in `result_json` and checked inside the `BEGIN IMMEDIATE` write transaction that also inserts the attempt and completes the quiz activity. The curriculum itself is never copied into SQLite. Phase 3 also leaves the schema unchanged. Schema versioning uses SQLite's `PRAGMA user_version`.
+
+### Backup
+
+Stop the application, then copy `data/academy.sqlite3` to a safe location. To reset all learner progress, stop the application and delete that file; it will be recreated on the next run.
+
+## Scope and constraints
+
+- **Curriculum first:** writing and verifying 84 daily sessions is separate educational work from software development. The software estimate does not include authoring the curriculum.
+- **Flexible schedule:** 90 minutes per day is a target; days that differ only produce a validation warning. There is no automatic rescheduling, and late completion never changes future days.
+- **Protected quiz answers:** answer keys stay server-side. Quiz retrieval is allowlisted, scoring happens on the server, and attempt snapshots are stored in SQLite. The frontend only reveals correct answers and explanations from the server's post-submission response and guards against duplicate submissions.
+- **No extra infrastructure:** no authentication, multiple learner profiles, PostgreSQL, Docker, cloud deployment, AI tutor, time tracking, ORM, CSS framework, frontend framework or frontend build chain is part of Phases 0–3.

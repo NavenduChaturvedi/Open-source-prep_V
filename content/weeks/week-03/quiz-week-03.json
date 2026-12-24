@@ -1,0 +1,553 @@
+{
+  "id": "gsoc-week-03-review",
+  "title": "Week 3 — GitHub and open-source collaboration",
+  "pass_percentage": 76,
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single_choice",
+      "prompt": "What is a GitHub repository?",
+      "points": 1,
+      "explanation": "A repository contains project files and history and can host collaboration features such as issues and pull requests.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only a folder on your computer"
+        },
+        {
+          "id": "b",
+          "text": "A project space containing files and revision history, with collaboration features"
+        },
+        {
+          "id": "c",
+          "text": "A single pull request"
+        },
+        {
+          "id": "d",
+          "text": "A programming language"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q02",
+      "type": "single_choice",
+      "prompt": "What is the primary purpose of a README?",
+      "points": 1,
+      "explanation": "The README is the project's front door: purpose, setup, usage, and useful links.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Store access tokens"
+        },
+        {
+          "id": "b",
+          "text": "Help people understand the project and how to use it"
+        },
+        {
+          "id": "c",
+          "text": "Replace the source code"
+        },
+        {
+          "id": "d",
+          "text": "List every commit"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q03",
+      "type": "single_choice",
+      "prompt": "A public repository has no license. What should you assume?",
+      "points": 1,
+      "explanation": "Public visibility does not itself grant reuse permission; missing license generally leaves default copyright in place.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Anything is free to reuse"
+        },
+        {
+          "id": "b",
+          "text": "The repository is automatically MIT licensed"
+        },
+        {
+          "id": "c",
+          "text": "Do not assume permission to reuse the code"
+        },
+        {
+          "id": "d",
+          "text": "The code is public domain"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q04",
+      "type": "single_choice",
+      "prompt": "Which file commonly explains how to set up, test, and submit contributions?",
+      "points": 1,
+      "explanation": "CONTRIBUTING.md describes the project's contributor workflow and expectations.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CONTRIBUTING.md"
+        },
+        {
+          "id": "b",
+          "text": "passwords.txt"
+        },
+        {
+          "id": "c",
+          "text": "package-lock.json"
+        },
+        {
+          "id": "d",
+          "text": "LICENSE only"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q05",
+      "type": "single_choice",
+      "prompt": "What does a Code of Conduct usually define?",
+      "points": 1,
+      "explanation": "It sets expectations for respectful participation and how concerns are handled.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The project's compiler flags"
+        },
+        {
+          "id": "b",
+          "text": "Expected community behaviour and reporting procedures"
+        },
+        {
+          "id": "c",
+          "text": "The exact commit hash"
+        },
+        {
+          "id": "d",
+          "text": "The software license"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q06",
+      "type": "single_choice",
+      "prompt": "What is an issue commonly used for?",
+      "points": 1,
+      "explanation": "Issues provide a structured place to discuss and track work.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tracking bugs, tasks, feature requests, and questions"
+        },
+        {
+          "id": "b",
+          "text": "Publishing a binary release only"
+        },
+        {
+          "id": "c",
+          "text": "Replacing Git commits"
+        },
+        {
+          "id": "d",
+          "text": "Granting write permission"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q07",
+      "type": "single_choice",
+      "prompt": "Does `good first issue` guarantee an issue is easy and ready to claim?",
+      "points": 1,
+      "explanation": "Labels are signals. Scope, freshness, dependencies, and maintainer instructions still matter.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, always"
+        },
+        {
+          "id": "b",
+          "text": "No; read its context, discussion, and current status"
+        },
+        {
+          "id": "c",
+          "text": "Only if it has many comments"
+        },
+        {
+          "id": "d",
+          "text": "Only if the repository has stars"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q08",
+      "type": "single_choice",
+      "prompt": "Which is most useful in a bug report?",
+      "points": 1,
+      "explanation": "A reproducible report helps maintainers understand and investigate the issue.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is broken, fix it"
+        },
+        {
+          "id": "b",
+          "text": "Expected and actual behaviour plus reproducible steps and environment"
+        },
+        {
+          "id": "c",
+          "text": "Only a screenshot with no explanation"
+        },
+        {
+          "id": "d",
+          "text": "A demand for immediate response"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q09",
+      "type": "single_choice",
+      "prompt": "What is a fork?",
+      "points": 1,
+      "explanation": "A fork gives a contributor a repository copy they can control and push to.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A server-side copy of a repository under another account or organisation"
+        },
+        {
+          "id": "b",
+          "text": "A local text editor"
+        },
+        {
+          "id": "c",
+          "text": "A Git commit"
+        },
+        {
+          "id": "d",
+          "text": "A branch name"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "What is a clone?",
+      "points": 1,
+      "explanation": "git clone downloads a repository to the local machine.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A local copy of a repository and its history"
+        },
+        {
+          "id": "b",
+          "text": "A public issue"
+        },
+        {
+          "id": "c",
+          "text": "A license type"
+        },
+        {
+          "id": "d",
+          "text": "A pull request review"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q11",
+      "type": "single_choice",
+      "prompt": "In a common fork workflow, what does `origin` usually refer to?",
+      "points": 1,
+      "explanation": "Origin commonly points to your fork, where you have permission to push.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The original repository only"
+        },
+        {
+          "id": "b",
+          "text": "Your fork"
+        },
+        {
+          "id": "c",
+          "text": "The local main branch"
+        },
+        {
+          "id": "d",
+          "text": "A GitHub issue"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q12",
+      "type": "single_choice",
+      "prompt": "In a common fork workflow, what does `upstream` usually refer to?",
+      "points": 1,
+      "explanation": "Upstream commonly points to the original repository you forked.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Your local feature branch"
+        },
+        {
+          "id": "b",
+          "text": "The original project repository"
+        },
+        {
+          "id": "c",
+          "text": "The Git executable"
+        },
+        {
+          "id": "d",
+          "text": "A PR comment"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q13",
+      "type": "single_choice",
+      "prompt": "What does `git fetch upstream` do?",
+      "points": 1,
+      "explanation": "Fetch updates remote-tracking references; merging or rebasing is a separate step.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Downloads updates from upstream without automatically integrating them"
+        },
+        {
+          "id": "b",
+          "text": "Deletes your fork"
+        },
+        {
+          "id": "c",
+          "text": "Opens a pull request"
+        },
+        {
+          "id": "d",
+          "text": "Pushes local commits to upstream"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q14",
+      "type": "single_choice",
+      "prompt": "What is a pull request?",
+      "points": 1,
+      "explanation": "A PR proposes changes for discussion, checks, review, and possible merge.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A request to download a ZIP file"
+        },
+        {
+          "id": "b",
+          "text": "A proposal to merge changes from a source branch into a target branch"
+        },
+        {
+          "id": "c",
+          "text": "A request for repository ownership"
+        },
+        {
+          "id": "d",
+          "text": "A Git configuration setting"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q15",
+      "type": "single_choice",
+      "prompt": "In a fork-based PR, what is the base?",
+      "points": 1,
+      "explanation": "Base is the target repository/branch; head is the source repository/branch.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The target repository and branch receiving the proposed changes"
+        },
+        {
+          "id": "b",
+          "text": "The contributor's laptop"
+        },
+        {
+          "id": "c",
+          "text": "The source branch only"
+        },
+        {
+          "id": "d",
+          "text": "The issue label"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q16",
+      "type": "single_choice",
+      "prompt": "What should a useful PR description include?",
+      "points": 1,
+      "explanation": "Reviewers need context and evidence to understand and evaluate the change.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only 'please merge'"
+        },
+        {
+          "id": "b",
+          "text": "Problem, change summary, rationale, verification, and relevant issue link"
+        },
+        {
+          "id": "c",
+          "text": "The contributor's unrelated biography"
+        },
+        {
+          "id": "d",
+          "text": "A copy of the entire source code"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q17",
+      "type": "single_choice",
+      "prompt": "A maintainer requests changes on your PR. What is the best response?",
+      "points": 1,
+      "explanation": "Review is an iterative collaboration process; respond constructively and provide evidence.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Argue that reviewers are always wrong"
+        },
+        {
+          "id": "b",
+          "text": "Understand the feedback, update the branch, test, push, and respond clearly"
+        },
+        {
+          "id": "c",
+          "text": "Delete the repository"
+        },
+        {
+          "id": "d",
+          "text": "Open several duplicate PRs"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q18",
+      "type": "single_choice",
+      "prompt": "Why keep a fork's main branch synced with upstream?",
+      "points": 1,
+      "explanation": "A current base makes it easier to branch cleanly and integrate project updates.",
+      "options": [
+        {
+          "id": "a",
+          "text": "To keep your base current and reduce avoidable divergence"
+        },
+        {
+          "id": "b",
+          "text": "To increase star count"
+        },
+        {
+          "id": "c",
+          "text": "To hide your commits"
+        },
+        {
+          "id": "d",
+          "text": "To disable issues"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q19",
+      "type": "single_choice",
+      "prompt": "Which action is poor open-source etiquette?",
+      "points": 1,
+      "explanation": "Maintainers may be volunteers; repeated demands create noise and harm collaboration.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reading the contribution guide"
+        },
+        {
+          "id": "b",
+          "text": "Searching existing issues before posting"
+        },
+        {
+          "id": "c",
+          "text": "Repeatedly pinging maintainers for an immediate response"
+        },
+        {
+          "id": "d",
+          "text": "Providing a minimal reproduction"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q20",
+      "type": "single_choice",
+      "prompt": "What should you do with AI-assisted code before submitting it?",
+      "points": 1,
+      "explanation": "The contributor remains responsible for the work and must follow project rules.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Submit it without reading"
+        },
+        {
+          "id": "b",
+          "text": "Understand, verify, test it, and follow the project's AI policy"
+        },
+        {
+          "id": "c",
+          "text": "Claim you wrote every line manually"
+        },
+        {
+          "id": "d",
+          "text": "Ignore the contribution guide"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q21",
+      "type": "single_choice",
+      "prompt": "Which is the strongest first step before choosing an issue?",
+      "points": 1,
+      "explanation": "A small amount of investigation prevents duplicated effort and unsuitable contributions.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Immediately start coding"
+        },
+        {
+          "id": "b",
+          "text": "Read the issue and discussion, check status/ownership, inspect project guidance, and assess scope"
+        },
+        {
+          "id": "c",
+          "text": "Post 'assign me' on every issue"
+        },
+        {
+          "id": "d",
+          "text": "Choose the issue with the most stars"
+        }
+      ],
+      "answer": "b"
+    }
+  ]
+}

@@ -1,0 +1,553 @@
+{
+  "id": "gsoc-week-07-review",
+  "title": "Week 7 — Databases, SQL and Python Integration",
+  "pass_percentage": 70,
+  "questions": [
+    {
+      "id": "w07-q01",
+      "type": "single_choice",
+      "prompt": "Which constraint is best suited to ensuring each repository's full_name appears only once?",
+      "points": 1,
+      "explanation": "UNIQUE prevents duplicate values in the constrained column or column set.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CHECK"
+        },
+        {
+          "id": "b",
+          "text": "UNIQUE"
+        },
+        {
+          "id": "c",
+          "text": "DEFAULT"
+        },
+        {
+          "id": "d",
+          "text": "NOT NULL"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q02",
+      "type": "single_choice",
+      "prompt": "What is the purpose of a foreign key?",
+      "points": 1,
+      "explanation": "A foreign key enforces referential integrity between related tables.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sort rows automatically"
+        },
+        {
+          "id": "b",
+          "text": "Link and constrain references between tables"
+        },
+        {
+          "id": "c",
+          "text": "Encrypt a column"
+        },
+        {
+          "id": "d",
+          "text": "Speed up every query"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q03",
+      "type": "single_choice",
+      "prompt": "A repository can have many topics, and a topic can belong to many repositories. Which design is appropriate?",
+      "points": 1,
+      "explanation": "A junction table models many-to-many relationships and can prevent duplicate links with a composite key.",
+      "options": [
+        {
+          "id": "a",
+          "text": "One comma-separated text column only"
+        },
+        {
+          "id": "b",
+          "text": "A junction table connecting repository and topic keys"
+        },
+        {
+          "id": "c",
+          "text": "Duplicate the repository row for each topic"
+        },
+        {
+          "id": "d",
+          "text": "Store topics in the primary key"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q04",
+      "type": "single_choice",
+      "prompt": "Which clause filters groups after aggregation?",
+      "points": 1,
+      "explanation": "HAVING filters grouped results after aggregate calculations.",
+      "options": [
+        {
+          "id": "a",
+          "text": "WHERE"
+        },
+        {
+          "id": "b",
+          "text": "ORDER BY"
+        },
+        {
+          "id": "c",
+          "text": "HAVING"
+        },
+        {
+          "id": "d",
+          "text": "LIMIT"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "w07-q05",
+      "type": "single_choice",
+      "prompt": "What does COUNT(language) do when language is NULL?",
+      "points": 1,
+      "explanation": "COUNT(column) counts non-NULL values; COUNT(*) counts rows.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Counts it"
+        },
+        {
+          "id": "b",
+          "text": "Ignores that row"
+        },
+        {
+          "id": "c",
+          "text": "Throws an error"
+        },
+        {
+          "id": "d",
+          "text": "Converts it to zero"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q06",
+      "type": "single_choice",
+      "prompt": "Which expression correctly finds rows with no language value?",
+      "points": 1,
+      "explanation": "SQL uses IS NULL for null checks.",
+      "options": [
+        {
+          "id": "a",
+          "text": "language = NULL"
+        },
+        {
+          "id": "b",
+          "text": "language == NULL"
+        },
+        {
+          "id": "c",
+          "text": "language IS NULL"
+        },
+        {
+          "id": "d",
+          "text": "language != NULL"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "w07-q07",
+      "type": "single_choice",
+      "prompt": "What does a LEFT JOIN preserve?",
+      "points": 1,
+      "explanation": "A left join preserves all left-side rows even when no right-side match exists.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only rows with matches on both sides"
+        },
+        {
+          "id": "b",
+          "text": "All rows from the left side, matched right rows where available"
+        },
+        {
+          "id": "c",
+          "text": "Only right-side rows"
+        },
+        {
+          "id": "d",
+          "text": "Only duplicate rows"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q08",
+      "type": "single_choice",
+      "prompt": "What is the main purpose of a transaction during batch import?",
+      "points": 1,
+      "explanation": "Atomicity means the batch commits as a unit or rolls back on failure.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Make SQL shorter"
+        },
+        {
+          "id": "b",
+          "text": "Make the batch atomic"
+        },
+        {
+          "id": "c",
+          "text": "Create indexes automatically"
+        },
+        {
+          "id": "d",
+          "text": "Convert JSON to SQL"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q09",
+      "type": "single_choice",
+      "prompt": "What should happen when an exception escapes a transaction-managed import?",
+      "points": 1,
+      "explanation": "A failed batch should not leave partial changes; transaction handling should roll back.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Commit the partial batch"
+        },
+        {
+          "id": "b",
+          "text": "Ignore it"
+        },
+        {
+          "id": "c",
+          "text": "Roll back the transaction"
+        },
+        {
+          "id": "d",
+          "text": "Delete the database file"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "w07-q10",
+      "type": "single_choice",
+      "prompt": "Which is the safe way to pass a user-provided language value to sqlite3?",
+      "points": 1,
+      "explanation": "Bind values separately using DB-API parameters.",
+      "options": [
+        {
+          "id": "a",
+          "text": "f-string SQL interpolation"
+        },
+        {
+          "id": "b",
+          "text": "String concatenation"
+        },
+        {
+          "id": "c",
+          "text": "A ? placeholder with a parameter tuple"
+        },
+        {
+          "id": "d",
+          "text": "eval()"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "w07-q11",
+      "type": "single_choice",
+      "prompt": "Can a ? parameter placeholder be used for a table name?",
+      "points": 1,
+      "explanation": "SQL parameters represent values. Dynamic identifiers require fixed choices or a strict allow-list.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, for all SQL tokens"
+        },
+        {
+          "id": "b",
+          "text": "No, parameters bind values, not identifiers"
+        },
+        {
+          "id": "c",
+          "text": "Only in SELECT"
+        },
+        {
+          "id": "d",
+          "text": "Only in SQLite memory databases"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q12",
+      "type": "single_choice",
+      "prompt": "What is a likely trade-off of adding an index?",
+      "points": 1,
+      "explanation": "Indexes have maintenance and storage costs and help only suitable access patterns.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reads and writes are always faster"
+        },
+        {
+          "id": "b",
+          "text": "It can speed reads but adds storage and write overhead"
+        },
+        {
+          "id": "c",
+          "text": "It removes the need for constraints"
+        },
+        {
+          "id": "d",
+          "text": "It guarantees constant-time queries"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q13",
+      "type": "single_choice",
+      "prompt": "What does EXPLAIN QUERY PLAN help you inspect?",
+      "points": 1,
+      "explanation": "It reports the high-level strategy SQLite plans to use for a query.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Python syntax errors"
+        },
+        {
+          "id": "b",
+          "text": "SQLite's chosen query strategy"
+        },
+        {
+          "id": "c",
+          "text": "CSV encoding"
+        },
+        {
+          "id": "d",
+          "text": "Git branches"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q14",
+      "type": "single_choice",
+      "prompt": "What is an upsert?",
+      "points": 1,
+      "explanation": "Upsert combines insert with conflict-handling update behaviour.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A query that only sorts rows"
+        },
+        {
+          "id": "b",
+          "text": "Insert or update when a uniqueness conflict occurs"
+        },
+        {
+          "id": "c",
+          "text": "A transaction rollback"
+        },
+        {
+          "id": "d",
+          "text": "A type of join"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q15",
+      "type": "single_choice",
+      "prompt": "Why validate JSON after parsing it?",
+      "points": 1,
+      "explanation": "Parsing checks syntax; application validation checks shape, types and semantic constraints.",
+      "options": [
+        {
+          "id": "a",
+          "text": "JSON parsing checks business rules"
+        },
+        {
+          "id": "b",
+          "text": "Valid JSON may still have missing fields or invalid types"
+        },
+        {
+          "id": "c",
+          "text": "Validation encrypts the file"
+        },
+        {
+          "id": "d",
+          "text": "SQLite cannot read JSON"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q16",
+      "type": "single_choice",
+      "prompt": "Why use Python's csv module instead of joining fields with commas?",
+      "points": 1,
+      "explanation": "CSV fields can contain commas, quotes and newlines; the module handles escaping rules.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is always faster"
+        },
+        {
+          "id": "b",
+          "text": "It handles quoting, commas and embedded newlines correctly"
+        },
+        {
+          "id": "c",
+          "text": "It automatically creates a database"
+        },
+        {
+          "id": "d",
+          "text": "It removes nulls"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q17",
+      "type": "single_choice",
+      "prompt": "What does idempotent import mean in RepoShelf?",
+      "points": 1,
+      "explanation": "A repeat import should not create duplicates or unexpected state changes.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Each run creates duplicate rows"
+        },
+        {
+          "id": "b",
+          "text": "Repeating the import produces the same intended database state"
+        },
+        {
+          "id": "c",
+          "text": "The import can only run once"
+        },
+        {
+          "id": "d",
+          "text": "The import never updates records"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q18",
+      "type": "single_choice",
+      "prompt": "Why should database tests use a temporary database?",
+      "points": 1,
+      "explanation": "Temporary databases keep tests isolated and repeatable.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It makes SQL more secure"
+        },
+        {
+          "id": "b",
+          "text": "It isolates tests from personal/development data"
+        },
+        {
+          "id": "c",
+          "text": "It avoids writing assertions"
+        },
+        {
+          "id": "d",
+          "text": "It requires no schema"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q19",
+      "type": "single_choice",
+      "prompt": "Which test best verifies atomic batch import?",
+      "points": 1,
+      "explanation": "A mid-batch failure followed by an unchanged database demonstrates rollback.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Check a function's name"
+        },
+        {
+          "id": "b",
+          "text": "Force a failure midway and assert no batch rows remain"
+        },
+        {
+          "id": "c",
+          "text": "Check the README length"
+        },
+        {
+          "id": "d",
+          "text": "Run a live GitHub search"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q20",
+      "type": "single_choice",
+      "prompt": "Which test strategy is most appropriate for RepoShelf's database layer?",
+      "points": 1,
+      "explanation": "Fixture data and isolated DBs make tests deterministic and focused on behaviour.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Require live GitHub access"
+        },
+        {
+          "id": "b",
+          "text": "Use small fixture records and an isolated SQLite DB"
+        },
+        {
+          "id": "c",
+          "text": "Reuse the production database"
+        },
+        {
+          "id": "d",
+          "text": "Assert exact SQL whitespace"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w07-q21",
+      "type": "single_choice",
+      "prompt": "What is the best reason to add an index?",
+      "points": 1,
+      "explanation": "Indexes should be selected based on access patterns and validated where practical.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every column should have one"
+        },
+        {
+          "id": "b",
+          "text": "A measured or expected query pattern justifies it"
+        },
+        {
+          "id": "c",
+          "text": "It makes the database normalised"
+        },
+        {
+          "id": "d",
+          "text": "It replaces parameterised queries"
+        }
+      ],
+      "answer": "b"
+    }
+  ]
+}

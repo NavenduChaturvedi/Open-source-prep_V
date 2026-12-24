@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set active_page = "dashboard" %}
+
+{% block title %}Dashboard · GSoC Academy{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-heading" aria-labelledby="dashboard-greeting">
+  <div class="page-heading-copy">
+    <p class="eyebrow" id="dashboard-date">Personal learning workspace</p>
+    <h1 id="dashboard-greeting">Welcome to GSoC Academy</h1>
+    <p class="page-subtitle" id="dashboard-subtitle">Loading your curriculum snapshot…</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="/curriculum">Browse curriculum</a>
+    <a class="btn btn-primary" href="/settings" id="dashboard-primary-cta">Set start date</a>
+  </div>
+</section>
+
+<div id="dashboard-root" aria-live="polite">
+  <div class="loading-state" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>Loading your dashboard…</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

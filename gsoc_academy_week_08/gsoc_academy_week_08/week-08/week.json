@@ -1,0 +1,205 @@
+{
+  "week": 8,
+  "id": "week-08",
+  "title": "Understanding an Unfamiliar Codebase",
+  "status": "ready",
+  "global_day_start": 50,
+  "global_day_end": 56,
+  "duration_minutes_per_day": 90,
+  "overview": "overview.md",
+  "revision": "revision.md",
+  "resources": "resources.md",
+  "days": [
+    {
+      "day": 1,
+      "global_day": 50,
+      "title": "Repository Reconnaissance: Know What You Are Looking At"
+    },
+    {
+      "day": 2,
+      "global_day": 51,
+      "title": "Architecture and Directory Structure"
+    },
+    {
+      "day": 3,
+      "global_day": 52,
+      "title": "Trace One Behaviour End-to-End"
+    },
+    {
+      "day": 4,
+      "global_day": 53,
+      "title": "Dependencies, Configuration, Build and Tooling"
+    },
+    {
+      "day": 5,
+      "global_day": 54,
+      "title": "Tests: Discover the Project's Safety Net"
+    },
+    {
+      "day": 6,
+      "global_day": 55,
+      "title": "Debug One Behaviour, Safely"
+    },
+    {
+      "day": 7,
+      "global_day": 56,
+      "title": "Investigation Dossier and Contribution Hypothesis"
+    }
+  ],
+  "activities": [
+    {
+      "id": "w08-d01-lesson",
+      "type": "lesson",
+      "title": "Day 1: lesson",
+      "minutes": 30,
+      "file": "day-01.md"
+    },
+    {
+      "id": "w08-d01-exercise",
+      "type": "exercise",
+      "title": "Day 1: investigation work",
+      "minutes": 45,
+      "file": "day-01.md"
+    },
+    {
+      "id": "w08-d01-review",
+      "type": "review",
+      "title": "Day 1: exit check and evidence",
+      "minutes": 15,
+      "file": "day-01.md"
+    },
+    {
+      "id": "w08-d02-lesson",
+      "type": "lesson",
+      "title": "Day 2: lesson",
+      "minutes": 30,
+      "file": "day-02.md"
+    },
+    {
+      "id": "w08-d02-exercise",
+      "type": "exercise",
+      "title": "Day 2: investigation work",
+      "minutes": 45,
+      "file": "day-02.md"
+    },
+    {
+      "id": "w08-d02-review",
+      "type": "review",
+      "title": "Day 2: exit check and evidence",
+      "minutes": 15,
+      "file": "day-02.md"
+    },
+    {
+      "id": "w08-d03-lesson",
+      "type": "lesson",
+      "title": "Day 3: lesson",
+      "minutes": 30,
+      "file": "day-03.md"
+    },
+    {
+      "id": "w08-d03-exercise",
+      "type": "exercise",
+      "title": "Day 3: investigation work",
+      "minutes": 45,
+      "file": "day-03.md"
+    },
+    {
+      "id": "w08-d03-review",
+      "type": "review",
+      "title": "Day 3: exit check and evidence",
+      "minutes": 15,
+      "file": "day-03.md"
+    },
+    {
+      "id": "w08-d04-lesson",
+      "type": "lesson",
+      "title": "Day 4: lesson",
+      "minutes": 30,
+      "file": "day-04.md"
+    },
+    {
+      "id": "w08-d04-exercise",
+      "type": "exercise",
+      "title": "Day 4: investigation work",
+      "minutes": 45,
+      "file": "day-04.md"
+    },
+    {
+      "id": "w08-d04-review",
+      "type": "review",
+      "title": "Day 4: exit check and evidence",
+      "minutes": 15,
+      "file": "day-04.md"
+    },
+    {
+      "id": "w08-d05-lesson",
+      "type": "lesson",
+      "title": "Day 5: lesson",
+      "minutes": 30,
+      "file": "day-05.md"
+    },
+    {
+      "id": "w08-d05-exercise",
+      "type": "exercise",
+      "title": "Day 5: investigation work",
+      "minutes": 45,
+      "file": "day-05.md"
+    },
+    {
+      "id": "w08-d05-review",
+      "type": "review",
+      "title": "Day 5: exit check and evidence",
+      "minutes": 15,
+      "file": "day-05.md"
+    },
+    {
+      "id": "w08-d06-lesson",
+      "type": "lesson",
+      "title": "Day 6: lesson",
+      "minutes": 30,
+      "file": "day-06.md"
+    },
+    {
+      "id": "w08-d06-exercise",
+      "type": "exercise",
+      "title": "Day 6: investigation work",
+      "minutes": 45,
+      "file": "day-06.md"
+    },
+    {
+      "id": "w08-d06-review",
+      "type": "review",
+      "title": "Day 6: exit check and evidence",
+      "minutes": 15,
+      "file": "day-06.md"
+    },
+    {
+      "id": "w08-d07-lesson",
+      "type": "lesson",
+      "title": "Day 7: lesson",
+      "minutes": 30,
+      "file": "day-07.md"
+    },
+    {
+      "id": "w08-d07-exercise",
+      "type": "exercise",
+      "title": "Day 7: investigation work",
+      "minutes": 45,
+      "file": "day-07.md"
+    },
+    {
+      "id": "w08-d07-review",
+      "type": "review",
+      "title": "Day 7: exit check and evidence",
+      "minutes": 15,
+      "file": "day-07.md"
+    },
+    {
+      "id": "w08-quiz",
+      "type": "quiz",
+      "title": "Week 8 assessment",
+      "minutes": 0,
+      "quiz": "quiz-week-08.json"
+    }
+  ]
+}

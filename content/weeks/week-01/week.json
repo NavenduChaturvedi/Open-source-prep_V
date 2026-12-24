@@ -1,0 +1,220 @@
+{
+  "week": 1,
+  "title": "Developer Environment & Command Line",
+  "theme": "Build command-line fluency on Windows 11 and gain a first working familiarity with Bash.",
+  "objectives": [
+    "Explain the difference between a terminal, shell, command and executable.",
+    "Navigate and manipulate files with PowerShell.",
+    "Inspect processes and understand environment variables and PATH.",
+    "Find, inspect and install tools with WinGet safely.",
+    "Compose commands using pipelines and redirection.",
+    "Open a Linux shell through WSL and translate basic PowerShell operations to Bash.",
+    "Produce a short, reproducible developer-environment report."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 1,
+      "title": "Terminal, shell and PowerShell fundamentals",
+      "goal": "Understand the command-line mental model and navigate confidently.",
+      "activities": [
+        {
+          "id": "w01-d01-lesson",
+          "type": "lesson",
+          "title": "Day 1: Terminal, shell and PowerShell fundamentals",
+          "minutes": 45,
+          "file": "weeks/week-01/day-01.md"
+        },
+        {
+          "id": "w01-d01-practice",
+          "type": "exercise",
+          "title": "Day 1: Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-01/day-01.md"
+        },
+        {
+          "id": "w01-d01-review",
+          "type": "review",
+          "title": "Day 1: Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-01/day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "title": "Files, folders and paths",
+      "goal": "Perform routine file operations safely from PowerShell.",
+      "activities": [
+        {
+          "id": "w01-d02-lesson",
+          "type": "lesson",
+          "title": "Day 2: Files, folders and paths",
+          "minutes": 45,
+          "file": "weeks/week-01/day-02.md"
+        },
+        {
+          "id": "w01-d02-practice",
+          "type": "exercise",
+          "title": "Day 2: Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-01/day-02.md"
+        },
+        {
+          "id": "w01-d02-review",
+          "type": "review",
+          "title": "Day 2: Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-01/day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "title": "Processes, environment variables and PATH",
+      "goal": "Understand processes and how command lookup works.",
+      "activities": [
+        {
+          "id": "w01-d03-lesson",
+          "type": "lesson",
+          "title": "Day 3: Processes, environment variables and PATH",
+          "minutes": 45,
+          "file": "weeks/week-01/day-03.md"
+        },
+        {
+          "id": "w01-d03-practice",
+          "type": "exercise",
+          "title": "Day 3: Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-01/day-03.md"
+        },
+        {
+          "id": "w01-d03-review",
+          "type": "review",
+          "title": "Day 3: Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-01/day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "title": "Installing tools and package managers",
+      "goal": "Use WinGet to discover and manage software deliberately.",
+      "activities": [
+        {
+          "id": "w01-d04-lesson",
+          "type": "lesson",
+          "title": "Day 4: Installing tools and package managers",
+          "minutes": 45,
+          "file": "weeks/week-01/day-04.md"
+        },
+        {
+          "id": "w01-d04-practice",
+          "type": "exercise",
+          "title": "Day 4: Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-01/day-04.md"
+        },
+        {
+          "id": "w01-d04-review",
+          "type": "review",
+          "title": "Day 4: Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-01/day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "title": "Pipelines, filtering and redirection",
+      "goal": "Compose small commands into useful workflows.",
+      "activities": [
+        {
+          "id": "w01-d05-lesson",
+          "type": "lesson",
+          "title": "Day 5: Pipelines, filtering and redirection",
+          "minutes": 45,
+          "file": "weeks/week-01/day-05.md"
+        },
+        {
+          "id": "w01-d05-practice",
+          "type": "exercise",
+          "title": "Day 5: Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-01/day-05.md"
+        },
+        {
+          "id": "w01-d05-review",
+          "type": "review",
+          "title": "Day 5: Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-01/day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "title": "WSL and Bash introduction",
+      "goal": "Recognise the Linux shell and perform basic file navigation.",
+      "activities": [
+        {
+          "id": "w01-d06-lesson",
+          "type": "lesson",
+          "title": "Day 6: WSL and Bash introduction",
+          "minutes": 45,
+          "file": "weeks/week-01/day-06.md"
+        },
+        {
+          "id": "w01-d06-practice",
+          "type": "exercise",
+          "title": "Day 6: Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-01/day-06.md"
+        },
+        {
+          "id": "w01-d06-review",
+          "type": "review",
+          "title": "Day 6: Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-01/day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "title": "Developer environment challenge and revision",
+      "goal": "Demonstrate independent command-line competence.",
+      "activities": [
+        {
+          "id": "w01-d07-lesson",
+          "type": "lesson",
+          "title": "Day 7: Developer environment challenge and revision",
+          "minutes": 45,
+          "file": "weeks/week-01/day-07.md"
+        },
+        {
+          "id": "w01-d07-practice",
+          "type": "exercise",
+          "title": "Day 7: Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-01/day-07.md"
+        },
+        {
+          "id": "w01-d07-review",
+          "type": "review",
+          "title": "Day 7: Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-01/day-07.md"
+        },
+        {
+          "id": "w01-d07-quiz",
+          "type": "quiz",
+          "title": "Week 1 review quiz",
+          "minutes": 10,
+          "quiz": "weeks/week-01/quiz-week-01.json"
+        }
+      ]
+    }
+  ]
+}

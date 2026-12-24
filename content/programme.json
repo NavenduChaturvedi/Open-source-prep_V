@@ -1,0 +1,23 @@
+{
+  "id": "gsoc-academy",
+  "title": "GSoC Academy",
+  "description": "A 12-week Google Summer of Code preparation programme.",
+  "total_weeks": 12,
+  "days_per_week": 7,
+  "daily_minutes": 90,
+  "weeks": [
+    "weeks/week-01/week.json",
+    "weeks/week-02/week.json",
+    "weeks/week-03/week.json",
+    "weeks/week-04/week.json",
+    "weeks/week-05/week.json",
+    "weeks/week-06/week.json",
+    "weeks/week-07/week.json",
+    "weeks/week-08/week.json",
+    "weeks/week-09/week.json",
+    "weeks/week-10/week.json",
+    "weeks/week-11/week.json",
+    "weeks/week-12/week.json"
+  ],
+  "projects": []
+}

@@ -1,0 +1,475 @@
+{
+  "id": "gsoc-week-06-review",
+  "title": "Week 6 — HTTP, APIs and GitHub API Explorer",
+  "pass_percentage": 70,
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single_choice",
+      "prompt": "What does an HTTP client normally send to a server?",
+      "points": 1,
+      "explanation": "The client initiates a request; the server returns a response.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A response status code"
+        },
+        {
+          "id": "b",
+          "text": "A request containing a method and target URL"
+        },
+        {
+          "id": "c",
+          "text": "A database schema"
+        },
+        {
+          "id": "d",
+          "text": "A Python traceback"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q02",
+      "type": "single_choice",
+      "prompt": "Which HTTP method is normally used to retrieve a resource?",
+      "points": 1,
+      "explanation": "GET is used to retrieve a representation and should not change server state.",
+      "options": [
+        {
+          "id": "a",
+          "text": "GET"
+        },
+        {
+          "id": "b",
+          "text": "POST"
+        },
+        {
+          "id": "c",
+          "text": "PATCH"
+        },
+        {
+          "id": "d",
+          "text": "DELETE"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q03",
+      "type": "single_choice",
+      "prompt": "What does a 404 status usually indicate?",
+      "points": 1,
+      "explanation": "404 Not Found indicates the server cannot find the requested resource.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The server is healthy"
+        },
+        {
+          "id": "b",
+          "text": "The requested resource was not found"
+        },
+        {
+          "id": "c",
+          "text": "The request was created"
+        },
+        {
+          "id": "d",
+          "text": "The client is rate limited"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q04",
+      "type": "true_false",
+      "prompt": "REST and JSON mean the same thing.",
+      "points": 1,
+      "explanation": "REST is an architectural style; JSON is a data format.",
+      "answer": false
+    },
+    {
+      "id": "q05",
+      "type": "single_choice",
+      "prompt": "In `/repos/{owner}/{repo}`, what do owner and repo represent?",
+      "points": 1,
+      "explanation": "The path parameters identify the repository resource.",
+      "options": [
+        {
+          "id": "a",
+          "text": "HTTP headers"
+        },
+        {
+          "id": "b",
+          "text": "Path parameters identifying a resource"
+        },
+        {
+          "id": "c",
+          "text": "Response status codes"
+        },
+        {
+          "id": "d",
+          "text": "JSON array indexes"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q06",
+      "type": "single_choice",
+      "prompt": "Which Python type is produced for a JSON object by `response.json()`?",
+      "points": 1,
+      "explanation": "JSON objects map to Python dictionaries.",
+      "options": [
+        {
+          "id": "a",
+          "text": "list"
+        },
+        {
+          "id": "b",
+          "text": "tuple"
+        },
+        {
+          "id": "c",
+          "text": "dict"
+        },
+        {
+          "id": "d",
+          "text": "set"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q07",
+      "type": "single_choice",
+      "prompt": "Why should an API client set a finite request timeout?",
+      "points": 1,
+      "explanation": "A timeout bounds waiting and lets the application handle stalled connections.",
+      "options": [
+        {
+          "id": "a",
+          "text": "To force every request to succeed"
+        },
+        {
+          "id": "b",
+          "text": "To prevent waiting indefinitely for a stalled network operation"
+        },
+        {
+          "id": "c",
+          "text": "To skip HTTP status checking"
+        },
+        {
+          "id": "d",
+          "text": "To bypass rate limits"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q08",
+      "type": "single_choice",
+      "prompt": "What does `response.raise_for_status()` do in Requests?",
+      "points": 1,
+      "explanation": "It raises for HTTP error responses, allowing deliberate error handling.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Converts JSON to a dictionary"
+        },
+        {
+          "id": "b",
+          "text": "Raises an HTTPError for unsuccessful HTTP status codes"
+        },
+        {
+          "id": "c",
+          "text": "Automatically retries forever"
+        },
+        {
+          "id": "d",
+          "text": "Adds authentication"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q09",
+      "type": "multi_choice",
+      "prompt": "Which failures should a robust HTTP client consider?",
+      "points": 1,
+      "explanation": "Network, parsing and contract failures all need deliberate handling.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Connection error"
+        },
+        {
+          "id": "b",
+          "text": "Timeout"
+        },
+        {
+          "id": "c",
+          "text": "Invalid JSON response"
+        },
+        {
+          "id": "d",
+          "text": "Unexpected response shape"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "true_false",
+      "prompt": "A successful HTTP status guarantees that the response body is valid JSON with every expected field.",
+      "points": 1,
+      "explanation": "HTTP success does not guarantee a valid JSON body or expected response structure.",
+      "answer": false
+    },
+    {
+      "id": "q11",
+      "type": "single_choice",
+      "prompt": "Why should search code use a request library's `params` argument?",
+      "points": 1,
+      "explanation": "The HTTP library handles query parameter encoding correctly.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It automatically grants authentication"
+        },
+        {
+          "id": "b",
+          "text": "It safely encodes query parameters"
+        },
+        {
+          "id": "c",
+          "text": "It disables pagination"
+        },
+        {
+          "id": "d",
+          "text": "It encrypts the response"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q12",
+      "type": "single_choice",
+      "prompt": "What is pagination?",
+      "points": 1,
+      "explanation": "Pagination lets clients retrieve large result sets in bounded chunks.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Encrypting an API response"
+        },
+        {
+          "id": "b",
+          "text": "Splitting a large result set across multiple responses/pages"
+        },
+        {
+          "id": "c",
+          "text": "Changing HTTP methods"
+        },
+        {
+          "id": "d",
+          "text": "Removing duplicate headers"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q13",
+      "type": "true_false",
+      "prompt": "A client should stop fetching pages once it has collected the requested result limit.",
+      "points": 1,
+      "explanation": "Stopping at the requested limit avoids unnecessary requests and respects the user's request.",
+      "answer": true
+    },
+    {
+      "id": "q14",
+      "type": "single_choice",
+      "prompt": "Which response header can indicate when a GitHub rate limit resets?",
+      "points": 1,
+      "explanation": "X-RateLimit-Reset provides the reset time for the relevant rate limit.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Content-Type"
+        },
+        {
+          "id": "b",
+          "text": "X-RateLimit-Reset"
+        },
+        {
+          "id": "c",
+          "text": "User-Agent"
+        },
+        {
+          "id": "d",
+          "text": "Accept"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q15",
+      "type": "true_false",
+      "prompt": "Every HTTP 403 response from GitHub necessarily means the API rate limit is exhausted.",
+      "points": 1,
+      "explanation": "A 403 can have other causes; inspect headers and response details.",
+      "answer": false
+    },
+    {
+      "id": "q16",
+      "type": "single_choice",
+      "prompt": "Where should an optional GitHub token be read from in this project?",
+      "points": 1,
+      "explanation": "An environment variable avoids hard-coding or committing the credential.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A committed Python constant"
+        },
+        {
+          "id": "b",
+          "text": "A public README snippet"
+        },
+        {
+          "id": "c",
+          "text": "An environment variable such as GITHUB_TOKEN"
+        },
+        {
+          "id": "d",
+          "text": "A URL query parameter"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q17",
+      "type": "multi_choice",
+      "prompt": "Which practices help protect an API token?",
+      "points": 1,
+      "explanation": "Never commit, expose or place credentials in URLs; use least privilege.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Do not commit it"
+        },
+        {
+          "id": "b",
+          "text": "Do not log or print it"
+        },
+        {
+          "id": "c",
+          "text": "Use only required permissions"
+        },
+        {
+          "id": "d",
+          "text": "Put it in the request URL"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "single_choice",
+      "prompt": "What should most unit tests for an API client replace with a mock?",
+      "points": 1,
+      "explanation": "Mock the network boundary while exercising real parsing, validation and error translation.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The client's parsing and validation logic"
+        },
+        {
+          "id": "b",
+          "text": "The external HTTP boundary"
+        },
+        {
+          "id": "c",
+          "text": "The assertions"
+        },
+        {
+          "id": "d",
+          "text": "The Python interpreter"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q19",
+      "type": "single_choice",
+      "prompt": "Which pytest fixture can temporarily replace an attribute or function?",
+      "points": 1,
+      "explanation": "monkeypatch safely replaces attributes/environment values during a test.",
+      "options": [
+        {
+          "id": "a",
+          "text": "tmp_path"
+        },
+        {
+          "id": "b",
+          "text": "caplog"
+        },
+        {
+          "id": "c",
+          "text": "monkeypatch"
+        },
+        {
+          "id": "d",
+          "text": "capsys"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q20",
+      "type": "short_answer",
+      "prompt": "Name the Requests method commonly used to raise for unsuccessful HTTP status codes.",
+      "points": 1,
+      "explanation": "`raise_for_status()` raises an HTTPError for unsuccessful status codes.",
+      "accepted_answers": [
+        "raise_for_status",
+        "response.raise_for_status"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "single_choice",
+      "prompt": "Why should a 403 rate-limit handler inspect response headers?",
+      "points": 1,
+      "explanation": "Rate-limit headers provide remaining quota and reset information; a 403 alone is ambiguous.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Headers may distinguish rate-limit state and reset timing"
+        },
+        {
+          "id": "b",
+          "text": "Headers contain the Python source code"
+        },
+        {
+          "id": "c",
+          "text": "A 403 always has no body"
+        },
+        {
+          "id": "d",
+          "text": "Headers automatically retry the request"
+        }
+      ],
+      "answer": "a"
+    }
+  ]
+}

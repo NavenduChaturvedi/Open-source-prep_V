@@ -1,0 +1,220 @@
+{
+  "week": 5,
+  "title": "Practical Python Engineering",
+  "theme": "Make TaskForge reproducible, debuggable, observable and testable",
+  "objectives": [
+    "Create and use an isolated Python virtual environment.",
+    "Document dependencies and reproducible project setup.",
+    "Debug failures systematically using tracebacks and breakpoints.",
+    "Use Python logging with appropriate severity levels.",
+    "Write isolated pytest tests with fixtures and parametrisation.",
+    "Refactor TaskForge for testability and cover edge cases.",
+    "Deliver a tested and documented TaskForge v2 project."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 29,
+      "title": "A reproducible Python environment",
+      "goal": "Create and verify an isolated Python environment for TaskForge.",
+      "activities": [
+        {
+          "id": "w05-d01-lesson",
+          "type": "lesson",
+          "title": "Lecture and worked examples",
+          "minutes": 45,
+          "file": "weeks/week-05/day-01.md"
+        },
+        {
+          "id": "w05-d01-exercise",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-05/day-01.md"
+        },
+        {
+          "id": "w05-d01-review",
+          "type": "review",
+          "title": "Review and evidence",
+          "minutes": 10,
+          "file": "weeks/week-05/day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 30,
+      "title": "Dependencies and project setup",
+      "goal": "Make TaskForge setup and dependency instructions reproducible.",
+      "activities": [
+        {
+          "id": "w05-d02-lesson",
+          "type": "lesson",
+          "title": "Lecture and worked examples",
+          "minutes": 45,
+          "file": "weeks/week-05/day-02.md"
+        },
+        {
+          "id": "w05-d02-exercise",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-05/day-02.md"
+        },
+        {
+          "id": "w05-d02-review",
+          "type": "review",
+          "title": "Review and evidence",
+          "minutes": 10,
+          "file": "weeks/week-05/day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 31,
+      "title": "Debugging with evidence",
+      "goal": "Reproduce, investigate and fix a bug using evidence.",
+      "activities": [
+        {
+          "id": "w05-d03-lesson",
+          "type": "lesson",
+          "title": "Lecture and worked examples",
+          "minutes": 45,
+          "file": "weeks/week-05/day-03.md"
+        },
+        {
+          "id": "w05-d03-exercise",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-05/day-03.md"
+        },
+        {
+          "id": "w05-d03-review",
+          "type": "review",
+          "title": "Review and evidence",
+          "minutes": 10,
+          "file": "weeks/week-05/day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 32,
+      "title": "Logging that helps",
+      "goal": "Add useful diagnostic logging without cluttering CLI output.",
+      "activities": [
+        {
+          "id": "w05-d04-lesson",
+          "type": "lesson",
+          "title": "Lecture and worked examples",
+          "minutes": 45,
+          "file": "weeks/week-05/day-04.md"
+        },
+        {
+          "id": "w05-d04-exercise",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-05/day-04.md"
+        },
+        {
+          "id": "w05-d04-review",
+          "type": "review",
+          "title": "Review and evidence",
+          "minutes": 10,
+          "file": "weeks/week-05/day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 33,
+      "title": "pytest fundamentals and fixtures",
+      "goal": "Write isolated pytest tests using fixtures and parametrisation.",
+      "activities": [
+        {
+          "id": "w05-d05-lesson",
+          "type": "lesson",
+          "title": "Lecture and worked examples",
+          "minutes": 45,
+          "file": "weeks/week-05/day-05.md"
+        },
+        {
+          "id": "w05-d05-exercise",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-05/day-05.md"
+        },
+        {
+          "id": "w05-d05-review",
+          "type": "review",
+          "title": "Review and evidence",
+          "minutes": 10,
+          "file": "weeks/week-05/day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 34,
+      "title": "Test design and refactoring for testability",
+      "goal": "Refactor core logic for testability and cover important edge cases.",
+      "activities": [
+        {
+          "id": "w05-d06-lesson",
+          "type": "lesson",
+          "title": "Lecture and worked examples",
+          "minutes": 45,
+          "file": "weeks/week-05/day-06.md"
+        },
+        {
+          "id": "w05-d06-exercise",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-05/day-06.md"
+        },
+        {
+          "id": "w05-d06-review",
+          "type": "review",
+          "title": "Review and evidence",
+          "minutes": 10,
+          "file": "weeks/week-05/day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 35,
+      "title": "TaskForge v2 integration and weekly assessment",
+      "goal": "Integrate TaskForge v2, run the full suite and assess the week's learning.",
+      "activities": [
+        {
+          "id": "w05-d07-lesson",
+          "type": "lesson",
+          "title": "Integration briefing",
+          "minutes": 30,
+          "file": "weeks/week-05/day-07.md"
+        },
+        {
+          "id": "w05-d07-exercise",
+          "type": "exercise",
+          "title": "TaskForge v2 integration",
+          "minutes": 25,
+          "file": "weeks/week-05/day-07.md"
+        },
+        {
+          "id": "w05-d07-review",
+          "type": "review",
+          "title": "Final review and evidence",
+          "minutes": 10,
+          "file": "weeks/week-05/day-07.md"
+        },
+        {
+          "id": "w05-d07-quiz",
+          "type": "quiz",
+          "title": "Week 5 assessment",
+          "minutes": 25,
+          "quiz": "weeks/week-05/quiz-week-05.json"
+        }
+      ]
+    }
+  ]
+}

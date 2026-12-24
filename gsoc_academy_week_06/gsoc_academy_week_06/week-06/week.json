@@ -1,0 +1,213 @@
+{
+  "week": 6,
+  "title": "HTTP, APIs and the GitHub API Explorer",
+  "theme": "Build a resilient Python client for a real public REST API",
+  "objectives": [
+    "Understand HTTP request/response structure, methods, headers and status codes.",
+    "Read REST API documentation and interpret JSON response contracts.",
+    "Use Python requests with timeouts and deliberate error handling.",
+    "Implement pagination and bounded search results.",
+    "Handle rate limits and optional authentication without exposing secrets.",
+    "Test API client behaviour with deterministic mocked responses.",
+    "Build and document a GitHub repository explorer CLI."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 36,
+      "title": "HTTP: the request/response model",
+      "goal": "Explain HTTP requests, responses, methods, headers and status codes.",
+      "activities": [
+        {
+          "id": "w06-d01-lesson",
+          "type": "lesson",
+          "title": "Lecture and worked examples",
+          "minutes": 45,
+          "file": "weeks/week-06/day-01.md"
+        },
+        {
+          "id": "w06-d01-exercise",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-06/day-01.md"
+        },
+        {
+          "id": "w06-d01-review",
+          "type": "review",
+          "title": "Review and evidence",
+          "minutes": 10,
+          "file": "weeks/week-06/day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 37,
+      "title": "REST APIs, URLs and JSON contracts",
+      "goal": "Read REST endpoint documentation and validate JSON response contracts.",
+      "activities": [
+        {
+          "id": "w06-d02-lesson",
+          "type": "lesson",
+          "title": "Lecture and worked examples",
+          "minutes": 45,
+          "file": "weeks/week-06/day-02.md"
+        },
+        {
+          "id": "w06-d02-exercise",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-06/day-02.md"
+        },
+        {
+          "id": "w06-d02-review",
+          "type": "review",
+          "title": "Review and evidence",
+          "minutes": 10,
+          "file": "weeks/week-06/day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 38,
+      "title": "Python requests and error handling",
+      "goal": "Build a Python HTTP client with timeouts and deliberate error handling.",
+      "activities": [
+        {
+          "id": "w06-d03-lesson",
+          "type": "lesson",
+          "title": "Lecture and worked examples",
+          "minutes": 45,
+          "file": "weeks/week-06/day-03.md"
+        },
+        {
+          "id": "w06-d03-exercise",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-06/day-03.md"
+        },
+        {
+          "id": "w06-d03-review",
+          "type": "review",
+          "title": "Review and evidence",
+          "minutes": 10,
+          "file": "weeks/week-06/day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 39,
+      "title": "Search, pagination and result limits",
+      "goal": "Implement repository search with pagination and bounded result limits.",
+      "activities": [
+        {
+          "id": "w06-d04-lesson",
+          "type": "lesson",
+          "title": "Lecture and worked examples",
+          "minutes": 45,
+          "file": "weeks/week-06/day-04.md"
+        },
+        {
+          "id": "w06-d04-exercise",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-06/day-04.md"
+        },
+        {
+          "id": "w06-d04-review",
+          "type": "review",
+          "title": "Review and evidence",
+          "minutes": 10,
+          "file": "weeks/week-06/day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 40,
+      "title": "Rate limits, authentication and secrets",
+      "goal": "Handle API rate limits and optional token authentication safely.",
+      "activities": [
+        {
+          "id": "w06-d05-lesson",
+          "type": "lesson",
+          "title": "Lecture and worked examples",
+          "minutes": 45,
+          "file": "weeks/week-06/day-05.md"
+        },
+        {
+          "id": "w06-d05-exercise",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-06/day-05.md"
+        },
+        {
+          "id": "w06-d05-review",
+          "type": "review",
+          "title": "Review and evidence",
+          "minutes": 10,
+          "file": "weeks/week-06/day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 41,
+      "title": "Mocked API tests and resilient client design",
+      "goal": "Test API client behaviour with mocked HTTP responses and failure cases.",
+      "activities": [
+        {
+          "id": "w06-d06-lesson",
+          "type": "lesson",
+          "title": "Lecture and worked examples",
+          "minutes": 45,
+          "file": "weeks/week-06/day-06.md"
+        },
+        {
+          "id": "w06-d06-exercise",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 35,
+          "file": "weeks/week-06/day-06.md"
+        },
+        {
+          "id": "w06-d06-review",
+          "type": "review",
+          "title": "Review and evidence",
+          "minutes": 10,
+          "file": "weeks/week-06/day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 42,
+      "title": "Build gh-explorer and weekly assessment",
+      "goal": "Integrate, document and assess the GitHub repository explorer.",
+      "activities": [
+        {
+          "id": "w06-d07-lesson",
+          "type": "lesson",
+          "title": "Integration briefing",
+          "minutes": 30,
+          "file": "weeks/week-06/day-07.md"
+        },
+        {
+          "id": "w06-d07-exercise",
+          "type": "exercise",
+          "title": "Build gh-explorer",
+          "minutes": 35,
+          "file": "weeks/week-06/day-07.md"
+        },
+        {
+          "id": "w06-d07-quiz",
+          "type": "quiz",
+          "title": "Week 6 assessment",
+          "minutes": 25,
+          "quiz": "weeks/week-06/quiz-week-06.json"
+        }
+      ]
+    }
+  ]
+}

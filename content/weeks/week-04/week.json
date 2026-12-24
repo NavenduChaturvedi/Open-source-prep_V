@@ -1,0 +1,222 @@
+{
+  "week": 4,
+  "title": "Practical Python Refresh",
+  "theme": "Practical programming",
+  "objectives": [
+    "Choose appropriately between lists, tuples, sets, and dictionaries.",
+    "Write functions with clear parameters, return values, and scope.",
+    "Use comprehensions, unpacking, sorting, and standard iteration tools.",
+    "Handle expected errors with specific exceptions and useful messages.",
+    "Organise code into modules and use `if __name__ == \"__main__\":`.",
+    "Read and write text, JSON, and CSV safely using `pathlib` and context managers.",
+    "Understand iterables, iterators, generators, and lazy processing.",
+    "Add practical type hints without treating them as runtime validation.",
+    "Build a working CLI tool with `argparse`."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 22,
+      "title": "Python collections and the data model",
+      "goal": "Choose suitable built-in data structures, understand mutability and references, and model TaskForge tasks as dictionaries inside a list.",
+      "activities": [
+        {
+          "id": "w04-d01-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-04/day-01.md"
+        },
+        {
+          "id": "w04-d01-practice",
+          "type": "exercise",
+          "title": "Guided and independent implementation",
+          "minutes": 40,
+          "file": "weeks/week-04/day-01.md"
+        },
+        {
+          "id": "w04-d01-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-04/day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 23,
+      "title": "Functions, scope and Pythonic iteration",
+      "goal": "Design small functions, understand local/global scope and return values, and use comprehensions, unpacking, `enumerate`, `zip`, and sorting.",
+      "activities": [
+        {
+          "id": "w04-d02-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-04/day-02.md"
+        },
+        {
+          "id": "w04-d02-practice",
+          "type": "exercise",
+          "title": "Guided and independent implementation",
+          "minutes": 40,
+          "file": "weeks/week-04/day-02.md"
+        },
+        {
+          "id": "w04-d02-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-04/day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 24,
+      "title": "Exceptions, validation and defensive input handling",
+      "goal": "Distinguish syntax errors from runtime exceptions, validate inputs, raise meaningful exceptions, and handle expected failures without hiding bugs.",
+      "activities": [
+        {
+          "id": "w04-d03-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-04/day-03.md"
+        },
+        {
+          "id": "w04-d03-practice",
+          "type": "exercise",
+          "title": "Guided and independent implementation",
+          "minutes": 40,
+          "file": "weeks/week-04/day-03.md"
+        },
+        {
+          "id": "w04-d03-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-04/day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 25,
+      "title": "Modules, project structure and command-line arguments",
+      "goal": "Split a program into modules, understand imports and the module entry point, and parse command-line arguments with `argparse`.",
+      "activities": [
+        {
+          "id": "w04-d04-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-04/day-04.md"
+        },
+        {
+          "id": "w04-d04-practice",
+          "type": "exercise",
+          "title": "Guided and independent implementation",
+          "minutes": 40,
+          "file": "weeks/week-04/day-04.md"
+        },
+        {
+          "id": "w04-d04-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-04/day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 26,
+      "title": "Files, pathlib and JSON persistence",
+      "goal": "Read and write files with context managers, construct paths with `pathlib`, and persist TaskForge data as JSON.",
+      "activities": [
+        {
+          "id": "w04-d05-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-04/day-05.md"
+        },
+        {
+          "id": "w04-d05-practice",
+          "type": "exercise",
+          "title": "Guided and independent implementation",
+          "minutes": 40,
+          "file": "weeks/week-04/day-05.md"
+        },
+        {
+          "id": "w04-d05-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-04/day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 27,
+      "title": "CSV, iterators, generators and type hints",
+      "goal": "Export tabular data to CSV, understand lazy iteration, write a generator, and use type hints to clarify interfaces.",
+      "activities": [
+        {
+          "id": "w04-d06-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-04/day-06.md"
+        },
+        {
+          "id": "w04-d06-practice",
+          "type": "exercise",
+          "title": "Guided and independent implementation",
+          "minutes": 40,
+          "file": "weeks/week-04/day-06.md"
+        },
+        {
+          "id": "w04-d06-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-04/day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 28,
+      "title": "Integrate TaskForge v1",
+      "goal": "Bring the week's concepts together into a coherent CLI tool, inspect the design, and prepare the codebase for Week 5 testing and engineering.",
+      "activities": [
+        {
+          "id": "w04-d07-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-04/day-07.md"
+        },
+        {
+          "id": "w04-d07-practice",
+          "type": "exercise",
+          "title": "Guided and independent implementation",
+          "minutes": 40,
+          "file": "weeks/week-04/day-07.md"
+        },
+        {
+          "id": "w04-d07-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-04/day-07.md"
+        },
+        {
+          "id": "w04-d28-quiz",
+          "type": "quiz",
+          "title": "Week 4 review quiz",
+          "minutes": 10,
+          "quiz": "weeks/week-04/quiz-week-04.json"
+        }
+      ]
+    }
+  ]
+}

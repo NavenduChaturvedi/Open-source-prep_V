@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% set active_page = "curriculum" %}
+
+{% block title %}Week {{ week_number }} · GSoC Academy{% endblock %}
+{% block body_attributes %}data-week="{{ week_number }}"{% endblock %}
+{% block breadcrumb %}<a href="/curriculum">Curriculum</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span>Week {{ week_number }}</span>{% endblock %}
+
+{% block content %}
+<div id="week-root" aria-live="polite">
+  <div class="loading-state" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>Loading week {{ week_number }}…</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/week.js') }}" defer></script>
+{% endblock %}

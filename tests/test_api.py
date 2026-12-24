@@ -1,0 +1,600 @@
+from __future__ import annotations
+
+from datetime import date, timedelta
+from pathlib import Path
+
+import pytest
+
+from academy import create_app
+from academy.db import connect
+from support import add_project, install_quiz_activity, sample_quiz
+
+
+def _make_client(
+    content_dir: Path,
+    tmp_path: Path,
+    *,
+    db_name: str = "api.sqlite3",
+):
+    app = create_app(
+        {
+            "DATABASE": str(tmp_path / db_name),
+            "CONTENT_DIR": str(content_dir),
+            "TESTING": True,
+        }
+    )
+    return app, app.test_client()
+
+
+@pytest.fixture
+def app(content_pack: Path, tmp_path: Path):
+    application, _client = _make_client(content_pack, tmp_path)
+    return application
+
+
+@pytest.fixture
+def client(app):
+    return app.test_client()
+
+
+def test_programme_endpoint_returns_overview(client) -> None:
+    response = client.get("/api/programme")
+
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["id"] == "gsoc-academy"
+    assert data["title"] == "GSoC Academy"
+    assert data["total_weeks"] == 12
+    assert data["days_per_week"] == 7
+    assert data["daily_minutes"] == 90
+    assert data["start_date"] is None
+    assert data["projects"] == []
+    assert len(data["weeks"]) == 12
+
+    week_one, week_two = data["weeks"][:2]
+    assert week_one["week"] == 1
+    assert week_one["status"] == "ready"
+    assert week_one["is_ready"] is True
+    assert week_one["day_start"] == 1
+    assert week_one["day_end"] == 7
+    assert week_one["progress"] == {
+        "completed": 0,
+        "available": 7,
+        "total": 7,
+        "percent": 0,
+    }
+    assert week_two["week"] == 2
+    assert week_two["status"] == "outline"
+    assert week_two["is_ready"] is False
+    assert week_two["day_start"] == 8
+    assert week_two["day_end"] == 14
+    assert week_two["progress"] == {
+        "completed": 0,
+        "available": 0,
+        "total": 7,
+        "percent": 0,
+    }
+
+
+def test_week_endpoint_returns_days_and_outline_availability(client) -> None:
+    response = client.get("/api/weeks/1")
+
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["week"] == 1
+    assert data["status"] == "ready"
+    assert data["is_ready"] is True
+    assert len(data["days"]) == 7
+    assert data["progress"]["total"] == 7
+
+    first_day = data["days"][0]
+    assert first_day["day"] == 1
+    assert first_day["week"] == 1
+    assert first_day["week_status"] == "ready"
+    assert first_day["planned_minutes"] == 90
+    activity = first_day["activities"][0]
+    assert activity["id"] == "w01-d01.exercise"
+    assert activity["type"] == "exercise"
+    assert activity["available"] is True
+    assert activity["completed"] is False
+    assert activity["completed_at"] is None
+    assert activity["file"] == "weeks/week-01/w01-d01.md"
+    assert activity["quiz"] is None
+
+    outline = client.get("/api/weeks/2").get_json()
+    assert outline["status"] == "outline"
+    assert outline["is_ready"] is False
+    outline_activity = outline["days"][0]["activities"][0]
+    assert outline_activity["id"] == "w02-d08.exercise"
+    assert outline_activity["available"] is False
+    assert outline_activity["completed"] is False
+    assert outline["progress"] == {
+        "completed": 0,
+        "available": 0,
+        "total": 7,
+        "percent": 0,
+    }
+
+
+@pytest.mark.parametrize("week_number", [0, 13])
+def test_week_endpoint_rejects_unknown_week(
+    client, week_number: int
+) -> None:
+    response = client.get(f"/api/weeks/{week_number}")
+
+    assert response.status_code == 404
+    assert response.get_json()["error"]["code"] == "week_not_found"
+
+
+def test_day_endpoint_returns_day_and_validates_range(client) -> None:
+    ready = client.get("/api/days/1")
+    assert ready.status_code == 200
+    data = ready.get_json()
+    assert data["day"] == 1
+    assert data["week"] == 1
+    assert data["week_status"] == "ready"
+    assert [activity["id"] for activity in data["activities"]] == [
+        "w01-d01.exercise"
+    ]
+
+    outline = client.get("/api/days/8").get_json()
+    assert outline["day"] == 8
+    assert outline["week"] == 2
+    assert outline["week_status"] == "outline"
+    assert outline["activities"][0]["available"] is False
+
+    for day_number in (0, 85):
+        response = client.get(f"/api/days/{day_number}")
+        assert response.status_code == 404
+        assert response.get_json()["error"]["code"] == "day_not_found"
+
+
+def test_activity_endpoint_returns_markdown_only_for_ready_weeks(client) -> None:
+    response = client.get("/api/activities/w01-d01.exercise")
+
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["id"] == "w01-d01.exercise"
+    assert data["available"] is True
+    assert data["completed"] is False
+    assert data["content"] == "# w01-d01\n\nPractice content for day 1.\n"
+
+    outline = client.get("/api/activities/w02-d08.exercise").get_json()
+    assert outline["available"] is False
+    assert outline["content"] is None
+
+    missing = client.get("/api/activities/not-real")
+    assert missing.status_code == 404
+    assert missing.get_json()["error"]["code"] == "activity_not_found"
+
+
+def test_quiz_activity_exposes_no_answers_or_explanations(
+    make_content_pack, tmp_path: Path
+) -> None:
+    pack = make_content_pack()
+    install_quiz_activity(
+        pack, 1, "weeks/week-01/quiz-w01.json", sample_quiz()
+    )
+    _app, client = _make_client(pack, tmp_path, db_name="quiz.sqlite3")
+
+    response = client.get("/api/activities/w01-d01.quiz")
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["type"] == "quiz"
+    assert data["file"] is None
+    assert data["content"] is None
+    assert data["quiz"] == {
+        "id": "quiz-w01",
+        "title": "Week 1 check",
+        "pass_percentage": 70,
+        "question_count": 4,
+    }
+
+    for path in (
+        "/api/activities/w01-d01.quiz",
+        "/api/weeks/1",
+        "/api/days/1",
+        "/api/programme",
+    ):
+        body = client.get(path).get_data(as_text=True)
+        assert "SECRET-EXPLANATION" not in body
+        for forbidden in (
+            '"answer"',
+            '"explanation"',
+            '"accepted_answers"',
+            '"options"',
+            '"questions"',
+        ):
+            assert forbidden not in body
+
+    # Quiz activities are completed only through a valid quiz submission.
+    completed = client.post("/api/activities/w01-d01.quiz/complete")
+    assert completed.status_code == 409
+    assert completed.get_json()["error"]["code"] == "quiz_submission_required"
+    assert "SECRET-EXPLANATION" not in completed.get_data(as_text=True)
+    assert client.get("/api/activities/w01-d01.quiz").get_json()["completed"] is False
+
+
+def test_start_date_endpoints_get_set_and_update(client) -> None:
+    assert client.get("/api/settings/start-date").get_json() == {
+        "start_date": None
+    }
+
+    response = client.put(
+        "/api/settings/start-date", json={"start_date": "2026-12-24"}
+    )
+    assert response.status_code == 200
+    assert response.get_json() == {"start_date": "2026-12-24"}
+    assert client.get("/api/settings/start-date").get_json() == {
+        "start_date": "2026-12-24"
+    }
+    assert client.get("/api/programme").get_json()["start_date"] == "2026-12-24"
+
+    updated = client.put(
+        "/api/settings/start-date", json={"start_date": "2027-01-05"}
+    )
+    assert updated.status_code == 200
+    assert updated.get_json() == {"start_date": "2027-01-05"}
+    assert client.get("/api/programme").get_json()["start_date"] == "2027-01-05"
+
+
+def test_start_date_endpoint_rejects_invalid_requests(client) -> None:
+    assert client.get("/api/settings/start-date").get_json() == {
+        "start_date": None
+    }
+
+    not_json = client.put(
+        "/api/settings/start-date", data="start_date=2026-12-24"
+    )
+    assert not_json.status_code == 400
+    assert not_json.get_json()["error"]["code"] == "invalid_json"
+
+    list_body = client.put("/api/settings/start-date", json=[])
+    assert list_body.status_code == 400
+    assert list_body.get_json()["error"]["code"] == "invalid_json"
+
+    missing_field = client.put("/api/settings/start-date", json={})
+    assert missing_field.status_code == 400
+    assert missing_field.get_json()["error"]["code"] == "invalid_request"
+
+    unknown_field = client.put(
+        "/api/settings/start-date",
+        json={"start_date": "2026-12-24", "extra": True},
+    )
+    assert unknown_field.status_code == 400
+    assert unknown_field.get_json()["error"]["code"] == "invalid_request"
+
+    for bad_value in ("24-12-2026", "2026-02-30", "2026-2-3", 20261224, None):
+        response = client.put(
+            "/api/settings/start-date", json={"start_date": bad_value}
+        )
+        assert response.status_code == 400
+        assert response.get_json()["error"]["code"] == "invalid_start_date"
+
+    assert client.get("/api/settings/start-date").get_json() == {
+        "start_date": None
+    }
+
+
+def test_today_requires_start_date(client) -> None:
+    response = client.get("/api/today")
+
+    assert response.status_code == 409
+    assert response.get_json()["error"]["code"] == "start_date_not_set"
+
+
+def test_today_schedule_for_boundary_and_scheduled_dates(client) -> None:
+    client.put("/api/settings/start-date", json={"start_date": "2026-12-24"})
+    start = date(2026, 12, 24)
+
+    before = client.get(
+        "/api/today", query_string={"date": "2026-12-23"}
+    ).get_json()
+    assert before["status"] == "before_start"
+    assert before["day_number"] is None
+    assert before["day"] is None
+    assert before["date"] == "2026-12-23"
+    assert before["start_date"] == "2026-12-24"
+
+    first = client.get("/api/today", query_string={"date": "2026-12-24"})
+    assert first.status_code == 200
+    first_data = first.get_json()
+    assert first_data["status"] == "active"
+    assert first_data["day_number"] == 1
+    assert first_data["day"]["day"] == 1
+    assert first_data["day"]["week"] == 1
+    assert first_data["day"]["activities"][0]["completed"] is False
+
+    day_eight = (start + timedelta(days=7)).isoformat()
+    eighth = client.get("/api/today", query_string={"date": day_eight}).get_json()
+    assert eighth["status"] == "active"
+    assert eighth["day_number"] == 8
+    assert eighth["day"]["week"] == 2
+    assert eighth["day"]["week_status"] == "outline"
+    assert eighth["day"]["activities"][0]["available"] is False
+
+    day_eighty_four = (start + timedelta(days=83)).isoformat()
+    last = client.get(
+        "/api/today", query_string={"date": day_eighty_four}
+    ).get_json()
+    assert last["status"] == "active"
+    assert last["day_number"] == 84
+    assert last["day"]["day"] == 84
+    assert last["day"]["week"] == 12
+
+    after_date = (start + timedelta(days=84)).isoformat()
+    after = client.get(
+        "/api/today", query_string={"date": after_date}
+    ).get_json()
+    assert after["status"] == "after_end"
+    assert after["day_number"] is None
+    assert after["day"] is None
+
+
+def test_today_defaults_to_local_date_and_rejects_bad_date(client) -> None:
+    client.put(
+        "/api/settings/start-date", json={"start_date": date.today().isoformat()}
+    )
+
+    response = client.get("/api/today")
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["date"] == date.today().isoformat()
+    assert data["status"] == "active"
+    assert data["day_number"] == 1
+
+    bad = client.get("/api/today", query_string={"date": "2026-2-3"})
+    assert bad.status_code == 400
+    assert bad.get_json()["error"]["code"] == "invalid_date"
+
+
+def test_catch_up_requires_start_date(client) -> None:
+    response = client.get("/api/catch-up")
+
+    assert response.status_code == 409
+    assert response.get_json()["error"]["code"] == "start_date_not_set"
+
+
+def test_catch_up_lists_incomplete_ready_activities_before_today(client) -> None:
+    client.put("/api/settings/start-date", json={"start_date": "2026-12-24"})
+    start = date(2026, 12, 24)
+
+    before = client.get(
+        "/api/catch-up", query_string={"date": "2026-12-23"}
+    ).get_json()
+    assert before["count"] == 0
+    assert before["through_day"] == 0
+    assert before["activities"] == []
+
+    day_one = client.get(
+        "/api/catch-up", query_string={"date": "2026-12-24"}
+    ).get_json()
+    assert day_one["count"] == 0
+    assert day_one["through_day"] == 0
+
+    day_two_date = (start + timedelta(days=1)).isoformat()
+    day_two = client.get(
+        "/api/catch-up", query_string={"date": day_two_date}
+    ).get_json()
+    assert day_two["through_day"] == 1
+    assert day_two["count"] == 1
+    item = day_two["activities"][0]
+    assert item["id"] == "w01-d01.exercise"
+    assert item["day_title"] == "Day 1"
+    assert item["week"] == 1
+    assert item["day"] == 1
+    assert item["available"] is True
+    assert item["completed"] is False
+
+    assert client.post("/api/activities/w01-d01.exercise/complete").status_code == 200
+    cleared = client.get(
+        "/api/catch-up", query_string={"date": day_two_date}
+    ).get_json()
+    assert cleared["count"] == 0
+
+    assert (
+        client.delete("/api/activities/w01-d01.exercise/complete").status_code
+        == 200
+    )
+    restored = client.get(
+        "/api/catch-up", query_string={"date": day_two_date}
+    ).get_json()
+    assert [item["id"] for item in restored["activities"]] == [
+        "w01-d01.exercise"
+    ]
+
+    # After the programme ends, only ready-week incomplete activities remain.
+    client.post("/api/activities/w01-d01.exercise/complete")
+    after_date = (start + timedelta(days=90)).isoformat()
+    late = client.get(
+        "/api/catch-up", query_string={"date": after_date}
+    ).get_json()
+    assert late["through_day"] == 84
+    assert late["count"] == 6
+    assert [item["day"] for item in late["activities"]] == list(range(2, 8))
+    assert all(item["week"] == 1 for item in late["activities"])
+
+
+def test_complete_undo_reflects_in_progress_and_persists(
+    content_pack: Path, tmp_path: Path
+) -> None:
+    app, client = _make_client(content_pack, tmp_path, db_name="progress.sqlite3")
+
+    completed = client.post("/api/activities/w01-d01.exercise/complete")
+    assert completed.status_code == 200
+    data = completed.get_json()
+    assert data["completed"] is True
+    assert data["available"] is True
+    completed_at = data["completed_at"]
+    assert isinstance(completed_at, str) and completed_at.endswith("Z")
+
+    day = client.get("/api/days/1").get_json()
+    assert day["activities"][0]["completed"] is True
+    assert day["activities"][0]["completed_at"] == completed_at
+    assert day["progress"]["completed"] == 1
+    assert day["progress"]["percent"] == 100
+
+    week = client.get("/api/weeks/1").get_json()
+    assert week["progress"]["completed"] == 1
+
+    again = client.post("/api/activities/w01-d01.exercise/complete").get_json()
+    assert again["completed"] is True
+    assert again["completed_at"] == completed_at
+
+    connection = connect(tmp_path / "progress.sqlite3")
+    try:
+        rows = connection.execute(
+            "SELECT activity_id, completed_at FROM activity_progress"
+        ).fetchall()
+    finally:
+        connection.close()
+    assert [(row["activity_id"], row["completed_at"]) for row in rows] == [
+        ("w01-d01.exercise", completed_at)
+    ]
+
+    # Changing the start date never clears existing progress.
+    client.put("/api/settings/start-date", json={"start_date": "2027-01-01"})
+    preserved = client.get("/api/activities/w01-d01.exercise").get_json()
+    assert preserved["completed"] is True
+    assert preserved["completed_at"] == completed_at
+
+    # Progress survives a fresh application instance using the same database.
+    _restarted_app, restarted_client = _make_client(
+        content_pack, tmp_path, db_name="progress.sqlite3"
+    )
+    restarted = restarted_client.get("/api/activities/w01-d01.exercise").get_json()
+    assert restarted["completed"] is True
+    assert restarted["completed_at"] == completed_at
+
+    undone = restarted_client.delete("/api/activities/w01-d01.exercise/complete")
+    assert undone.status_code == 200
+    assert undone.get_json()["completed"] is False
+    assert undone.get_json()["completed_at"] is None
+
+    undone_again = restarted_client.delete(
+        "/api/activities/w01-d01.exercise/complete"
+    )
+    assert undone_again.status_code == 200
+    assert undone_again.get_json()["completed"] is False
+    assert restarted_client.get("/api/days/1").get_json()["progress"]["completed"] == 0
+
+
+def test_complete_and_undo_reject_outline_and_unknown_activities(client) -> None:
+    outline_complete = client.post("/api/activities/w02-d08.exercise/complete")
+    assert outline_complete.status_code == 409
+    assert outline_complete.get_json()["error"]["code"] == "activity_not_available"
+    assert (
+        client.get("/api/activities/w02-d08.exercise").get_json()["completed"]
+        is False
+    )
+
+    outline_undo = client.delete("/api/activities/w02-d08.exercise/complete")
+    assert outline_undo.status_code == 409
+    assert outline_undo.get_json()["error"]["code"] == "activity_not_available"
+
+    missing_complete = client.post("/api/activities/not-real/complete")
+    assert missing_complete.status_code == 404
+    assert missing_complete.get_json()["error"]["code"] == "activity_not_found"
+
+    missing_undo = client.delete("/api/activities/not-real/complete")
+    assert missing_undo.status_code == 404
+    assert missing_undo.get_json()["error"]["code"] == "activity_not_found"
+
+
+def test_project_endpoints_group_milestones_and_track_progress(
+    make_content_pack, tmp_path: Path
+) -> None:
+    pack = make_content_pack(ready_weeks=(1, 2))
+    activity_ids = add_project(pack, milestone_days=(1, 8, 15))
+    _app, client = _make_client(pack, tmp_path, db_name="projects.sqlite3")
+
+    listing = client.get("/api/projects")
+    assert listing.status_code == 200
+    data = listing.get_json()
+    assert data["count"] == 1
+    project = data["projects"][0]
+    assert project["id"] == "project-01"
+    assert project["progress"] == {
+        "completed": 0,
+        "available": 2,
+        "total": 3,
+        "percent": 0,
+    }
+    assert [milestone["id"] for milestone in project["milestones"]] == [
+        "m1",
+        "m2",
+        "m3",
+    ]
+    assert [milestone["available"] for milestone in project["milestones"]] == [
+        True,
+        True,
+        False,
+    ]
+    assert [milestone["day"] for milestone in project["milestones"]] == [1, 8, 15]
+
+    detail = client.get("/api/projects/project-01")
+    assert detail.status_code == 200
+    assert detail.get_json() == project
+
+    completed = client.post(f"/api/activities/{activity_ids[0]}/complete")
+    assert completed.status_code == 200
+    after_first = client.get("/api/projects/project-01").get_json()
+    assert after_first["progress"] == {
+        "completed": 1,
+        "available": 2,
+        "total": 3,
+        "percent": 33,
+    }
+    assert after_first["milestones"][0]["completed"] is True
+    assert after_first["milestones"][0]["completed_at"] is not None
+    assert after_first["milestones"][1]["completed"] is False
+
+    outline = client.post(f"/api/activities/{activity_ids[2]}/complete")
+    assert outline.status_code == 409
+    assert client.get("/api/projects/project-01").get_json()["progress"][
+        "completed"
+    ] == 1
+
+    client.post(f"/api/activities/{activity_ids[1]}/complete")
+    after_second = client.get("/api/projects/project-01").get_json()
+    assert after_second["progress"] == {
+        "completed": 2,
+        "available": 2,
+        "total": 3,
+        "percent": 67,
+    }
+    assert after_second["milestones"][1]["completed"] is True
+    assert after_second["milestones"][2]["completed"] is False
+
+    programme_project = client.get("/api/programme").get_json()["projects"][0]
+    assert programme_project == {
+        "id": "project-01",
+        "title": "Developer Workflow Starter",
+        "progress": after_second["progress"],
+    }
+
+    missing = client.get("/api/projects/unknown")
+    assert missing.status_code == 404
+    assert missing.get_json()["error"]["code"] == "project_not_found"
+
+
+def test_projects_endpoint_returns_empty_list_without_projects(client) -> None:
+    response = client.get("/api/projects")
+    assert response.status_code == 200
+    assert response.get_json() == {"count": 0, "projects": []}
+
+
+def test_missing_content_returns_service_unavailable(tmp_path: Path) -> None:
+    app = create_app(
+        {
+            "DATABASE": str(tmp_path / "missing.sqlite3"),
+            "CONTENT_DIR": str(tmp_path / "no-content"),
+            "TESTING": True,
+        }
+    )
+    client = app.test_client()
+
+    assert client.get("/api/health").status_code == 200
+    response = client.get("/api/programme")
+    assert response.status_code == 503
+    assert response.get_json()["error"]["code"] == "content_unavailable"

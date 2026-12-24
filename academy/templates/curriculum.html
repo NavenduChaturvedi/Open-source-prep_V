@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set active_page = "curriculum" %}
+
+{% block title %}Curriculum · GSoC Academy{% endblock %}
+{% block breadcrumb %}Curriculum{% endblock %}
+
+{% block content %}
+<section class="page-heading" aria-labelledby="curriculum-title">
+  <div class="page-heading-copy">
+    <p class="eyebrow">12-week roadmap</p>
+    <h1 id="curriculum-title">Curriculum</h1>
+    <p class="page-subtitle">Move through the programme week by week. Ready weeks are open now; outline weeks show what is still being prepared.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="/progress">View progress</a>
+  </div>
+</section>
+
+<div id="curriculum-summary" class="curriculum-summary" aria-live="polite"></div>
+
+<div id="curriculum-root" aria-live="polite">
+  <div class="loading-state" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>Loading the 12-week roadmap…</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/curriculum.js') }}" defer></script>
+{% endblock %}

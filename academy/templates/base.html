@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f5f0">
+  <title>{% block title %}GSoC Academy{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body data-page="{{ page_id|default('') }}" {% block body_attributes %}{% endblock %}>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="/" aria-label="GSoC Academy home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="26" height="26" rx="8" fill="currentColor"/>
+            <path d="M18.8 10.4a6.2 6.2 0 1 0 2.5 8.9h-4.4" stroke="#fffdf9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="21.2" cy="10.4" r="1.9" fill="#cfb6ef"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">GSoC Academy</span>
+          <span class="brand-subtitle">Learning workspace</span>
+        </span>
+      </a>
+
+      <div class="sidebar-section-label">Workspace</div>
+      <nav class="nav-list" aria-label="Workspace">
+        <a class="nav-link{% if active_page == 'dashboard' %} is-active{% endif %}" href="/"{% if active_page == 'dashboard' %} aria-current="page"{% endif %}>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-9.5Z"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-link{% if active_page == 'curriculum' %} is-active{% endif %}" href="/curriculum"{% if active_page == 'curriculum' %} aria-current="page"{% endif %}>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3V4.5Zm0 12.5a3 3 0 0 1 3-3h9"/><path d="M8.5 8.5h5"/></svg>
+          <span>Curriculum</span>
+        </a>
+        <a class="nav-link{% if active_page == 'progress' %} is-active{% endif %}" href="/progress"{% if active_page == 'progress' %} aria-current="page"{% endif %}>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9m7 10V5m7 14v-7"/><path d="M3.5 19.5h17"/></svg>
+          <span>Progress</span>
+        </a>
+        <a class="nav-link{% if active_page == 'settings' %} is-active{% endif %}" href="/settings"{% if active_page == 'settings' %} aria-current="page"{% endif %}>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="workspace-card">
+          <div class="workspace-card-row">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="workspace-card-title">Local workspace</span>
+          </div>
+          <p>Single learner. Progress is saved on this device.</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="breadcrumb">{% block breadcrumb %}Workspace{% endblock %}</div>
+        </div>
+        <div class="topbar-right">
+          <span class="topbar-chip"><span class="status-dot" aria-hidden="true"></span> Local-first</span>
+        </div>
+      </header>
+
+      <main class="page" id="main-content" tabindex="-1">
+        <noscript>
+          <div class="notice notice-warning" role="alert">
+            GSoC Academy needs JavaScript enabled to load your curriculum and progress from the local API.
+          </div>
+        </noscript>
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="{{ url_for('static', filename='js/markdown.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

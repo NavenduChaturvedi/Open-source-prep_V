@@ -1,0 +1,463 @@
+{
+  "id": "gsoc-week-01-review",
+  "title": "Week 1 — Developer Environment & Command Line",
+  "pass_percentage": 70,
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single_choice",
+      "prompt": "Which statement best distinguishes Windows Terminal from PowerShell?",
+      "points": 1,
+      "explanation": "Windows Terminal is a terminal application that can host PowerShell, Command Prompt, and other shells.",
+      "options": [
+        {
+          "id": "a",
+          "text": "They are the same application"
+        },
+        {
+          "id": "b",
+          "text": "Windows Terminal hosts shells; PowerShell is a shell"
+        },
+        {
+          "id": "c",
+          "text": "PowerShell is an IDE"
+        },
+        {
+          "id": "d",
+          "text": "Windows Terminal is a package manager"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q02",
+      "type": "single_choice",
+      "prompt": "What does the current working directory determine?",
+      "points": 1,
+      "explanation": "Relative paths are interpreted from the current working directory.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Windows version"
+        },
+        {
+          "id": "b",
+          "text": "Where relative paths are resolved"
+        },
+        {
+          "id": "c",
+          "text": "The user's password"
+        },
+        {
+          "id": "d",
+          "text": "The PATH variable"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q03",
+      "type": "true_false",
+      "prompt": "In PowerShell, `..` refers to the parent directory.",
+      "points": 1,
+      "explanation": "The dot path components are conventional: `.` is current directory and `..` is parent.",
+      "answer": true
+    },
+    {
+      "id": "q04",
+      "type": "single_choice",
+      "prompt": "Which command displays the current PowerShell location?",
+      "points": 1,
+      "explanation": "Get-Location returns the current working directory.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Get-Location"
+        },
+        {
+          "id": "b",
+          "text": "Get-Process"
+        },
+        {
+          "id": "c",
+          "text": "Get-Help"
+        },
+        {
+          "id": "d",
+          "text": "Get-Command"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q05",
+      "type": "single_choice",
+      "prompt": "Which command reads the contents of a text file?",
+      "points": 1,
+      "explanation": "Get-Content reads file contents; Get-Item returns metadata about the item.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Get-Item"
+        },
+        {
+          "id": "b",
+          "text": "Get-Content"
+        },
+        {
+          "id": "c",
+          "text": "Get-Process"
+        },
+        {
+          "id": "d",
+          "text": "Set-Location"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q06",
+      "type": "single_choice",
+      "prompt": "What is the safest purpose of `-WhatIf`?",
+      "points": 1,
+      "explanation": "-WhatIf previews what a command would do, where the command supports it.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run a command as administrator"
+        },
+        {
+          "id": "b",
+          "text": "Preview a supported action without performing it"
+        },
+        {
+          "id": "c",
+          "text": "Ignore all errors"
+        },
+        {
+          "id": "d",
+          "text": "Delete hidden files"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q07",
+      "type": "true_false",
+      "prompt": "`Copy-Item` and `Move-Item` have the same effect on the source item.",
+      "points": 1,
+      "explanation": "Copy leaves the source in place; move relocates it.",
+      "answer": false
+    },
+    {
+      "id": "q08",
+      "type": "single_choice",
+      "prompt": "What does PATH primarily help the system do?",
+      "points": 1,
+      "explanation": "PATH contains directories searched when resolving executable command names.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Choose screen resolution"
+        },
+        {
+          "id": "b",
+          "text": "Locate executable commands in listed directories"
+        },
+        {
+          "id": "c",
+          "text": "Encrypt files"
+        },
+        {
+          "id": "d",
+          "text": "Store browser bookmarks"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q09",
+      "type": "single_choice",
+      "prompt": "Why might a new terminal see a PATH change but an old terminal not?",
+      "points": 1,
+      "explanation": "An existing process generally retains its inherited environment; a newly launched process receives the updated environment.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Terminals cannot run programs"
+        },
+        {
+          "id": "b",
+          "text": "Processes inherit environment variables when launched"
+        },
+        {
+          "id": "c",
+          "text": "PATH only works on Linux"
+        },
+        {
+          "id": "d",
+          "text": "Windows deletes old terminals"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "Which command helps PowerShell identify how a command name resolves?",
+      "points": 1,
+      "explanation": "Get-Command displays commands available in the current session and how they resolve.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Get-Command"
+        },
+        {
+          "id": "b",
+          "text": "Get-Location"
+        },
+        {
+          "id": "c",
+          "text": "Get-Content"
+        },
+        {
+          "id": "d",
+          "text": "Measure-Object"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "prompt": "A process is a running instance of a program.",
+      "points": 1,
+      "explanation": "A process is an executing instance with resources such as a PID and memory.",
+      "answer": true
+    },
+    {
+      "id": "q12",
+      "type": "single_choice",
+      "prompt": "Which command lists running processes in PowerShell?",
+      "points": 1,
+      "explanation": "Get-Process retrieves process information.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Get-Process"
+        },
+        {
+          "id": "b",
+          "text": "Get-ChildItem"
+        },
+        {
+          "id": "c",
+          "text": "Get-Location"
+        },
+        {
+          "id": "d",
+          "text": "Get-Content"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q13",
+      "type": "single_choice",
+      "prompt": "What should you do before installing a package found by WinGet?",
+      "points": 1,
+      "explanation": "Search results can be ambiguous; verify the exact package and publisher before installation.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run PowerShell as Administrator automatically"
+        },
+        {
+          "id": "b",
+          "text": "Verify package identity and publisher"
+        },
+        {
+          "id": "c",
+          "text": "Disable security software"
+        },
+        {
+          "id": "d",
+          "text": "Install every search result"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q14",
+      "type": "single_choice",
+      "prompt": "Which WinGet command searches the catalogue?",
+      "points": 1,
+      "explanation": "winget search locates packages and helps identify their IDs.",
+      "options": [
+        {
+          "id": "a",
+          "text": "winget search"
+        },
+        {
+          "id": "b",
+          "text": "winget removeall"
+        },
+        {
+          "id": "c",
+          "text": "winget path"
+        },
+        {
+          "id": "d",
+          "text": "winget shell"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q15",
+      "type": "true_false",
+      "prompt": "Using a package manager guarantees that every package is trustworthy.",
+      "points": 1,
+      "explanation": "Package managers streamline installation; users still need to verify package identity and publisher.",
+      "answer": false
+    },
+    {
+      "id": "q16",
+      "type": "single_choice",
+      "prompt": "In PowerShell, what does `|` do?",
+      "points": 1,
+      "explanation": "The pipeline passes objects from one command to another.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deletes the previous command"
+        },
+        {
+          "id": "b",
+          "text": "Passes output objects to the next command"
+        },
+        {
+          "id": "c",
+          "text": "Changes the current directory"
+        },
+        {
+          "id": "d",
+          "text": "Starts WSL"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q17",
+      "type": "single_choice",
+      "prompt": "Which redirection operator appends output to a file?",
+      "points": 1,
+      "explanation": "In PowerShell, >> appends; > creates or replaces the target file's content.",
+      "options": [
+        {
+          "id": "a",
+          "text": ">"
+        },
+        {
+          "id": "b",
+          "text": ">>"
+        },
+        {
+          "id": "c",
+          "text": "||"
+        },
+        {
+          "id": "d",
+          "text": "&&"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q18",
+      "type": "single_choice",
+      "prompt": "Why should Format-Table usually be near the end of a PowerShell pipeline?",
+      "points": 1,
+      "explanation": "Formatting turns objects into formatting instructions, so further object processing is usually best done before formatting.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It converts useful objects into display formatting"
+        },
+        {
+          "id": "b",
+          "text": "It installs packages"
+        },
+        {
+          "id": "c",
+          "text": "It changes PATH"
+        },
+        {
+          "id": "d",
+          "text": "It creates a process"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q19",
+      "type": "single_choice",
+      "prompt": "What does WSL allow Windows users to do?",
+      "points": 1,
+      "explanation": "WSL provides a Linux environment and command-line tools integrated with Windows.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run Linux distributions and tools on Windows"
+        },
+        {
+          "id": "b",
+          "text": "Replace Windows with macOS"
+        },
+        {
+          "id": "c",
+          "text": "Avoid using a filesystem"
+        },
+        {
+          "id": "d",
+          "text": "Run only Windows GUI apps"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q20",
+      "type": "single_choice",
+      "prompt": "What is the Bash command equivalent to PowerShell's `Get-Location` for printing the current directory?",
+      "points": 1,
+      "explanation": "pwd prints the current working directory in Bash.",
+      "options": [
+        {
+          "id": "a",
+          "text": "pwd"
+        },
+        {
+          "id": "b",
+          "text": "touch"
+        },
+        {
+          "id": "c",
+          "text": "mv"
+        },
+        {
+          "id": "d",
+          "text": "whoami"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q21",
+      "type": "true_false",
+      "prompt": "The Bash command `rm` may permanently remove files rather than sending them to the Recycle Bin.",
+      "points": 1,
+      "explanation": "Command-line deletion commonly bypasses the desktop Recycle Bin; inspect targets carefully.",
+      "answer": true
+    }
+  ]
+}

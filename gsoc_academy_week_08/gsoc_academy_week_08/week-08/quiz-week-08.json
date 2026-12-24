@@ -1,0 +1,554 @@
+{
+  "id": "quiz-week-08",
+  "title": "Week 8 — Understanding an Unfamiliar Codebase",
+  "description": "21 questions covering reconnaissance, architecture, execution tracing, dependencies, tests and debugging.",
+  "pass_percentage": 70,
+  "questions": [
+    {
+      "id": "w08-q01",
+      "type": "single_choice",
+      "prompt": "What is the strongest first step when approaching an unfamiliar repository?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Rewrite its architecture"
+        },
+        {
+          "id": "B",
+          "text": "Read project documentation and contribution guidance, then verify key claims"
+        },
+        {
+          "id": "C",
+          "text": "Open every source file alphabetically"
+        },
+        {
+          "id": "D",
+          "text": "Choose the oldest open issue"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Start with purpose, licence, contribution instructions, setup and maintenance context, then confirm important claims.",
+      "points": 1
+    },
+    {
+      "id": "w08-q02",
+      "type": "single_choice",
+      "prompt": "Why are repository stars a weak measure of project health?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Stars are always fake"
+        },
+        {
+          "id": "B",
+          "text": "They do not directly show current maintenance, review quality or contributor support"
+        },
+        {
+          "id": "C",
+          "text": "Stars measure test coverage"
+        },
+        {
+          "id": "D",
+          "text": "Stars are only visible to maintainers"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Popularity is not the same as active maintenance or a healthy contribution process.",
+      "points": 1
+    },
+    {
+      "id": "w08-q03",
+      "type": "single_choice",
+      "prompt": "Which files are especially useful for understanding how to contribute?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Only image assets"
+        },
+        {
+          "id": "B",
+          "text": "CONTRIBUTING guide, code of conduct, README and CI configuration"
+        },
+        {
+          "id": "C",
+          "text": "Only minified bundles"
+        },
+        {
+          "id": "D",
+          "text": "Only the lock file"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Contribution and community-health files describe expectations and workflows.",
+      "points": 1
+    },
+    {
+      "id": "w08-q04",
+      "type": "single_choice",
+      "prompt": "What is an entry point?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Any file larger than 500 lines"
+        },
+        {
+          "id": "B",
+          "text": "A place execution begins for a particular interface or workflow"
+        },
+        {
+          "id": "C",
+          "text": "The last file alphabetically"
+        },
+        {
+          "id": "D",
+          "text": "A generated cache"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Examples include a CLI main function, web route registration or worker entry.",
+      "points": 1
+    },
+    {
+      "id": "w08-q05",
+      "type": "single_choice",
+      "prompt": "What makes an architecture map useful?",
+      "options": [
+        {
+          "id": "A",
+          "text": "It includes every file"
+        },
+        {
+          "id": "B",
+          "text": "It shows major components, boundaries and verified relationships"
+        },
+        {
+          "id": "C",
+          "text": "It uses as many boxes as possible"
+        },
+        {
+          "id": "D",
+          "text": "It avoids source references"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A concise map of boundaries and data flow is more useful than a complete file inventory.",
+      "points": 1
+    },
+    {
+      "id": "w08-q06",
+      "type": "single_choice",
+      "prompt": "How should you verify that one module participates in an execution path?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Trust its filename"
+        },
+        {
+          "id": "B",
+          "text": "Confirm imports/callers and trace the active path"
+        },
+        {
+          "id": "C",
+          "text": "Assume all functions are called"
+        },
+        {
+          "id": "D",
+          "text": "Check its line count"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Names are clues, but imports, references, tests and execution confirm the actual path.",
+      "points": 1
+    },
+    {
+      "id": "w08-q07",
+      "type": "single_choice",
+      "prompt": "What should an end-to-end execution trace record?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Only function names"
+        },
+        {
+          "id": "B",
+          "text": "Input, validation, calls, data transformations, I/O and output"
+        },
+        {
+          "id": "C",
+          "text": "Only directory names"
+        },
+        {
+          "id": "D",
+          "text": "Only commit hashes"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Tracking data and boundaries explains how the behaviour actually works.",
+      "points": 1
+    },
+    {
+      "id": "w08-q08",
+      "type": "single_choice",
+      "prompt": "Why should you choose a narrow behaviour to trace?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Large systems have no entry points"
+        },
+        {
+          "id": "B",
+          "text": "A bounded path can be verified within the available time"
+        },
+        {
+          "id": "C",
+          "text": "It avoids reading tests"
+        },
+        {
+          "id": "D",
+          "text": "It guarantees there are no bugs"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A focused trace is achievable and produces reliable evidence.",
+      "points": 1
+    },
+    {
+      "id": "w08-q09",
+      "type": "single_choice",
+      "prompt": "Which file commonly declares Python project metadata and dependencies in modern projects?",
+      "options": [
+        {
+          "id": "A",
+          "text": "pyproject.toml"
+        },
+        {
+          "id": "B",
+          "text": "robots.txt"
+        },
+        {
+          "id": "C",
+          "text": "favicon.ico"
+        },
+        {
+          "id": "D",
+          "text": "LICENSE only"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "Modern Python packaging commonly uses pyproject.toml; projects may also have requirements or lock files.",
+      "points": 1
+    },
+    {
+      "id": "w08-q10",
+      "type": "single_choice",
+      "prompt": "What is the difference between runtime and development dependencies?",
+      "options": [
+        {
+          "id": "A",
+          "text": "There is no difference"
+        },
+        {
+          "id": "B",
+          "text": "Runtime dependencies are needed by the application; development dependencies support tasks like testing and linting"
+        },
+        {
+          "id": "C",
+          "text": "Development dependencies are always larger"
+        },
+        {
+          "id": "D",
+          "text": "Runtime dependencies are only used by CI"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The distinction helps understand installation and project tooling.",
+      "points": 1
+    },
+    {
+      "id": "w08-q11",
+      "type": "single_choice",
+      "prompt": "Where should you look to confirm which checks maintainers actually run?",
+      "options": [
+        {
+          "id": "A",
+          "text": "A random blog post"
+        },
+        {
+          "id": "B",
+          "text": "CI workflow files and project scripts"
+        },
+        {
+          "id": "C",
+          "text": "The repository avatar"
+        },
+        {
+          "id": "D",
+          "text": "The newest issue title"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "CI automation provides concrete evidence of the project's automated checks.",
+      "points": 1
+    },
+    {
+      "id": "w08-q12",
+      "type": "single_choice",
+      "prompt": "How should investigation notes handle secret configuration?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Copy actual token values"
+        },
+        {
+          "id": "B",
+          "text": "Record variable names and code locations, never secret values"
+        },
+        {
+          "id": "C",
+          "text": "Commit a local .env file"
+        },
+        {
+          "id": "D",
+          "text": "Paste credentials into screenshots"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Notes should reveal configuration structure without exposing credentials.",
+      "points": 1
+    },
+    {
+      "id": "w08-q13",
+      "type": "single_choice",
+      "prompt": "Why start testing with one focused test?",
+      "options": [
+        {
+          "id": "A",
+          "text": "It proves the whole suite passes"
+        },
+        {
+          "id": "B",
+          "text": "It gives a faster, more targeted signal about the behaviour under investigation"
+        },
+        {
+          "id": "C",
+          "text": "It avoids understanding failures"
+        },
+        {
+          "id": "D",
+          "text": "It disables flaky tests"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A focused test is easier to interpret before running broader checks.",
+      "points": 1
+    },
+    {
+      "id": "w08-q14",
+      "type": "single_choice",
+      "prompt": "What is a test fixture commonly used for?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Deploying production"
+        },
+        {
+          "id": "B",
+          "text": "Providing repeatable setup or test data"
+        },
+        {
+          "id": "C",
+          "text": "Replacing the package manager"
+        },
+        {
+          "id": "D",
+          "text": "Formatting source files"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Fixtures make setup and data reusable and predictable.",
+      "points": 1
+    },
+    {
+      "id": "w08-q15",
+      "type": "single_choice",
+      "prompt": "What is a risk of excessive mocking?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Tests become too slow to run"
+        },
+        {
+          "id": "B",
+          "text": "Tests can verify mocked assumptions rather than real component behaviour"
+        },
+        {
+          "id": "C",
+          "text": "Mocks always access the network"
+        },
+        {
+          "id": "D",
+          "text": "It removes all assertions"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Over-mocking can make tests detached from actual integration behaviour.",
+      "points": 1
+    },
+    {
+      "id": "w08-q16",
+      "type": "single_choice",
+      "prompt": "What should you do before proposing a fix for a reported bug?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Immediately refactor the module"
+        },
+        {
+          "id": "B",
+          "text": "Try to reproduce it and record expected versus actual behaviour"
+        },
+        {
+          "id": "C",
+          "text": "Delete failing tests"
+        },
+        {
+          "id": "D",
+          "text": "Change dependencies at random"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Reproduction provides a reliable starting point for diagnosis.",
+      "points": 1
+    },
+    {
+      "id": "w08-q17",
+      "type": "single_choice",
+      "prompt": "In debugging, what is the earliest divergence?",
+      "options": [
+        {
+          "id": "A",
+          "text": "The final error message only"
+        },
+        {
+          "id": "B",
+          "text": "The first point where observed state differs from expected state"
+        },
+        {
+          "id": "C",
+          "text": "The first line of the README"
+        },
+        {
+          "id": "D",
+          "text": "The last commit"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Finding the earliest divergence narrows the search toward the cause.",
+      "points": 1
+    },
+    {
+      "id": "w08-q18",
+      "type": "single_choice",
+      "prompt": "What should you do if you cannot reproduce an issue?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Claim it is fixed"
+        },
+        {
+          "id": "B",
+          "text": "Record the attempted steps and missing conditions; avoid claiming certainty"
+        },
+        {
+          "id": "C",
+          "text": "Invent a likely stack trace"
+        },
+        {
+          "id": "D",
+          "text": "Close the issue without comment"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "An honest non-reproduction report is more useful than unsupported certainty.",
+      "points": 1
+    },
+    {
+      "id": "w08-q19",
+      "type": "single_choice",
+      "prompt": "Why inspect git status and diff during investigation?",
+      "options": [
+        {
+          "id": "A",
+          "text": "To speed up imports"
+        },
+        {
+          "id": "B",
+          "text": "To detect accidental or temporary changes and keep experiments controlled"
+        },
+        {
+          "id": "C",
+          "text": "To run tests automatically"
+        },
+        {
+          "id": "D",
+          "text": "To update dependencies"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A clean working tree and visible diff help prevent unrelated edits from contaminating the investigation.",
+      "points": 1
+    },
+    {
+      "id": "w08-q20",
+      "type": "single_choice",
+      "prompt": "What is the right status of a possible newcomer-sized task at the end of Week 8?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Guaranteed accepted contribution"
+        },
+        {
+          "id": "B",
+          "text": "A hypothesis requiring further validation"
+        },
+        {
+          "id": "C",
+          "text": "A promise to maintain the subsystem"
+        },
+        {
+          "id": "D",
+          "text": "An approved GSoC proposal"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Week 8 produces an informed hypothesis; Week 9 covers issue validation and contribution simulation.",
+      "points": 1
+    },
+    {
+      "id": "w08-q21",
+      "type": "single_choice",
+      "prompt": "What makes an investigation report trustworthy?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Confident tone"
+        },
+        {
+          "id": "B",
+          "text": "Claims tied to file paths, symbols, commands or test evidence, with assumptions labelled"
+        },
+        {
+          "id": "C",
+          "text": "A large number of screenshots"
+        },
+        {
+          "id": "D",
+          "text": "No mention of uncertainty"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Evidence and explicit uncertainty make the report verifiable.",
+      "points": 1
+    }
+  ]
+}

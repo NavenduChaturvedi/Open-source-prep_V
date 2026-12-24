@@ -1,0 +1,553 @@
+{
+  "id": "gsoc-week-02-review",
+  "title": "Week 2 — Git fundamentals",
+  "pass_percentage": 76,
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single_choice",
+      "prompt": "Which statement best distinguishes Git from GitHub?",
+      "points": 1,
+      "explanation": "Git manages version history; GitHub hosts repositories and adds collaboration features.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Git is a hosting website; GitHub is a command-line tool"
+        },
+        {
+          "id": "b",
+          "text": "Git is a version-control system; GitHub is a hosting and collaboration platform"
+        },
+        {
+          "id": "c",
+          "text": "They are two names for the same product"
+        },
+        {
+          "id": "d",
+          "text": "Git only works when GitHub is online"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q02",
+      "type": "single_choice",
+      "prompt": "What is the staging area for?",
+      "points": 1,
+      "explanation": "The index/staging area lets you choose exactly what enters the next commit.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Storing remote backups"
+        },
+        {
+          "id": "b",
+          "text": "Selecting changes for the next commit"
+        },
+        {
+          "id": "c",
+          "text": "Installing Git plugins"
+        },
+        {
+          "id": "d",
+          "text": "Deleting old commits"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q03",
+      "type": "single_choice",
+      "prompt": "Which command shows unstaged changes to tracked files?",
+      "points": 1,
+      "explanation": "Plain git diff compares the working tree with the index.",
+      "options": [
+        {
+          "id": "a",
+          "text": "git diff"
+        },
+        {
+          "id": "b",
+          "text": "git log"
+        },
+        {
+          "id": "c",
+          "text": "git remote -v"
+        },
+        {
+          "id": "d",
+          "text": "git branch"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q04",
+      "type": "single_choice",
+      "prompt": "Which command reviews the staged content before committing?",
+      "points": 1,
+      "explanation": "This displays the changes currently selected for the next commit.",
+      "options": [
+        {
+          "id": "a",
+          "text": "git diff --staged"
+        },
+        {
+          "id": "b",
+          "text": "git status --branch"
+        },
+        {
+          "id": "c",
+          "text": "git fetch"
+        },
+        {
+          "id": "d",
+          "text": "git show --name-only"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q05",
+      "type": "single_choice",
+      "prompt": "Does `git commit` normally include every modified file automatically?",
+      "points": 1,
+      "explanation": "You stage content first; commit records what is in the index.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, always"
+        },
+        {
+          "id": "b",
+          "text": "No, it records staged content"
+        },
+        {
+          "id": "c",
+          "text": "Only on main"
+        },
+        {
+          "id": "d",
+          "text": "Only when online"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q06",
+      "type": "single_choice",
+      "prompt": "What does `git init` do?",
+      "points": 1,
+      "explanation": "git init creates the local repository metadata in .git.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Downloads a remote project"
+        },
+        {
+          "id": "b",
+          "text": "Initialises a repository in a directory"
+        },
+        {
+          "id": "c",
+          "text": "Uploads all files to GitHub"
+        },
+        {
+          "id": "d",
+          "text": "Creates a pull request"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q07",
+      "type": "single_choice",
+      "prompt": "What does `.gitignore` do for an untracked file matching a rule?",
+      "points": 1,
+      "explanation": "Ignore rules affect untracked files; they do not automatically untrack committed files.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deletes it"
+        },
+        {
+          "id": "b",
+          "text": "Encrypts it"
+        },
+        {
+          "id": "c",
+          "text": "Tells Git to ignore it"
+        },
+        {
+          "id": "d",
+          "text": "Commits it automatically"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q08",
+      "type": "single_choice",
+      "prompt": "Which command inspects a particular commit?",
+      "points": 1,
+      "explanation": "git show displays a commit and its associated changes.",
+      "options": [
+        {
+          "id": "a",
+          "text": "git show <commit>"
+        },
+        {
+          "id": "b",
+          "text": "git switch <commit>"
+        },
+        {
+          "id": "c",
+          "text": "git remote <commit>"
+        },
+        {
+          "id": "d",
+          "text": "git add <commit>"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q09",
+      "type": "single_choice",
+      "prompt": "A Git branch is best understood as:",
+      "points": 1,
+      "explanation": "A branch name points to a commit and advances as new commits are made on it.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A complete duplicate of the working directory"
+        },
+        {
+          "id": "b",
+          "text": "A movable reference to a commit"
+        },
+        {
+          "id": "c",
+          "text": "A remote server"
+        },
+        {
+          "id": "d",
+          "text": "A compressed ZIP file"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "What does `git switch -c feature/x` do?",
+      "points": 1,
+      "explanation": "The -c option creates the branch and checks it out.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deletes feature/x"
+        },
+        {
+          "id": "b",
+          "text": "Creates and switches to feature/x"
+        },
+        {
+          "id": "c",
+          "text": "Merges feature/x into main"
+        },
+        {
+          "id": "d",
+          "text": "Pushes feature/x to origin"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q11",
+      "type": "single_choice",
+      "prompt": "What is the purpose of a feature branch?",
+      "points": 1,
+      "explanation": "Branches allow focused parallel work without immediately changing main.",
+      "options": [
+        {
+          "id": "a",
+          "text": "To isolate work from the stable line until it is ready"
+        },
+        {
+          "id": "b",
+          "text": "To replace the remote repository"
+        },
+        {
+          "id": "c",
+          "text": "To store passwords"
+        },
+        {
+          "id": "d",
+          "text": "To prevent commits"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q12",
+      "type": "single_choice",
+      "prompt": "What do conflict markers indicate?",
+      "points": 1,
+      "explanation": "A human must decide the intended combined content and remove the markers.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Git has encrypted the file"
+        },
+        {
+          "id": "b",
+          "text": "Git could not automatically combine overlapping changes"
+        },
+        {
+          "id": "c",
+          "text": "The file is ignored"
+        },
+        {
+          "id": "d",
+          "text": "The remote is offline"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q13",
+      "type": "single_choice",
+      "prompt": "After manually resolving a merge conflict, what should you do next?",
+      "points": 1,
+      "explanation": "Review the resolution, stage it, then complete the merge commit if required.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Delete the .git folder"
+        },
+        {
+          "id": "b",
+          "text": "Inspect the result, stage the resolved file, and complete the merge"
+        },
+        {
+          "id": "c",
+          "text": "Run git reset --hard immediately"
+        },
+        {
+          "id": "d",
+          "text": "Push without checking"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q14",
+      "type": "single_choice",
+      "prompt": "Which command abandons an in-progress merge?",
+      "points": 1,
+      "explanation": "merge --abort returns to the state before the merge began.",
+      "options": [
+        {
+          "id": "a",
+          "text": "git merge --abort"
+        },
+        {
+          "id": "b",
+          "text": "git revert --all"
+        },
+        {
+          "id": "c",
+          "text": "git remote remove origin"
+        },
+        {
+          "id": "d",
+          "text": "git branch -D main"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q15",
+      "type": "single_choice",
+      "prompt": "Which command discards unstaged edits to a tracked file?",
+      "points": 1,
+      "explanation": "Plain git restore restores the working-tree file from the index; the edits are discarded.",
+      "options": [
+        {
+          "id": "a",
+          "text": "git restore file.txt"
+        },
+        {
+          "id": "b",
+          "text": "git restore --staged file.txt"
+        },
+        {
+          "id": "c",
+          "text": "git fetch file.txt"
+        },
+        {
+          "id": "d",
+          "text": "git log file.txt"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q16",
+      "type": "single_choice",
+      "prompt": "Which command unstages a file while preserving its working-tree edits?",
+      "points": 1,
+      "explanation": "The --staged form updates the index but leaves the working-tree edits intact.",
+      "options": [
+        {
+          "id": "a",
+          "text": "git restore --staged file.txt"
+        },
+        {
+          "id": "b",
+          "text": "git restore file.txt"
+        },
+        {
+          "id": "c",
+          "text": "git clean -fd"
+        },
+        {
+          "id": "d",
+          "text": "git reset --hard"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q17",
+      "type": "single_choice",
+      "prompt": "Why is `git revert` commonly safer for undoing a shared commit?",
+      "points": 1,
+      "explanation": "Revert preserves shared history by adding a compensating commit.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It deletes all history"
+        },
+        {
+          "id": "b",
+          "text": "It creates a new commit that reverses the earlier change"
+        },
+        {
+          "id": "c",
+          "text": "It silently rewrites everyone else's branch"
+        },
+        {
+          "id": "d",
+          "text": "It removes the remote"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q18",
+      "type": "single_choice",
+      "prompt": "What is the main danger of `git reset --hard`?",
+      "points": 1,
+      "explanation": "Hard reset can discard uncommitted changes and move the current branch pointer.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It changes the Git username"
+        },
+        {
+          "id": "b",
+          "text": "It can overwrite the index and working tree, destroying uncommitted work"
+        },
+        {
+          "id": "c",
+          "text": "It downloads too many files"
+        },
+        {
+          "id": "d",
+          "text": "It creates a merge conflict every time"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q19",
+      "type": "single_choice",
+      "prompt": "What does `git fetch origin` do?",
+      "points": 1,
+      "explanation": "Fetch updates remote-tracking references; integration is a separate step.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Downloads remote updates without automatically merging them"
+        },
+        {
+          "id": "b",
+          "text": "Deletes the local branch"
+        },
+        {
+          "id": "c",
+          "text": "Uploads local commits"
+        },
+        {
+          "id": "d",
+          "text": "Creates a GitHub account"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q20",
+      "type": "single_choice",
+      "prompt": "What does `git pull` generally do?",
+      "points": 1,
+      "explanation": "Pull is generally fetch plus integration, commonly merge depending on configuration.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fetches and integrates remote changes"
+        },
+        {
+          "id": "b",
+          "text": "Only displays history"
+        },
+        {
+          "id": "c",
+          "text": "Deletes local changes unconditionally"
+        },
+        {
+          "id": "d",
+          "text": "Creates a new remote"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q21",
+      "type": "single_choice",
+      "prompt": "Why should you never commit an access token?",
+      "points": 1,
+      "explanation": "Removing a secret in a later commit does not erase it from earlier history; revoke/rotate exposed credentials.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Git cannot store text"
+        },
+        {
+          "id": "b",
+          "text": "It can remain in repository history and expose account access"
+        },
+        {
+          "id": "c",
+          "text": "It makes branches slower"
+        },
+        {
+          "id": "d",
+          "text": "GitHub automatically encrypts every commit"
+        }
+      ],
+      "answer": "b"
+    }
+  ]
+}

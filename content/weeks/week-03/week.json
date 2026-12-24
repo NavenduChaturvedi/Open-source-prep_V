@@ -1,0 +1,223 @@
+{
+  "week": 3,
+  "title": "GitHub and Open-Source Collaboration",
+  "theme": "Developer foundations",
+  "objectives": [
+    "Navigate repositories, branches, files, commits, releases, tags, and activity.",
+    "Read README, LICENSE, CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, and issue templates.",
+    "Explain what a license does and why absence of a license matters.",
+    "Understand public/private visibility and repository permission levels.",
+    "Find issues and discussions; assess whether an issue is actionable and suitable.",
+    "Use labels such as `good first issue` and `help wanted` as signals, not guarantees.",
+    "Fork a repository, clone the fork, add an `upstream` remote, and sync safely.",
+    "Open a pull request with context, rationale, tests, screenshots where useful, and linked issues.",
+    "Respond constructively to review feedback and update a PR.",
+    "Recognise spammy, low-quality, or unhelpful contribution behaviour."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 15,
+      "title": "Understand a GitHub repository",
+      "goal": "Navigate a repository and explain its main surfaces: files, branches, commits, releases, issues, pull requests, and activity.",
+      "activities": [
+        {
+          "id": "w03-d01-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-03/day-01.md"
+        },
+        {
+          "id": "w03-d01-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-03/day-01.md"
+        },
+        {
+          "id": "w03-d01-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-03/day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 16,
+      "title": "README, licenses and community health",
+      "goal": "Read project documentation as a contributor; understand the role of license and community files; identify missing or unclear contributor information.",
+      "activities": [
+        {
+          "id": "w03-d02-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-03/day-02.md"
+        },
+        {
+          "id": "w03-d02-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-03/day-02.md"
+        },
+        {
+          "id": "w03-d02-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-03/day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 17,
+      "title": "Issues, labels and project communication",
+      "goal": "Read issues and discussions; identify a useful bug report; judge issue suitability; communicate clearly without creating noise.",
+      "activities": [
+        {
+          "id": "w03-d03-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-03/day-03.md"
+        },
+        {
+          "id": "w03-d03-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-03/day-03.md"
+        },
+        {
+          "id": "w03-d03-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-03/day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 18,
+      "title": "Fork, clone, upstream and synchronise",
+      "goal": "Use the fork-and-pull model; configure `origin` and `upstream`; keep a fork updated; understand where branches live.",
+      "activities": [
+        {
+          "id": "w03-d04-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-03/day-04.md"
+        },
+        {
+          "id": "w03-d04-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-03/day-04.md"
+        },
+        {
+          "id": "w03-d04-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-03/day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 19,
+      "title": "Pull requests and code review",
+      "goal": "Understand a PR as a proposal; prepare a useful PR description; inspect a diff; respond to feedback and update a branch.",
+      "activities": [
+        {
+          "id": "w03-d05-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-03/day-05.md"
+        },
+        {
+          "id": "w03-d05-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-03/day-05.md"
+        },
+        {
+          "id": "w03-d05-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-03/day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 20,
+      "title": "First contribution simulation",
+      "goal": "Complete a small end-to-end contribution workflow in a repository you control, from fork/branch to pull request and review.",
+      "activities": [
+        {
+          "id": "w03-d06-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-03/day-06.md"
+        },
+        {
+          "id": "w03-d06-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-03/day-06.md"
+        },
+        {
+          "id": "w03-d06-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-03/day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 21,
+      "title": "Capstone: assess a real open-source project",
+      "goal": "Use the week's skills to produce a grounded repository dossier and a sensible first-contribution plan.",
+      "activities": [
+        {
+          "id": "w03-d07-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-03/day-07.md"
+        },
+        {
+          "id": "w03-d07-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-03/day-07.md"
+        },
+        {
+          "id": "w03-d07-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-03/day-07.md"
+        },
+        {
+          "id": "w03-d21-quiz",
+          "type": "quiz",
+          "title": "Week 3 review quiz",
+          "minutes": 10,
+          "quiz": "weeks/week-03/quiz-week-03.json"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,554 @@
+{
+  "id": "quiz-week-10",
+  "title": "Week 10 — GSoC Discovery",
+  "description": "21 questions covering GSoC rules, 2027 timeline, skills matching, organisation research, project ideas, community engagement and AI policy.",
+  "pass_percentage": 70,
+  "questions": [
+    {
+      "id": "w10-q01",
+      "type": "single_choice",
+      "prompt": "What is GSoC primarily designed to do?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Recruit employees for Google"
+        },
+        {
+          "id": "B",
+          "text": "Bring new contributors into open-source communities through mentored projects"
+        },
+        {
+          "id": "C",
+          "text": "Rank programming contest participants"
+        },
+        {
+          "id": "D",
+          "text": "Fund commercial startups"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "GSoC is a mentored open-source contribution program, not a recruitment guarantee.",
+      "points": 1
+    },
+    {
+      "id": "w10-q02",
+      "type": "single_choice",
+      "prompt": "Which stage happens first?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Contributor proposals are accepted"
+        },
+        {
+          "id": "B",
+          "text": "Open-source projects apply to become mentoring organisations"
+        },
+        {
+          "id": "C",
+          "text": "Coding starts"
+        },
+        {
+          "id": "D",
+          "text": "Final evaluations"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Google first selects mentoring organisations; contributors apply later.",
+      "points": 1
+    },
+    {
+      "id": "w10-q03",
+      "type": "single_choice",
+      "prompt": "According to the published 2027 timeline, when are accepted organisations announced?",
+      "options": [
+        {
+          "id": "A",
+          "text": "18 February 2027"
+        },
+        {
+          "id": "B",
+          "text": "15 March 2027"
+        },
+        {
+          "id": "C",
+          "text": "29 April 2027"
+        },
+        {
+          "id": "D",
+          "text": "24 May 2027"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "The current official timeline lists 18 February 2027 for the organisation announcement.",
+      "points": 1
+    },
+    {
+      "id": "w10-q04",
+      "type": "single_choice",
+      "prompt": "What is the published 2027 contributor application window?",
+      "options": [
+        {
+          "id": "A",
+          "text": "18 February–14 March"
+        },
+        {
+          "id": "B",
+          "text": "15–30 March, closing 18:00 UTC on 30 March"
+        },
+        {
+          "id": "C",
+          "text": "29 April–23 May"
+        },
+        {
+          "id": "D",
+          "text": "1–30 June"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The official timeline currently lists 15–30 March 2027 with an 18:00 UTC deadline.",
+      "points": 1
+    },
+    {
+      "id": "w10-q05",
+      "type": "single_choice",
+      "prompt": "Why must eligibility be checked against the official rules?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Eligibility is identical for every scholarship"
+        },
+        {
+          "id": "B",
+          "text": "Requirements are specific and must be satisfied at registration and during the program"
+        },
+        {
+          "id": "C",
+          "text": "A course certificate guarantees eligibility"
+        },
+        {
+          "id": "D",
+          "text": "Only programming skill matters"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The learner must verify age, student/beginner status, work eligibility and all other restrictions.",
+      "points": 1
+    },
+    {
+      "id": "w10-q06",
+      "type": "single_choice",
+      "prompt": "Which statement best describes GSoC?",
+      "options": [
+        {
+          "id": "A",
+          "text": "A guaranteed route to a Google job"
+        },
+        {
+          "id": "B",
+          "text": "A mentored open-source program, not a recruitment program"
+        },
+        {
+          "id": "C",
+          "text": "A one-week hackathon"
+        },
+        {
+          "id": "D",
+          "text": "A university degree"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "GSoC participation does not guarantee employment with Google.",
+      "points": 1
+    },
+    {
+      "id": "w10-q07",
+      "type": "single_choice",
+      "prompt": "What makes a skills inventory credible?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Listing every technology ever installed"
+        },
+        {
+          "id": "B",
+          "text": "Concrete evidence of what you can independently do and where you still need help"
+        },
+        {
+          "id": "C",
+          "text": "Using advanced-sounding labels"
+        },
+        {
+          "id": "D",
+          "text": "Copying a job description"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Skills should be described through demonstrable work and honest limits.",
+      "points": 1
+    },
+    {
+      "id": "w10-q08",
+      "type": "single_choice",
+      "prompt": "Why distinguish a hard prerequisite from a learnable gap?",
+      "options": [
+        {
+          "id": "A",
+          "text": "They mean the same thing"
+        },
+        {
+          "id": "B",
+          "text": "A hard prerequisite may block the project, while a learnable gap may be addressed with a realistic plan"
+        },
+        {
+          "id": "C",
+          "text": "Learnable gaps should be hidden"
+        },
+        {
+          "id": "D",
+          "text": "Hard prerequisites are always optional"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "This distinction helps avoid choosing projects whose core requirements are currently out of reach.",
+      "points": 1
+    },
+    {
+      "id": "w10-q09",
+      "type": "single_choice",
+      "prompt": "Why is a past GSoC organisation not automatically a 2027 organisation?",
+      "options": [
+        {
+          "id": "A",
+          "text": "The archive is fake"
+        },
+        {
+          "id": "B",
+          "text": "Each year organisations must apply and be selected again"
+        },
+        {
+          "id": "C",
+          "text": "Only new organisations can participate"
+        },
+        {
+          "id": "D",
+          "text": "Past organisations are banned"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Historical participation is useful research, not confirmation of current-year selection.",
+      "points": 1
+    },
+    {
+      "id": "w10-q10",
+      "type": "single_choice",
+      "prompt": "Which sources should be inspected when researching an organisation?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Only its logo and social follower count"
+        },
+        {
+          "id": "B",
+          "text": "Official website, code repositories, newcomer docs, issues, PRs and community channels"
+        },
+        {
+          "id": "C",
+          "text": "Only a ranking blog"
+        },
+        {
+          "id": "D",
+          "text": "Only old contributor biographies"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A realistic view requires technical and community evidence.",
+      "points": 1
+    },
+    {
+      "id": "w10-q11",
+      "type": "single_choice",
+      "prompt": "What is a useful way to compare organisations?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Choose the one with the most famous name"
+        },
+        {
+          "id": "B",
+          "text": "Assess technical fit, idea clarity, codebase access, community practices, policy and genuine interest"
+        },
+        {
+          "id": "C",
+          "text": "Choose randomly"
+        },
+        {
+          "id": "D",
+          "text": "Use stars as the only score"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A balanced comparison makes trade-offs visible and exposes disqualifying risks.",
+      "points": 1
+    },
+    {
+      "id": "w10-q12",
+      "type": "single_choice",
+      "prompt": "What should you extract from a project idea?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Only its title"
+        },
+        {
+          "id": "B",
+          "text": "Problem, deliverables, acceptance criteria, prerequisites, dependencies and risks"
+        },
+        {
+          "id": "C",
+          "text": "Only the stipend"
+        },
+        {
+          "id": "D",
+          "text": "Only the language name"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A project idea needs to be understood as a scoped engineering task.",
+      "points": 1
+    },
+    {
+      "id": "w10-q13",
+      "type": "single_choice",
+      "prompt": "Why include integration and testing in project estimates?",
+      "options": [
+        {
+          "id": "A",
+          "text": "They are optional decoration"
+        },
+        {
+          "id": "B",
+          "text": "Real delivery includes validation, integration, documentation and review, not just coding"
+        },
+        {
+          "id": "C",
+          "text": "They always take zero time"
+        },
+        {
+          "id": "D",
+          "text": "Mentors do all of it"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Implementation is only part of a successful project.",
+      "points": 1
+    },
+    {
+      "id": "w10-q14",
+      "type": "single_choice",
+      "prompt": "What should you do when a project idea is vague?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Assume all missing details"
+        },
+        {
+          "id": "B",
+          "text": "Record the ambiguity and ask focused questions through the approved channel"
+        },
+        {
+          "id": "C",
+          "text": "Write a proposal with invented requirements"
+        },
+        {
+          "id": "D",
+          "text": "Ignore the organisation"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Ambiguity is a reason to clarify, not fabricate requirements.",
+      "points": 1
+    },
+    {
+      "id": "w10-q15",
+      "type": "single_choice",
+      "prompt": "Why read an organisation's AI policy?",
+      "options": [
+        {
+          "id": "A",
+          "text": "All organisations have identical rules"
+        },
+        {
+          "id": "B",
+          "text": "Communities may impose different restrictions on AI-generated code and application materials"
+        },
+        {
+          "id": "C",
+          "text": "It only applies to mentors"
+        },
+        {
+          "id": "D",
+          "text": "It replaces the contribution guide"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "AI use must comply with the specific organisation's rules.",
+      "points": 1
+    },
+    {
+      "id": "w10-q16",
+      "type": "single_choice",
+      "prompt": "What does Google's current FAQ warn about AI-written proposals?",
+      "options": [
+        {
+          "id": "A",
+          "text": "They are mandatory"
+        },
+        {
+          "id": "B",
+          "text": "They may lead to rejection by an organisation"
+        },
+        {
+          "id": "C",
+          "text": "They guarantee selection"
+        },
+        {
+          "id": "D",
+          "text": "They are required for all applicants"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The learner should author their own proposal and comply with programme and organisation policies.",
+      "points": 1
+    },
+    {
+      "id": "w10-q17",
+      "type": "single_choice",
+      "prompt": "What is the preferred way to contact a project community?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Cold-message mentors on private social media"
+        },
+        {
+          "id": "B",
+          "text": "Use the public channel and timing specified in the organisation's guidance"
+        },
+        {
+          "id": "C",
+          "text": "Spam every maintainer"
+        },
+        {
+          "id": "D",
+          "text": "Ask unrelated people for selection guarantees"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Respecting community process is part of being a good prospective contributor.",
+      "points": 1
+    },
+    {
+      "id": "w10-q18",
+      "type": "single_choice",
+      "prompt": "Which question is most useful to ask a maintainer?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Will you select me?"
+        },
+        {
+          "id": "B",
+          "text": "I traced a specific code path and have one precise question about the expected interface; is there a design note I should read?"
+        },
+        {
+          "id": "C",
+          "text": "Can you write my proposal?"
+        },
+        {
+          "id": "D",
+          "text": "Can you guarantee a stipend?"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A focused question demonstrates preparation and is answerable.",
+      "points": 1
+    },
+    {
+      "id": "w10-q19",
+      "type": "single_choice",
+      "prompt": "What should you do if a community does not reply immediately?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Send repeated pings every hour"
+        },
+        {
+          "id": "B",
+          "text": "Respect volunteer time, continue independent research and follow published response guidance"
+        },
+        {
+          "id": "C",
+          "text": "Contact mentors privately"
+        },
+        {
+          "id": "D",
+          "text": "Post the same question in every channel"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Maintainers are often volunteers; silence is not necessarily a rejection.",
+      "points": 1
+    },
+    {
+      "id": "w10-q20",
+      "type": "single_choice",
+      "prompt": "How many organisations should the Week 10 shortlist contain at most?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Twenty"
+        },
+        {
+          "id": "B",
+          "text": "Three"
+        },
+        {
+          "id": "C",
+          "text": "Ten"
+        },
+        {
+          "id": "D",
+          "text": "One hundred"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The week aims for a focused shortlist of up to three candidates.",
+      "points": 1
+    },
+    {
+      "id": "w10-q21",
+      "type": "single_choice",
+      "prompt": "What must be re-checked after 18 February 2027?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Nothing; historical status is enough"
+        },
+        {
+          "id": "B",
+          "text": "The official accepted organisation list and each organisation's current project ideas and rules"
+        },
+        {
+          "id": "C",
+          "text": "Only the stipend amount"
+        },
+        {
+          "id": "D",
+          "text": "Only social media posts"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The learner must remove organisations that were not selected and verify current-year details.",
+      "points": 1
+    }
+  ]
+}

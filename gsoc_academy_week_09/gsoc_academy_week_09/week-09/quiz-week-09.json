@@ -1,0 +1,554 @@
+{
+  "id": "quiz-week-09",
+  "title": "Week 9 — From Issue to Contribution",
+  "description": "21 questions covering issue triage, reproduction, regression tests, minimal fixes, validation and PR etiquette.",
+  "pass_percentage": 70,
+  "questions": [
+    {
+      "id": "w09-q01",
+      "type": "single_choice",
+      "prompt": "What should you verify before starting work on an issue?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Only that it has a newcomer label"
+        },
+        {
+          "id": "B",
+          "text": "That it is relevant, not duplicated/in progress, appropriately scoped and consistent with project rules"
+        },
+        {
+          "id": "C",
+          "text": "That it has the most comments"
+        },
+        {
+          "id": "D",
+          "text": "That no tests exist"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Issue suitability depends on current status, scope, evidence and maintainer workflow.",
+      "points": 1
+    },
+    {
+      "id": "w09-q02",
+      "type": "single_choice",
+      "prompt": "Why search closed issues as well as open ones?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Closed issues are always irrelevant"
+        },
+        {
+          "id": "B",
+          "text": "A similar report may already have been fixed or discussed"
+        },
+        {
+          "id": "C",
+          "text": "GitHub requires it"
+        },
+        {
+          "id": "D",
+          "text": "Closed issues contain source code"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Searching closed reports helps detect duplicates and prior decisions.",
+      "points": 1
+    },
+    {
+      "id": "w09-q03",
+      "type": "single_choice",
+      "prompt": "What does a good first issue label guarantee?",
+      "options": [
+        {
+          "id": "A",
+          "text": "That maintainers will merge your PR"
+        },
+        {
+          "id": "B",
+          "text": "Nothing by itself; it is only a discovery hint"
+        },
+        {
+          "id": "C",
+          "text": "That no one is assigned"
+        },
+        {
+          "id": "D",
+          "text": "That no tests are needed"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Labels do not replace checking status, context or contribution rules.",
+      "points": 1
+    },
+    {
+      "id": "w09-q04",
+      "type": "single_choice",
+      "prompt": "Which item is essential in a useful bug reproduction?",
+      "options": [
+        {
+          "id": "A",
+          "text": "A long opinion about the code"
+        },
+        {
+          "id": "B",
+          "text": "Exact steps, input, expected result and actual result"
+        },
+        {
+          "id": "C",
+          "text": "A proposed rewrite"
+        },
+        {
+          "id": "D",
+          "text": "A list of unrelated files"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A reproduction must allow someone else to observe the same behaviour.",
+      "points": 1
+    },
+    {
+      "id": "w09-q05",
+      "type": "single_choice",
+      "prompt": "Why record the commit and runtime versions?",
+      "options": [
+        {
+          "id": "A",
+          "text": "To make the report longer"
+        },
+        {
+          "id": "B",
+          "text": "The behaviour may depend on source version or environment"
+        },
+        {
+          "id": "C",
+          "text": "To avoid writing tests"
+        },
+        {
+          "id": "D",
+          "text": "GitHub requires a commit hash in every issue"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Version context makes a reproduction more reliable.",
+      "points": 1
+    },
+    {
+      "id": "w09-q06",
+      "type": "single_choice",
+      "prompt": "What should you do if you cannot reproduce an issue?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Claim it is fixed"
+        },
+        {
+          "id": "B",
+          "text": "Record exact attempts and limitations without claiming certainty"
+        },
+        {
+          "id": "C",
+          "text": "Invent missing steps"
+        },
+        {
+          "id": "D",
+          "text": "Immediately change code"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Non-reproduction is useful evidence when reported accurately.",
+      "points": 1
+    },
+    {
+      "id": "w09-q07",
+      "type": "single_choice",
+      "prompt": "What is the purpose of minimising a reproduction?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Remove all evidence"
+        },
+        {
+          "id": "B",
+          "text": "Remove irrelevant variables while preserving the failure"
+        },
+        {
+          "id": "C",
+          "text": "Make it harder to run"
+        },
+        {
+          "id": "D",
+          "text": "Avoid recording versions"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A minimal reproduction makes diagnosis easier without changing the observed behaviour.",
+      "points": 1
+    },
+    {
+      "id": "w09-q08",
+      "type": "single_choice",
+      "prompt": "What should you do with secrets in logs or reproduction steps?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Publish them so maintainers can test"
+        },
+        {
+          "id": "B",
+          "text": "Redact them and use safe placeholders"
+        },
+        {
+          "id": "C",
+          "text": "Commit them to a test fixture"
+        },
+        {
+          "id": "D",
+          "text": "Send them in a screenshot"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Never expose credentials or personal data in public issue material.",
+      "points": 1
+    },
+    {
+      "id": "w09-q09",
+      "type": "single_choice",
+      "prompt": "What is a regression test intended to do?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Measure code style"
+        },
+        {
+          "id": "B",
+          "text": "Protect against a previously observed defect returning"
+        },
+        {
+          "id": "C",
+          "text": "Replace documentation"
+        },
+        {
+          "id": "D",
+          "text": "Benchmark every function"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The test captures the behaviour that was previously broken.",
+      "points": 1
+    },
+    {
+      "id": "w09-q10",
+      "type": "single_choice",
+      "prompt": "In a red-green workflow, what should happen before implementing the fix?",
+      "options": [
+        {
+          "id": "A",
+          "text": "The new test should fail for the expected reason"
+        },
+        {
+          "id": "B",
+          "text": "The whole suite should be deleted"
+        },
+        {
+          "id": "C",
+          "text": "The PR should be merged"
+        },
+        {
+          "id": "D",
+          "text": "The test should be skipped"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "A meaningful pre-fix failure shows that the test actually exercises the defect.",
+      "points": 1
+    },
+    {
+      "id": "w09-q11",
+      "type": "single_choice",
+      "prompt": "Which assertion is generally preferable?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Assert a private helper is called exactly twice without a contract reason"
+        },
+        {
+          "id": "B",
+          "text": "Assert the observable result promised by the feature"
+        },
+        {
+          "id": "C",
+          "text": "Assert the source file has a certain number of lines"
+        },
+        {
+          "id": "D",
+          "text": "Assert a local variable name"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Behaviour-focused tests are less brittle and protect the contract.",
+      "points": 1
+    },
+    {
+      "id": "w09-q12",
+      "type": "single_choice",
+      "prompt": "Why should regression tests be deterministic?",
+      "options": [
+        {
+          "id": "A",
+          "text": "So they run only once"
+        },
+        {
+          "id": "B",
+          "text": "So failures reliably indicate behaviour rather than random/environmental variation"
+        },
+        {
+          "id": "C",
+          "text": "So they require live network access"
+        },
+        {
+          "id": "D",
+          "text": "So they never use fixtures"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Deterministic tests provide trustworthy signals.",
+      "points": 1
+    },
+    {
+      "id": "w09-q13",
+      "type": "single_choice",
+      "prompt": "What is the best approach to a small bug fix?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Rewrite the entire module"
+        },
+        {
+          "id": "B",
+          "text": "Make the smallest correct change supported by reproduction and tests"
+        },
+        {
+          "id": "C",
+          "text": "Upgrade all dependencies"
+        },
+        {
+          "id": "D",
+          "text": "Reformat the whole repository"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "A focused change is easier to reason about and review.",
+      "points": 1
+    },
+    {
+      "id": "w09-q14",
+      "type": "single_choice",
+      "prompt": "What is scope creep in a contribution?",
+      "options": [
+        {
+          "id": "A",
+          "text": "A test failure"
+        },
+        {
+          "id": "B",
+          "text": "Adding unrelated changes beyond the task's necessary scope"
+        },
+        {
+          "id": "C",
+          "text": "Using a feature branch"
+        },
+        {
+          "id": "D",
+          "text": "Writing a PR description"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Unrelated refactoring and cleanup make review harder and increase risk.",
+      "points": 1
+    },
+    {
+      "id": "w09-q15",
+      "type": "single_choice",
+      "prompt": "Which command checks whitespace errors in a Git diff?",
+      "options": [
+        {
+          "id": "A",
+          "text": "git diff --check"
+        },
+        {
+          "id": "B",
+          "text": "git status --branch --delete"
+        },
+        {
+          "id": "C",
+          "text": "git log --format=csv"
+        },
+        {
+          "id": "D",
+          "text": "git remote --check"
+        }
+      ],
+      "correct_option_id": "A",
+      "explanation": "git diff --check detects whitespace errors such as trailing whitespace and conflict markers.",
+      "points": 1
+    },
+    {
+      "id": "w09-q16",
+      "type": "single_choice",
+      "prompt": "How should you describe test results in a PR?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Say everything passes even if only one test ran"
+        },
+        {
+          "id": "B",
+          "text": "List exact commands and results, distinguishing focused and broader checks"
+        },
+        {
+          "id": "C",
+          "text": "Omit failures"
+        },
+        {
+          "id": "D",
+          "text": "Only write 'tested locally'"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Accurate validation evidence helps reviewers assess risk.",
+      "points": 1
+    },
+    {
+      "id": "w09-q17",
+      "type": "single_choice",
+      "prompt": "What should a useful PR description explain?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Only the contributor's biography"
+        },
+        {
+          "id": "B",
+          "text": "Problem, motivation, implementation, tests and limitations"
+        },
+        {
+          "id": "C",
+          "text": "Every file in the repository"
+        },
+        {
+          "id": "D",
+          "text": "A guarantee of acceptance"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The description is a handoff that makes the change understandable and verifiable.",
+      "points": 1
+    },
+    {
+      "id": "w09-q18",
+      "type": "single_choice",
+      "prompt": "When should you use a closing keyword such as Closes #123?",
+      "options": [
+        {
+          "id": "A",
+          "text": "For any issue vaguely related to the change"
+        },
+        {
+          "id": "B",
+          "text": "When the PR actually resolves that issue and project conventions allow it"
+        },
+        {
+          "id": "C",
+          "text": "To claim an issue before asking"
+        },
+        {
+          "id": "D",
+          "text": "Never"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Closing keywords can automatically close linked issues when merged, so use them accurately.",
+      "points": 1
+    },
+    {
+      "id": "w09-q19",
+      "type": "single_choice",
+      "prompt": "How should you respond to a review comment you disagree with?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Attack the reviewer"
+        },
+        {
+          "id": "B",
+          "text": "Explain your reasoning with evidence and ask a focused question if needed"
+        },
+        {
+          "id": "C",
+          "text": "Ignore every comment"
+        },
+        {
+          "id": "D",
+          "text": "Force-push unrelated changes"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Review is collaboration; respectful, evidence-based discussion is productive.",
+      "points": 1
+    },
+    {
+      "id": "w09-q20",
+      "type": "single_choice",
+      "prompt": "Is a merged public PR required to complete this week's learning outcome?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Yes, regardless of project rules"
+        },
+        {
+          "id": "B",
+          "text": "No; a disciplined simulation or justified decision not to proceed can meet the learning goal"
+        },
+        {
+          "id": "C",
+          "text": "Only if it changes more than 100 lines"
+        },
+        {
+          "id": "D",
+          "text": "Only if the issue has a bounty"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "The goal is to learn a responsible process, not to force a contribution where it is inappropriate.",
+      "points": 1
+    },
+    {
+      "id": "w09-q21",
+      "type": "single_choice",
+      "prompt": "What is the best reason to reject or defer an issue?",
+      "options": [
+        {
+          "id": "A",
+          "text": "It looks too small"
+        },
+        {
+          "id": "B",
+          "text": "It is unclear, already handled, out of scope, not reproducible or conflicts with maintainer workflow"
+        },
+        {
+          "id": "C",
+          "text": "It has no screenshots"
+        },
+        {
+          "id": "D",
+          "text": "It is written in plain English"
+        }
+      ],
+      "correct_option_id": "B",
+      "explanation": "Walking away from an unsuitable task is part of good triage.",
+      "points": 1
+    }
+  ]
+}

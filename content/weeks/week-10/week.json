@@ -1,0 +1,220 @@
+{
+  "week": 10,
+  "title": "GSoC Discovery: Organisations, Projects and Fit",
+  "theme": "Research GSoC organisations and project ideas to build a ranked shortlist and engagement plan.",
+  "objectives": [
+    "Explain GSoC's purpose, phases, project sizes and selection process.",
+    "Check official eligibility and distinguish it from an organisation's technical expectations.",
+    "Map your actual skills to project requirements without exaggerating.",
+    "Research organisations and project ideas systematically.",
+    "Evaluate codebase accessibility, community health, communication channels and AI policy.",
+    "Ask focused questions through the correct public channels.",
+    "Build a ranked shortlist and a realistic engagement plan."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 64,
+      "title": "Understand GSoC 2027: Rules, Timeline and Reality",
+      "goal": "Explain GSoC's rules, 2027 timeline, project sizes, mentor roles and selection process.",
+      "activities": [
+        {
+          "id": "w10-d01-lesson",
+          "type": "lesson",
+          "title": "Day 1: lesson",
+          "minutes": 30,
+          "file": "weeks/week-10/day-01.md"
+        },
+        {
+          "id": "w10-d01-exercise",
+          "type": "exercise",
+          "title": "Day 1: research and planning",
+          "minutes": 45,
+          "file": "weeks/week-10/day-01.md"
+        },
+        {
+          "id": "w10-d01-review",
+          "type": "review",
+          "title": "Day 1: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-10/day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 65,
+      "title": "Skills Inventory: What Can You Actually Contribute?",
+      "goal": "Map evidence-backed skills and genuine gaps to likely GSoC project work.",
+      "activities": [
+        {
+          "id": "w10-d02-lesson",
+          "type": "lesson",
+          "title": "Day 2: lesson",
+          "minutes": 30,
+          "file": "weeks/week-10/day-02.md"
+        },
+        {
+          "id": "w10-d02-exercise",
+          "type": "exercise",
+          "title": "Day 2: research and planning",
+          "minutes": 45,
+          "file": "weeks/week-10/day-02.md"
+        },
+        {
+          "id": "w10-d02-review",
+          "type": "review",
+          "title": "Day 2: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-10/day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 66,
+      "title": "Find and Research Organisations",
+      "goal": "Research past and current mentoring organisations and build a realistic longlist.",
+      "activities": [
+        {
+          "id": "w10-d03-lesson",
+          "type": "lesson",
+          "title": "Day 3: lesson",
+          "minutes": 30,
+          "file": "weeks/week-10/day-03.md"
+        },
+        {
+          "id": "w10-d03-exercise",
+          "type": "exercise",
+          "title": "Day 3: research and planning",
+          "minutes": 45,
+          "file": "weeks/week-10/day-03.md"
+        },
+        {
+          "id": "w10-d03-review",
+          "type": "review",
+          "title": "Day 3: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-10/day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 67,
+      "title": "Evaluate Project Ideas: Scope, Prerequisites and Deliverables",
+      "goal": "Evaluate project ideas for scope, prerequisites, deliverables and ambiguity.",
+      "activities": [
+        {
+          "id": "w10-d04-lesson",
+          "type": "lesson",
+          "title": "Day 4: lesson",
+          "minutes": 30,
+          "file": "weeks/week-10/day-04.md"
+        },
+        {
+          "id": "w10-d04-exercise",
+          "type": "exercise",
+          "title": "Day 4: research and planning",
+          "minutes": 45,
+          "file": "weeks/week-10/day-04.md"
+        },
+        {
+          "id": "w10-d04-review",
+          "type": "review",
+          "title": "Day 4: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-10/day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 68,
+      "title": "Community Health, Communication and AI Policies",
+      "goal": "Assess community health, communication channels and project-specific AI policies.",
+      "activities": [
+        {
+          "id": "w10-d05-lesson",
+          "type": "lesson",
+          "title": "Day 5: lesson",
+          "minutes": 30,
+          "file": "weeks/week-10/day-05.md"
+        },
+        {
+          "id": "w10-d05-exercise",
+          "type": "exercise",
+          "title": "Day 5: research and planning",
+          "minutes": 45,
+          "file": "weeks/week-10/day-05.md"
+        },
+        {
+          "id": "w10-d05-review",
+          "type": "review",
+          "title": "Day 5: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-10/day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 69,
+      "title": "Talk to the Community: Questions, Timing and Contribution Signals",
+      "goal": "Ask focused public questions and plan small, relevant contribution signals.",
+      "activities": [
+        {
+          "id": "w10-d06-lesson",
+          "type": "lesson",
+          "title": "Day 6: lesson",
+          "minutes": 30,
+          "file": "weeks/week-10/day-06.md"
+        },
+        {
+          "id": "w10-d06-exercise",
+          "type": "exercise",
+          "title": "Day 6: research and planning",
+          "minutes": 45,
+          "file": "weeks/week-10/day-06.md"
+        },
+        {
+          "id": "w10-d06-review",
+          "type": "review",
+          "title": "Day 6: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-10/day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 70,
+      "title": "Build the Shortlist and Engagement Plan",
+      "goal": "Build a ranked organisation shortlist and a practical engagement plan.",
+      "activities": [
+        {
+          "id": "w10-d07-lesson",
+          "type": "lesson",
+          "title": "Day 7: lesson",
+          "minutes": 30,
+          "file": "weeks/week-10/day-07.md"
+        },
+        {
+          "id": "w10-d07-exercise",
+          "type": "exercise",
+          "title": "Day 7: research and planning",
+          "minutes": 30,
+          "file": "weeks/week-10/day-07.md"
+        },
+        {
+          "id": "w10-d07-review",
+          "type": "review",
+          "title": "Day 7: exit check and evidence",
+          "minutes": 15,
+          "file": "weeks/week-10/day-07.md"
+        },
+        {
+          "id": "w10-d07-quiz",
+          "type": "quiz",
+          "title": "Week 10 assessment",
+          "minutes": 15,
+          "quiz": "weeks/week-10/quiz-week-10.json"
+        }
+      ]
+    }
+  ]
+}

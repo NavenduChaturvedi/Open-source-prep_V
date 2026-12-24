@@ -1,0 +1,553 @@
+{
+  "id": "gsoc-week-04-review",
+  "title": "Week 4 — Practical Python refresh",
+  "pass_percentage": 76,
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single_choice",
+      "prompt": "Which built-in collection is best suited to unique membership values?",
+      "points": 1,
+      "explanation": "A set stores unique hashable values and supports efficient membership checks on average.",
+      "options": [
+        {
+          "id": "a",
+          "text": "list"
+        },
+        {
+          "id": "b",
+          "text": "set"
+        },
+        {
+          "id": "c",
+          "text": "tuple"
+        },
+        {
+          "id": "d",
+          "text": "str"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q02",
+      "type": "single_choice",
+      "prompt": "Why can a list not be used as a dictionary key?",
+      "points": 1,
+      "explanation": "Dictionary keys must be hashable; mutable lists are not hashable.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lists are too large"
+        },
+        {
+          "id": "b",
+          "text": "Lists are mutable and unhashable"
+        },
+        {
+          "id": "c",
+          "text": "Dictionaries accept only strings"
+        },
+        {
+          "id": "d",
+          "text": "Lists cannot contain integers"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q03",
+      "type": "single_choice",
+      "prompt": "What happens after `b = a` when `a` is a list and `b.append(4)` is called?",
+      "points": 1,
+      "explanation": "Assignment binds another name to the same list object; it does not copy it.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only b changes"
+        },
+        {
+          "id": "b",
+          "text": "Both names refer to the modified same list"
+        },
+        {
+          "id": "c",
+          "text": "Python automatically copies a"
+        },
+        {
+          "id": "d",
+          "text": "The list becomes immutable"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q04",
+      "type": "single_choice",
+      "prompt": "Which statement about tuples is correct?",
+      "points": 1,
+      "explanation": "Tuples are immutable, though a tuple containing unhashable elements is itself unhashable.",
+      "options": [
+        {
+          "id": "a",
+          "text": "They are mutable sequences"
+        },
+        {
+          "id": "b",
+          "text": "They are immutable sequences"
+        },
+        {
+          "id": "c",
+          "text": "They can only store numbers"
+        },
+        {
+          "id": "d",
+          "text": "They are always hashable regardless of contents"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q05",
+      "type": "single_choice",
+      "prompt": "What does a function return if execution reaches the end without a return statement?",
+      "points": 1,
+      "explanation": "Python functions return None implicitly when no return value is provided.",
+      "options": [
+        {
+          "id": "a",
+          "text": "0"
+        },
+        {
+          "id": "b",
+          "text": "False"
+        },
+        {
+          "id": "c",
+          "text": "None"
+        },
+        {
+          "id": "d",
+          "text": "An empty list"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q06",
+      "type": "single_choice",
+      "prompt": "Why are mutable default arguments usually a bad idea?",
+      "points": 1,
+      "explanation": "A default list or dictionary is created once and can retain mutations between calls.",
+      "options": [
+        {
+          "id": "a",
+          "text": "They are forbidden syntax"
+        },
+        {
+          "id": "b",
+          "text": "The same default object is reused across calls"
+        },
+        {
+          "id": "c",
+          "text": "They make functions asynchronous"
+        },
+        {
+          "id": "d",
+          "text": "They cannot be passed to functions"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q07",
+      "type": "single_choice",
+      "prompt": "Which statement correctly compares `sorted(items)` and `items.sort()`?",
+      "points": 1,
+      "explanation": "sorted creates and returns a new list; list.sort modifies the list in place.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both always mutate the original"
+        },
+        {
+          "id": "b",
+          "text": "sorted returns a new list; sort mutates the list"
+        },
+        {
+          "id": "c",
+          "text": "sort returns a sorted copy"
+        },
+        {
+          "id": "d",
+          "text": "sorted works only with numbers"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q08",
+      "type": "single_choice",
+      "prompt": "What does `enumerate(items, start=1)` provide?",
+      "points": 1,
+      "explanation": "enumerate yields pairs containing a counter and each item.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only the items in reverse order"
+        },
+        {
+          "id": "b",
+          "text": "Index-value pairs starting at index 1"
+        },
+        {
+          "id": "c",
+          "text": "Unique items"
+        },
+        {
+          "id": "d",
+          "text": "Sorted items"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q09",
+      "type": "single_choice",
+      "prompt": "What happens when `zip(a, b)` receives iterables of different lengths?",
+      "points": 1,
+      "explanation": "By default, zip stops at the shortest input iterable.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It raises ValueError"
+        },
+        {
+          "id": "b",
+          "text": "It repeats the shorter iterable"
+        },
+        {
+          "id": "c",
+          "text": "It stops when the shortest iterable is exhausted"
+        },
+        {
+          "id": "d",
+          "text": "It pads with None"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "When is a list comprehension appropriate?",
+      "points": 1,
+      "explanation": "Comprehensions are concise for simple transformations; use loops when logic becomes hard to read.",
+      "options": [
+        {
+          "id": "a",
+          "text": "For every possible loop, regardless of complexity"
+        },
+        {
+          "id": "b",
+          "text": "For a straightforward transformation or filter"
+        },
+        {
+          "id": "c",
+          "text": "Only when writing files"
+        },
+        {
+          "id": "d",
+          "text": "Only for nested loops"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q11",
+      "type": "single_choice",
+      "prompt": "Which exception is most appropriate when a value has the right type but is outside allowed values?",
+      "points": 1,
+      "explanation": "ValueError indicates an argument has an inappropriate value.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ValueError"
+        },
+        {
+          "id": "b",
+          "text": "SyntaxError"
+        },
+        {
+          "id": "c",
+          "text": "ImportError"
+        },
+        {
+          "id": "d",
+          "text": "KeyboardInterrupt"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q12",
+      "type": "single_choice",
+      "prompt": "Why avoid a blanket `except Exception` by default?",
+      "points": 1,
+      "explanation": "Broad catches can mask bugs and make failures harder to diagnose.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is invalid Python"
+        },
+        {
+          "id": "b",
+          "text": "It can hide unexpected programming errors"
+        },
+        {
+          "id": "c",
+          "text": "It only catches syntax errors"
+        },
+        {
+          "id": "d",
+          "text": "It automatically exits the program"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q13",
+      "type": "single_choice",
+      "prompt": "What is the purpose of `if __name__ == \"__main__\":`?",
+      "points": 1,
+      "explanation": "The condition distinguishes direct execution from importing the module.",
+      "options": [
+        {
+          "id": "a",
+          "text": "To prevent all imports"
+        },
+        {
+          "id": "b",
+          "text": "To run entry-point code only when the module is executed as the main program"
+        },
+        {
+          "id": "c",
+          "text": "To install packages"
+        },
+        {
+          "id": "d",
+          "text": "To declare a class"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q14",
+      "type": "single_choice",
+      "prompt": "Which standard-library module is designed for robust command-line parsing?",
+      "points": 1,
+      "explanation": "argparse provides argument parsing, help, type conversion and validation.",
+      "options": [
+        {
+          "id": "a",
+          "text": "argparse"
+        },
+        {
+          "id": "b",
+          "text": "pickle"
+        },
+        {
+          "id": "c",
+          "text": "turtle"
+        },
+        {
+          "id": "d",
+          "text": "statistics"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q15",
+      "type": "single_choice",
+      "prompt": "Why separate CLI parsing from business logic?",
+      "points": 1,
+      "explanation": "Separating the interface from task operations improves reuse and testability.",
+      "options": [
+        {
+          "id": "a",
+          "text": "To make the project harder to run"
+        },
+        {
+          "id": "b",
+          "text": "To keep responsibilities clear and make operations reusable/testable"
+        },
+        {
+          "id": "c",
+          "text": "Because Python cannot import CLI files"
+        },
+        {
+          "id": "d",
+          "text": "To avoid using functions"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q16",
+      "type": "single_choice",
+      "prompt": "What does `Path.home() / \"data\" / \"tasks.json\"` do?",
+      "points": 1,
+      "explanation": "Pathlib overloads / to join path components in a platform-aware way.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deletes the home directory"
+        },
+        {
+          "id": "b",
+          "text": "Builds a path using pathlib components"
+        },
+        {
+          "id": "c",
+          "text": "Changes the current directory"
+        },
+        {
+          "id": "d",
+          "text": "Creates the file automatically"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q17",
+      "type": "single_choice",
+      "prompt": "Why use a `with` statement when opening a file?",
+      "points": 1,
+      "explanation": "A context manager handles resource cleanup even if an exception occurs.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It encrypts the file"
+        },
+        {
+          "id": "b",
+          "text": "It ensures the file is closed when the block exits"
+        },
+        {
+          "id": "c",
+          "text": "It prevents all I/O errors"
+        },
+        {
+          "id": "d",
+          "text": "It makes the file read-only"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q18",
+      "type": "single_choice",
+      "prompt": "What is the difference between `json.load(file)` and `json.loads(text)`?",
+      "points": 1,
+      "explanation": "The final s in loads indicates parsing JSON from a string.",
+      "options": [
+        {
+          "id": "a",
+          "text": "They are identical aliases"
+        },
+        {
+          "id": "b",
+          "text": "load reads from a file-like object; loads parses a string"
+        },
+        {
+          "id": "c",
+          "text": "load writes JSON; loads deletes it"
+        },
+        {
+          "id": "d",
+          "text": "loads only handles arrays"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q19",
+      "type": "single_choice",
+      "prompt": "Why use Python's `csv` module instead of splitting each line on commas?",
+      "points": 1,
+      "explanation": "Quoted CSV fields can contain commas, quotes, and line breaks.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CSV has quoting and escaping rules that naive splitting mishandles"
+        },
+        {
+          "id": "b",
+          "text": "The csv module is faster in every case"
+        },
+        {
+          "id": "c",
+          "text": "CSV files cannot contain commas"
+        },
+        {
+          "id": "d",
+          "text": "split is not a Python method"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q20",
+      "type": "single_choice",
+      "prompt": "What does `yield` do in a generator function?",
+      "points": 1,
+      "explanation": "yield returns a value to the caller while preserving the generator state for resumption.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Immediately exits Python"
+        },
+        {
+          "id": "b",
+          "text": "Produces a value and suspends the generator's execution state"
+        },
+        {
+          "id": "c",
+          "text": "Writes a value to JSON"
+        },
+        {
+          "id": "d",
+          "text": "Converts the function into a class"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q21",
+      "type": "single_choice",
+      "prompt": "Are Python type hints automatically enforced at runtime?",
+      "points": 1,
+      "explanation": "Type hints are not runtime validation by default.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, always"
+        },
+        {
+          "id": "b",
+          "text": "No; they document types and support tools unless explicit validation is added"
+        },
+        {
+          "id": "c",
+          "text": "Only for integers"
+        },
+        {
+          "id": "d",
+          "text": "Only in functions with return statements"
+        }
+      ],
+      "answer": "b"
+    }
+  ]
+}

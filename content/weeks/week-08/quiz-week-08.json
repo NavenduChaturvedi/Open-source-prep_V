@@ -1,0 +1,553 @@
+{
+  "id": "gsoc-week-08-review",
+  "title": "Week 8 — Understanding an Unfamiliar Codebase",
+  "pass_percentage": 70,
+  "questions": [
+    {
+      "id": "w08-q01",
+      "type": "single_choice",
+      "prompt": "What is the strongest first step when approaching an unfamiliar repository?",
+      "points": 1,
+      "explanation": "Start with purpose, licence, contribution instructions, setup and maintenance context, then confirm important claims.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rewrite its architecture"
+        },
+        {
+          "id": "b",
+          "text": "Read project documentation and contribution guidance, then verify key claims"
+        },
+        {
+          "id": "c",
+          "text": "Open every source file alphabetically"
+        },
+        {
+          "id": "d",
+          "text": "Choose the oldest open issue"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q02",
+      "type": "single_choice",
+      "prompt": "Why are repository stars a weak measure of project health?",
+      "points": 1,
+      "explanation": "Popularity is not the same as active maintenance or a healthy contribution process.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stars are always fake"
+        },
+        {
+          "id": "b",
+          "text": "They do not directly show current maintenance, review quality or contributor support"
+        },
+        {
+          "id": "c",
+          "text": "Stars measure test coverage"
+        },
+        {
+          "id": "d",
+          "text": "Stars are only visible to maintainers"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q03",
+      "type": "single_choice",
+      "prompt": "Which files are especially useful for understanding how to contribute?",
+      "points": 1,
+      "explanation": "Contribution and community-health files describe expectations and workflows.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only image assets"
+        },
+        {
+          "id": "b",
+          "text": "CONTRIBUTING guide, code of conduct, README and CI configuration"
+        },
+        {
+          "id": "c",
+          "text": "Only minified bundles"
+        },
+        {
+          "id": "d",
+          "text": "Only the lock file"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q04",
+      "type": "single_choice",
+      "prompt": "What is an entry point?",
+      "points": 1,
+      "explanation": "Examples include a CLI main function, web route registration or worker entry.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Any file larger than 500 lines"
+        },
+        {
+          "id": "b",
+          "text": "A place execution begins for a particular interface or workflow"
+        },
+        {
+          "id": "c",
+          "text": "The last file alphabetically"
+        },
+        {
+          "id": "d",
+          "text": "A generated cache"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q05",
+      "type": "single_choice",
+      "prompt": "What makes an architecture map useful?",
+      "points": 1,
+      "explanation": "A concise map of boundaries and data flow is more useful than a complete file inventory.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It includes every file"
+        },
+        {
+          "id": "b",
+          "text": "It shows major components, boundaries and verified relationships"
+        },
+        {
+          "id": "c",
+          "text": "It uses as many boxes as possible"
+        },
+        {
+          "id": "d",
+          "text": "It avoids source references"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q06",
+      "type": "single_choice",
+      "prompt": "How should you verify that one module participates in an execution path?",
+      "points": 1,
+      "explanation": "Names are clues, but imports, references, tests and execution confirm the actual path.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trust its filename"
+        },
+        {
+          "id": "b",
+          "text": "Confirm imports/callers and trace the active path"
+        },
+        {
+          "id": "c",
+          "text": "Assume all functions are called"
+        },
+        {
+          "id": "d",
+          "text": "Check its line count"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q07",
+      "type": "single_choice",
+      "prompt": "What should an end-to-end execution trace record?",
+      "points": 1,
+      "explanation": "Tracking data and boundaries explains how the behaviour actually works.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only function names"
+        },
+        {
+          "id": "b",
+          "text": "Input, validation, calls, data transformations, I/O and output"
+        },
+        {
+          "id": "c",
+          "text": "Only directory names"
+        },
+        {
+          "id": "d",
+          "text": "Only commit hashes"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q08",
+      "type": "single_choice",
+      "prompt": "Why should you choose a narrow behaviour to trace?",
+      "points": 1,
+      "explanation": "A focused trace is achievable and produces reliable evidence.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Large systems have no entry points"
+        },
+        {
+          "id": "b",
+          "text": "A bounded path can be verified within the available time"
+        },
+        {
+          "id": "c",
+          "text": "It avoids reading tests"
+        },
+        {
+          "id": "d",
+          "text": "It guarantees there are no bugs"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q09",
+      "type": "single_choice",
+      "prompt": "Which file commonly declares Python project metadata and dependencies in modern projects?",
+      "points": 1,
+      "explanation": "Modern Python packaging commonly uses pyproject.toml; projects may also have requirements or lock files.",
+      "options": [
+        {
+          "id": "a",
+          "text": "pyproject.toml"
+        },
+        {
+          "id": "b",
+          "text": "robots.txt"
+        },
+        {
+          "id": "c",
+          "text": "favicon.ico"
+        },
+        {
+          "id": "d",
+          "text": "LICENSE only"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "w08-q10",
+      "type": "single_choice",
+      "prompt": "What is the difference between runtime and development dependencies?",
+      "points": 1,
+      "explanation": "The distinction helps understand installation and project tooling.",
+      "options": [
+        {
+          "id": "a",
+          "text": "There is no difference"
+        },
+        {
+          "id": "b",
+          "text": "Runtime dependencies are needed by the application; development dependencies support tasks like testing and linting"
+        },
+        {
+          "id": "c",
+          "text": "Development dependencies are always larger"
+        },
+        {
+          "id": "d",
+          "text": "Runtime dependencies are only used by CI"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q11",
+      "type": "single_choice",
+      "prompt": "Where should you look to confirm which checks maintainers actually run?",
+      "points": 1,
+      "explanation": "CI automation provides concrete evidence of the project's automated checks.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A random blog post"
+        },
+        {
+          "id": "b",
+          "text": "CI workflow files and project scripts"
+        },
+        {
+          "id": "c",
+          "text": "The repository avatar"
+        },
+        {
+          "id": "d",
+          "text": "The newest issue title"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q12",
+      "type": "single_choice",
+      "prompt": "How should investigation notes handle secret configuration?",
+      "points": 1,
+      "explanation": "Notes should reveal configuration structure without exposing credentials.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy actual token values"
+        },
+        {
+          "id": "b",
+          "text": "Record variable names and code locations, never secret values"
+        },
+        {
+          "id": "c",
+          "text": "Commit a local .env file"
+        },
+        {
+          "id": "d",
+          "text": "Paste credentials into screenshots"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q13",
+      "type": "single_choice",
+      "prompt": "Why start testing with one focused test?",
+      "points": 1,
+      "explanation": "A focused test is easier to interpret before running broader checks.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It proves the whole suite passes"
+        },
+        {
+          "id": "b",
+          "text": "It gives a faster, more targeted signal about the behaviour under investigation"
+        },
+        {
+          "id": "c",
+          "text": "It avoids understanding failures"
+        },
+        {
+          "id": "d",
+          "text": "It disables flaky tests"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q14",
+      "type": "single_choice",
+      "prompt": "What is a test fixture commonly used for?",
+      "points": 1,
+      "explanation": "Fixtures make setup and data reusable and predictable.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deploying production"
+        },
+        {
+          "id": "b",
+          "text": "Providing repeatable setup or test data"
+        },
+        {
+          "id": "c",
+          "text": "Replacing the package manager"
+        },
+        {
+          "id": "d",
+          "text": "Formatting source files"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q15",
+      "type": "single_choice",
+      "prompt": "What is a risk of excessive mocking?",
+      "points": 1,
+      "explanation": "Over-mocking can make tests detached from actual integration behaviour.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tests become too slow to run"
+        },
+        {
+          "id": "b",
+          "text": "Tests can verify mocked assumptions rather than real component behaviour"
+        },
+        {
+          "id": "c",
+          "text": "Mocks always access the network"
+        },
+        {
+          "id": "d",
+          "text": "It removes all assertions"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q16",
+      "type": "single_choice",
+      "prompt": "What should you do before proposing a fix for a reported bug?",
+      "points": 1,
+      "explanation": "Reproduction provides a reliable starting point for diagnosis.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Immediately refactor the module"
+        },
+        {
+          "id": "b",
+          "text": "Try to reproduce it and record expected versus actual behaviour"
+        },
+        {
+          "id": "c",
+          "text": "Delete failing tests"
+        },
+        {
+          "id": "d",
+          "text": "Change dependencies at random"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q17",
+      "type": "single_choice",
+      "prompt": "In debugging, what is the earliest divergence?",
+      "points": 1,
+      "explanation": "Finding the earliest divergence narrows the search toward the cause.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The final error message only"
+        },
+        {
+          "id": "b",
+          "text": "The first point where observed state differs from expected state"
+        },
+        {
+          "id": "c",
+          "text": "The first line of the README"
+        },
+        {
+          "id": "d",
+          "text": "The last commit"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q18",
+      "type": "single_choice",
+      "prompt": "What should you do if you cannot reproduce an issue?",
+      "points": 1,
+      "explanation": "An honest non-reproduction report is more useful than unsupported certainty.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Claim it is fixed"
+        },
+        {
+          "id": "b",
+          "text": "Record the attempted steps and missing conditions; avoid claiming certainty"
+        },
+        {
+          "id": "c",
+          "text": "Invent a likely stack trace"
+        },
+        {
+          "id": "d",
+          "text": "Close the issue without comment"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q19",
+      "type": "single_choice",
+      "prompt": "Why inspect git status and diff during investigation?",
+      "points": 1,
+      "explanation": "A clean working tree and visible diff help prevent unrelated edits from contaminating the investigation.",
+      "options": [
+        {
+          "id": "a",
+          "text": "To speed up imports"
+        },
+        {
+          "id": "b",
+          "text": "To detect accidental or temporary changes and keep experiments controlled"
+        },
+        {
+          "id": "c",
+          "text": "To run tests automatically"
+        },
+        {
+          "id": "d",
+          "text": "To update dependencies"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q20",
+      "type": "single_choice",
+      "prompt": "What is the right status of a possible newcomer-sized task at the end of Week 8?",
+      "points": 1,
+      "explanation": "Week 8 produces an informed hypothesis; Week 9 covers issue validation and contribution simulation.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Guaranteed accepted contribution"
+        },
+        {
+          "id": "b",
+          "text": "A hypothesis requiring further validation"
+        },
+        {
+          "id": "c",
+          "text": "A promise to maintain the subsystem"
+        },
+        {
+          "id": "d",
+          "text": "An approved GSoC proposal"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "w08-q21",
+      "type": "single_choice",
+      "prompt": "What makes an investigation report trustworthy?",
+      "points": 1,
+      "explanation": "Evidence and explicit uncertainty make the report verifiable.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Confident tone"
+        },
+        {
+          "id": "b",
+          "text": "Claims tied to file paths, symbols, commands or test evidence, with assumptions labelled"
+        },
+        {
+          "id": "c",
+          "text": "A large number of screenshots"
+        },
+        {
+          "id": "d",
+          "text": "No mention of uncertainty"
+        }
+      ],
+      "answer": "b"
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "week": 7,
+  "id": "week-07",
+  "title": "Databases, SQL and Python Integration",
+  "status": "ready",
+  "global_day_start": 43,
+  "global_day_end": 49,
+  "duration_minutes_per_day": 90,
+  "overview": "overview.md",
+  "revision": "revision.md",
+  "resources": "resources.md",
+  "days": [
+    {
+      "day": 1,
+      "global_day": 43,
+      "title": "From Requirements to a Relational Schema"
+    },
+    {
+      "day": 2,
+      "global_day": 44,
+      "title": "Querying for Answers: Joins, Aggregates and Subqueries"
+    },
+    {
+      "day": 3,
+      "global_day": 45,
+      "title": "Transactions, Integrity and Indexes"
+    },
+    {
+      "day": 4,
+      "global_day": 46,
+      "title": "Python and SQLite: A Clean Database Layer"
+    },
+    {
+      "day": 5,
+      "global_day": 47,
+      "title": "JSON/CSV Imports, Validation and Export"
+    },
+    {
+      "day": 6,
+      "global_day": 48,
+      "title": "Testing Database Code"
+    },
+    {
+      "day": 7,
+      "global_day": 49,
+      "title": "RepoShelf Integration and Weekly Assessment"
+    }
+  ],
+  "activities": [
+    {
+      "id": "w07-d01-lesson",
+      "type": "lesson",
+      "title": "Day 1: lesson",
+      "minutes": 30,
+      "file": "day-01.md"
+    },
+    {
+      "id": "w07-d01-exercise",
+      "type": "exercise",
+      "title": "Day 1: guided and independent work",
+      "minutes": 45,
+      "file": "day-01.md"
+    },
+    {
+      "id": "w07-d01-review",
+      "type": "review",
+      "title": "Day 1: exit check and evidence",
+      "minutes": 15,
+      "file": "day-01.md"
+    },
+    {
+      "id": "w07-d02-lesson",
+      "type": "lesson",
+      "title": "Day 2: lesson",
+      "minutes": 30,
+      "file": "day-02.md"
+    },
+    {
+      "id": "w07-d02-exercise",
+      "type": "exercise",
+      "title": "Day 2: guided and independent work",
+      "minutes": 45,
+      "file": "day-02.md"
+    },
+    {
+      "id": "w07-d02-review",
+      "type": "review",
+      "title": "Day 2: exit check and evidence",
+      "minutes": 15,
+      "file": "day-02.md"
+    },
+    {
+      "id": "w07-d03-lesson",
+      "type": "lesson",
+      "title": "Day 3: lesson",
+      "minutes": 30,
+      "file": "day-03.md"
+    },
+    {
+      "id": "w07-d03-exercise",
+      "type": "exercise",
+      "title": "Day 3: guided and independent work",
+      "minutes": 45,
+      "file": "day-03.md"
+    },
+    {
+      "id": "w07-d03-review",
+      "type": "review",
+      "title": "Day 3: exit check and evidence",
+      "minutes": 15,
+      "file": "day-03.md"
+    },
+    {
+      "id": "w07-d04-lesson",
+      "type": "lesson",
+      "title": "Day 4: lesson",
+      "minutes": 30,
+      "file": "day-04.md"
+    },
+    {
+      "id": "w07-d04-exercise",
+      "type": "exercise",
+      "title": "Day 4: guided and independent work",
+      "minutes": 45,
+      "file": "day-04.md"
+    },
+    {
+      "id": "w07-d04-review",
+      "type": "review",
+      "title": "Day 4: exit check and evidence",
+      "minutes": 15,
+      "file": "day-04.md"
+    },
+    {
+      "id": "w07-d05-lesson",
+      "type": "lesson",
+      "title": "Day 5: lesson",
+      "minutes": 30,
+      "file": "day-05.md"
+    },
+    {
+      "id": "w07-d05-exercise",
+      "type": "exercise",
+      "title": "Day 5: guided and independent work",
+      "minutes": 45,
+      "file": "day-05.md"
+    },
+    {
+      "id": "w07-d05-review",
+      "type": "review",
+      "title": "Day 5: exit check and evidence",
+      "minutes": 15,
+      "file": "day-05.md"
+    },
+    {
+      "id": "w07-d06-lesson",
+      "type": "lesson",
+      "title": "Day 6: lesson",
+      "minutes": 30,
+      "file": "day-06.md"
+    },
+    {
+      "id": "w07-d06-exercise",
+      "type": "exercise",
+      "title": "Day 6: guided and independent work",
+      "minutes": 45,
+      "file": "day-06.md"
+    },
+    {
+      "id": "w07-d06-review",
+      "type": "review",
+      "title": "Day 6: exit check and evidence",
+      "minutes": 15,
+      "file": "day-06.md"
+    },
+    {
+      "id": "w07-d07-lesson",
+      "type": "lesson",
+      "title": "Day 7: lesson",
+      "minutes": 30,
+      "file": "day-07.md"
+    },
+    {
+      "id": "w07-d07-exercise",
+      "type": "exercise",
+      "title": "Day 7: guided and independent work",
+      "minutes": 45,
+      "file": "day-07.md"
+    },
+    {
+      "id": "w07-d07-review",
+      "type": "review",
+      "title": "Day 7: exit check and evidence",
+      "minutes": 15,
+      "file": "day-07.md"
+    },
+    {
+      "id": "w07-quiz",
+      "type": "quiz",
+      "title": "Week 7 assessment",
+      "minutes": 0,
+      "quiz": "quiz-week-07.json"
+    }
+  ]
+}

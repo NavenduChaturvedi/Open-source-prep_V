@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% set active_page = "settings" %}
+
+{% block title %}Settings · GSoC Academy{% endblock %}
+{% block breadcrumb %}Settings{% endblock %}
+
+{% block content %}
+<section class="page-heading" aria-labelledby="settings-title">
+  <div class="page-heading-copy">
+    <p class="eyebrow">Workspace preferences</p>
+    <h1 id="settings-title">Settings</h1>
+    <p class="page-subtitle">Set your programme start date, review the current schedule and see basic information about this local workspace.</p>
+  </div>
+</section>
+
+<div id="settings-root" aria-live="polite">
+  <div class="loading-state" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>Loading settings…</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}" defer></script>
+{% endblock %}

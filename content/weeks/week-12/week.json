@@ -1,0 +1,102 @@
+{
+  "week": 12,
+  "title": "Week 12 (outline)",
+  "theme": "Curriculum not yet authored.",
+  "objectives": [
+    "Curriculum for Week 12 is planned but not yet authored."
+  ],
+  "status": "outline",
+  "days": [
+    {
+      "day": 78,
+      "title": "Day 78 (outline placeholder)",
+      "goal": "Planned session; content not yet authored.",
+      "activities": [
+        {
+          "id": "w12-d78-outline",
+          "type": "lesson",
+          "title": "Outline placeholder",
+          "minutes": 90
+        }
+      ]
+    },
+    {
+      "day": 79,
+      "title": "Day 79 (outline placeholder)",
+      "goal": "Planned session; content not yet authored.",
+      "activities": [
+        {
+          "id": "w12-d79-outline",
+          "type": "lesson",
+          "title": "Outline placeholder",
+          "minutes": 90
+        }
+      ]
+    },
+    {
+      "day": 80,
+      "title": "Day 80 (outline placeholder)",
+      "goal": "Planned session; content not yet authored.",
+      "activities": [
+        {
+          "id": "w12-d80-outline",
+          "type": "lesson",
+          "title": "Outline placeholder",
+          "minutes": 90
+        }
+      ]
+    },
+    {
+      "day": 81,
+      "title": "Day 81 (outline placeholder)",
+      "goal": "Planned session; content not yet authored.",
+      "activities": [
+        {
+          "id": "w12-d81-outline",
+          "type": "lesson",
+          "title": "Outline placeholder",
+          "minutes": 90
+        }
+      ]
+    },
+    {
+      "day": 82,
+      "title": "Day 82 (outline placeholder)",
+      "goal": "Planned session; content not yet authored.",
+      "activities": [
+        {
+          "id": "w12-d82-outline",
+          "type": "lesson",
+          "title": "Outline placeholder",
+          "minutes": 90
+        }
+      ]
+    },
+    {
+      "day": 83,
+      "title": "Day 83 (outline placeholder)",
+      "goal": "Planned session; content not yet authored.",
+      "activities": [
+        {
+          "id": "w12-d83-outline",
+          "type": "lesson",
+          "title": "Outline placeholder",
+          "minutes": 90
+        }
+      ]
+    },
+    {
+      "day": 84,
+      "title": "Day 84 (outline placeholder)",
+      "goal": "Planned session; content not yet authored.",
+      "activities": [
+        {
+          "id": "w12-d84-outline",
+          "type": "lesson",
+          "title": "Outline placeholder",
+          "minutes": 90
+        }
+      ]
+    }
+  ]
+}

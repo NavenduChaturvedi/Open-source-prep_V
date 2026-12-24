@@ -1,0 +1,221 @@
+{
+  "week": 2,
+  "title": "Git Fundamentals",
+  "theme": "Developer foundations",
+  "objectives": [
+    "Explain the difference between Git and GitHub, and between a working tree, staging area, repository history, and remote.",
+    "Configure Git identity and inspect configuration.",
+    "Use `git status`, `git diff`, `git add`, and `git commit` deliberately.",
+    "Read history with `git log` and inspect a commit.",
+    "Create, switch, merge, and delete branches.",
+    "Resolve a basic content conflict without blindly accepting one side.",
+    "Choose between `restore`, `revert`, and `reset` for different recovery situations.",
+    "Connect a local repository to a remote and use `clone`, `fetch`, `pull`, and `push`."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 8,
+      "title": "Git mental model and setup",
+      "goal": "Explain what version control solves; distinguish Git from GitHub; understand a repository, commit, branch, and remote; configure Git safely.",
+      "activities": [
+        {
+          "id": "w02-d01-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-02/day-01.md"
+        },
+        {
+          "id": "w02-d01-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-02/day-01.md"
+        },
+        {
+          "id": "w02-d01-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-02/day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 9,
+      "title": "Initialise, stage, commit",
+      "goal": "Create a repository, inspect file states, stage selected changes, review the staged diff, and make useful commits.",
+      "activities": [
+        {
+          "id": "w02-d02-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-02/day-02.md"
+        },
+        {
+          "id": "w02-d02-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-02/day-02.md"
+        },
+        {
+          "id": "w02-d02-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-02/day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 10,
+      "title": "Diffs, history and ignore rules",
+      "goal": "Use diffs and history to understand a project; create `.gitignore` rules; distinguish ignored files from already tracked files.",
+      "activities": [
+        {
+          "id": "w02-d03-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-02/day-03.md"
+        },
+        {
+          "id": "w02-d03-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-02/day-03.md"
+        },
+        {
+          "id": "w02-d03-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-02/day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 11,
+      "title": "Branches and parallel work",
+      "goal": "Explain a branch as a movable reference to a commit; create and switch branches; make independent commits on a feature branch; inspect branch state.",
+      "activities": [
+        {
+          "id": "w02-d04-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-02/day-04.md"
+        },
+        {
+          "id": "w02-d04-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-02/day-04.md"
+        },
+        {
+          "id": "w02-d04-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-02/day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 12,
+      "title": "Merging and conflict resolution",
+      "goal": "Merge a feature branch into `main`; understand fast-forward and three-way merges at a high level; resolve a simple content conflict.",
+      "activities": [
+        {
+          "id": "w02-d05-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-02/day-05.md"
+        },
+        {
+          "id": "w02-d05-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-02/day-05.md"
+        },
+        {
+          "id": "w02-d05-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-02/day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 13,
+      "title": "Undoing mistakes safely",
+      "goal": "Choose the right recovery operation for an unstaged edit, a staged change, or a committed mistake. Understand why `reset --hard` and force-push are dangerous.",
+      "activities": [
+        {
+          "id": "w02-d06-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-02/day-06.md"
+        },
+        {
+          "id": "w02-d06-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-02/day-06.md"
+        },
+        {
+          "id": "w02-d06-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-02/day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 14,
+      "title": "Remotes and collaboration",
+      "goal": "Explain local versus remote repositories; clone a repository; inspect remotes; distinguish fetch, pull, and push; publish a branch safely.",
+      "activities": [
+        {
+          "id": "w02-d07-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "minutes": 40,
+          "file": "weeks/week-02/day-07.md"
+        },
+        {
+          "id": "w02-d07-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "minutes": 40,
+          "file": "weeks/week-02/day-07.md"
+        },
+        {
+          "id": "w02-d07-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "minutes": 10,
+          "file": "weeks/week-02/day-07.md"
+        },
+        {
+          "id": "w02-d14-quiz",
+          "type": "quiz",
+          "title": "Week 2 review quiz",
+          "minutes": 10,
+          "quiz": "weeks/week-02/quiz-week-02.json"
+        }
+      ]
+    }
+  ]
+}

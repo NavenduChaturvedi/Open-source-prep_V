@@ -1,0 +1,281 @@
+{
+  "week": 3,
+  "title": "Week 3 — GitHub and open-source collaboration",
+  "passing_score": 16,
+  "total_questions": 21,
+  "questions": [
+    {
+      "id": "q01",
+      "type": "multiple_choice",
+      "question": "What is a GitHub repository?",
+      "options": [
+        "Only a folder on your computer",
+        "A project space containing files and revision history, with collaboration features",
+        "A single pull request",
+        "A programming language"
+      ],
+      "correct_answer": 1,
+      "explanation": "A repository contains project files and history and can host collaboration features such as issues and pull requests."
+    },
+    {
+      "id": "q02",
+      "type": "multiple_choice",
+      "question": "What is the primary purpose of a README?",
+      "options": [
+        "Store access tokens",
+        "Help people understand the project and how to use it",
+        "Replace the source code",
+        "List every commit"
+      ],
+      "correct_answer": 1,
+      "explanation": "The README is the project's front door: purpose, setup, usage, and useful links."
+    },
+    {
+      "id": "q03",
+      "type": "multiple_choice",
+      "question": "A public repository has no license. What should you assume?",
+      "options": [
+        "Anything is free to reuse",
+        "The repository is automatically MIT licensed",
+        "Do not assume permission to reuse the code",
+        "The code is public domain"
+      ],
+      "correct_answer": 2,
+      "explanation": "Public visibility does not itself grant reuse permission; missing license generally leaves default copyright in place."
+    },
+    {
+      "id": "q04",
+      "type": "multiple_choice",
+      "question": "Which file commonly explains how to set up, test, and submit contributions?",
+      "options": [
+        "CONTRIBUTING.md",
+        "passwords.txt",
+        "package-lock.json",
+        "LICENSE only"
+      ],
+      "correct_answer": 0,
+      "explanation": "CONTRIBUTING.md describes the project's contributor workflow and expectations."
+    },
+    {
+      "id": "q05",
+      "type": "multiple_choice",
+      "question": "What does a Code of Conduct usually define?",
+      "options": [
+        "The project's compiler flags",
+        "Expected community behaviour and reporting procedures",
+        "The exact commit hash",
+        "The software license"
+      ],
+      "correct_answer": 1,
+      "explanation": "It sets expectations for respectful participation and how concerns are handled."
+    },
+    {
+      "id": "q06",
+      "type": "multiple_choice",
+      "question": "What is an issue commonly used for?",
+      "options": [
+        "Tracking bugs, tasks, feature requests, and questions",
+        "Publishing a binary release only",
+        "Replacing Git commits",
+        "Granting write permission"
+      ],
+      "correct_answer": 0,
+      "explanation": "Issues provide a structured place to discuss and track work."
+    },
+    {
+      "id": "q07",
+      "type": "multiple_choice",
+      "question": "Does `good first issue` guarantee an issue is easy and ready to claim?",
+      "options": [
+        "Yes, always",
+        "No; read its context, discussion, and current status",
+        "Only if it has many comments",
+        "Only if the repository has stars"
+      ],
+      "correct_answer": 1,
+      "explanation": "Labels are signals. Scope, freshness, dependencies, and maintainer instructions still matter."
+    },
+    {
+      "id": "q08",
+      "type": "multiple_choice",
+      "question": "Which is most useful in a bug report?",
+      "options": [
+        "It is broken, fix it",
+        "Expected and actual behaviour plus reproducible steps and environment",
+        "Only a screenshot with no explanation",
+        "A demand for immediate response"
+      ],
+      "correct_answer": 1,
+      "explanation": "A reproducible report helps maintainers understand and investigate the issue."
+    },
+    {
+      "id": "q09",
+      "type": "multiple_choice",
+      "question": "What is a fork?",
+      "options": [
+        "A server-side copy of a repository under another account or organisation",
+        "A local text editor",
+        "A Git commit",
+        "A branch name"
+      ],
+      "correct_answer": 0,
+      "explanation": "A fork gives a contributor a repository copy they can control and push to."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "What is a clone?",
+      "options": [
+        "A local copy of a repository and its history",
+        "A public issue",
+        "A license type",
+        "A pull request review"
+      ],
+      "correct_answer": 0,
+      "explanation": "git clone downloads a repository to the local machine."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "In a common fork workflow, what does `origin` usually refer to?",
+      "options": [
+        "The original repository only",
+        "Your fork",
+        "The local main branch",
+        "A GitHub issue"
+      ],
+      "correct_answer": 1,
+      "explanation": "Origin commonly points to your fork, where you have permission to push."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "In a common fork workflow, what does `upstream` usually refer to?",
+      "options": [
+        "Your local feature branch",
+        "The original project repository",
+        "The Git executable",
+        "A PR comment"
+      ],
+      "correct_answer": 1,
+      "explanation": "Upstream commonly points to the original repository you forked."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "What does `git fetch upstream` do?",
+      "options": [
+        "Downloads updates from upstream without automatically integrating them",
+        "Deletes your fork",
+        "Opens a pull request",
+        "Pushes local commits to upstream"
+      ],
+      "correct_answer": 0,
+      "explanation": "Fetch updates remote-tracking references; merging or rebasing is a separate step."
+    },
+    {
+      "id": "q14",
+      "type": "multiple_choice",
+      "question": "What is a pull request?",
+      "options": [
+        "A request to download a ZIP file",
+        "A proposal to merge changes from a source branch into a target branch",
+        "A request for repository ownership",
+        "A Git configuration setting"
+      ],
+      "correct_answer": 1,
+      "explanation": "A PR proposes changes for discussion, checks, review, and possible merge."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "In a fork-based PR, what is the base?",
+      "options": [
+        "The target repository and branch receiving the proposed changes",
+        "The contributor's laptop",
+        "The source branch only",
+        "The issue label"
+      ],
+      "correct_answer": 0,
+      "explanation": "Base is the target repository/branch; head is the source repository/branch."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "What should a useful PR description include?",
+      "options": [
+        "Only 'please merge'",
+        "Problem, change summary, rationale, verification, and relevant issue link",
+        "The contributor's unrelated biography",
+        "A copy of the entire source code"
+      ],
+      "correct_answer": 1,
+      "explanation": "Reviewers need context and evidence to understand and evaluate the change."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "A maintainer requests changes on your PR. What is the best response?",
+      "options": [
+        "Argue that reviewers are always wrong",
+        "Understand the feedback, update the branch, test, push, and respond clearly",
+        "Delete the repository",
+        "Open several duplicate PRs"
+      ],
+      "correct_answer": 1,
+      "explanation": "Review is an iterative collaboration process; respond constructively and provide evidence."
+    },
+    {
+      "id": "q18",
+      "type": "multiple_choice",
+      "question": "Why keep a fork's main branch synced with upstream?",
+      "options": [
+        "To keep your base current and reduce avoidable divergence",
+        "To increase star count",
+        "To hide your commits",
+        "To disable issues"
+      ],
+      "correct_answer": 0,
+      "explanation": "A current base makes it easier to branch cleanly and integrate project updates."
+    },
+    {
+      "id": "q19",
+      "type": "multiple_choice",
+      "question": "Which action is poor open-source etiquette?",
+      "options": [
+        "Reading the contribution guide",
+        "Searching existing issues before posting",
+        "Repeatedly pinging maintainers for an immediate response",
+        "Providing a minimal reproduction"
+      ],
+      "correct_answer": 2,
+      "explanation": "Maintainers may be volunteers; repeated demands create noise and harm collaboration."
+    },
+    {
+      "id": "q20",
+      "type": "multiple_choice",
+      "question": "What should you do with AI-assisted code before submitting it?",
+      "options": [
+        "Submit it without reading",
+        "Understand, verify, test it, and follow the project's AI policy",
+        "Claim you wrote every line manually",
+        "Ignore the contribution guide"
+      ],
+      "correct_answer": 1,
+      "explanation": "The contributor remains responsible for the work and must follow project rules."
+    },
+    {
+      "id": "q21",
+      "type": "multiple_choice",
+      "question": "Which is the strongest first step before choosing an issue?",
+      "options": [
+        "Immediately start coding",
+        "Read the issue and discussion, check status/ownership, inspect project guidance, and assess scope",
+        "Post 'assign me' on every issue",
+        "Choose the issue with the most stars"
+      ],
+      "correct_answer": 1,
+      "explanation": "A small amount of investigation prevents duplicated effort and unsuitable contributions."
+    }
+  ]
+}
