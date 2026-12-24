@@ -236,6 +236,36 @@ img, svg {
   color: var(--muted-light);
 }
 
+.topbar-right {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.programme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.programme-switcher-label {
+  white-space: nowrap;
+}
+
+.programme-switcher select {
+  max-width: 190px;
+  padding: 5px 26px 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface);
+  color: var(--muted-strong);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
 .topbar-chip {
   display: inline-flex;
   align-items: center;

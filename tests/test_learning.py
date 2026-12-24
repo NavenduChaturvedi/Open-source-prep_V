@@ -166,8 +166,14 @@ def test_outline_progress_rows_are_ignored(
     programme = load_programme(content_pack)
     outline_activity = programme.weeks[1].days[0].activities[0]
     connection.execute(
-        "INSERT INTO activity_progress (activity_id, completed_at) VALUES (?, ?)",
-        (outline_activity.id, "2026-12-24T10:00:00Z"),
+        "INSERT INTO activity_progress "
+        "(programme_id, activity_id, completed, completed_at, revision, updated_at) "
+        "VALUES ('gsoc-academy', ?, 1, ?, 1, ?)",
+        (
+            outline_activity.id,
+            "2026-12-24T10:00:00Z",
+            "2026-12-24T10:00:00Z",
+        ),
     )
     connection.commit()
 

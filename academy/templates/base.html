@@ -70,6 +70,12 @@
           <div class="breadcrumb">{% block breadcrumb %}Workspace{% endblock %}</div>
         </div>
         <div class="topbar-right">
+          <label class="programme-switcher" for="programme-switcher">
+            <span class="programme-switcher-label">Programme</span>
+            <select id="programme-switcher" data-programme-switcher aria-label="Active programme">
+              <option value="gsoc-academy">GSoC Academy</option>
+            </select>
+          </label>
           <span class="topbar-chip"><span class="status-dot" aria-hidden="true"></span> Local-first</span>
         </div>
       </header>

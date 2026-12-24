@@ -22,6 +22,42 @@
   ApiError.prototype = Object.create(Error.prototype);
   ApiError.prototype.constructor = ApiError;
 
+  var DEFAULT_PROGRAMME_ID = "gsoc-academy";
+  var ACTIVE_PROGRAMME_KEY = "academy.activeProgramme";
+
+  function getActiveProgrammeId() {
+    try {
+      var stored = global.localStorage.getItem(ACTIVE_PROGRAMME_KEY);
+      return stored && stored.trim() ? stored.trim() : DEFAULT_PROGRAMME_ID;
+    } catch (_error) {
+      return DEFAULT_PROGRAMME_ID;
+    }
+  }
+
+  function setActiveProgrammeId(programmeId) {
+    var value = programmeId && String(programmeId).trim() ? String(programmeId).trim() : DEFAULT_PROGRAMME_ID;
+    try {
+      global.localStorage.setItem(ACTIVE_PROGRAMME_KEY, value);
+    } catch (_error) {
+      return;
+    }
+  }
+
+  function scopedApiPath(path) {
+    if (typeof path !== "string" || path.indexOf("/api/") !== 0) return path;
+    var active = getActiveProgrammeId();
+    if (!active || active === DEFAULT_PROGRAMME_ID) return path;
+    if (
+      path === "/api/health" ||
+      path === "/api/programmes" ||
+      path.indexOf("/api/programmes/") === 0 ||
+      path.indexOf("/api/programmes?") === 0
+    ) {
+      return path;
+    }
+    return "/api/programmes/" + encodeURIComponent(active) + path.slice(4);
+  }
+
   async function request(path, options) {
     var opts = Object.assign({ method: "GET" }, options || {});
     var headers = Object.assign({ Accept: "application/json" }, opts.headers || {});
@@ -33,7 +69,7 @@
 
     var response;
     try {
-      response = await fetch(path, Object.assign({}, opts, { headers: headers, body: body }));
+      response = await fetch(scopedApiPath(path), Object.assign({}, opts, { headers: headers, body: body }));
     } catch (cause) {
       throw new ApiError(
         "Unable to reach the local server. Make sure the app is still running and try again.",
@@ -492,14 +528,49 @@
     });
   }
 
+  async function initProgrammeSwitcher() {
+    var select = document.getElementById("programme-switcher");
+    if (!select) return;
+    try {
+      var data = await request("/api/programmes");
+      var programmes = data && Array.isArray(data.programmes) ? data.programmes : [];
+      if (!programmes.length) return;
+      select.innerHTML = "";
+      programmes.forEach(function (programme) {
+        var option = document.createElement("option");
+        option.value = programme.id;
+        option.textContent = programme.title || programme.id;
+        select.appendChild(option);
+      });
+      var active = getActiveProgrammeId();
+      var known = programmes.some(function (programme) {
+        return programme.id === active;
+      });
+      if (!known) {
+        active = DEFAULT_PROGRAMME_ID;
+        setActiveProgrammeId(active);
+      }
+      select.value = active;
+      select.addEventListener("change", function () {
+        setActiveProgrammeId(select.value);
+        global.location.reload();
+      });
+    } catch (_error) {
+      select.value = DEFAULT_PROGRAMME_ID;
+    }
+  }
+
   onReady(function () {
     initShell();
     initCodeCopy();
+    initProgrammeSwitcher();
   });
 
   global.Academy = {
     ApiError: ApiError,
     api: api,
+    getActiveProgrammeId: getActiveProgrammeId,
+    setActiveProgrammeId: setActiveProgrammeId,
     escapeHtml: escapeHtml,
     icon: icon,
     clampPercent: clampPercent,

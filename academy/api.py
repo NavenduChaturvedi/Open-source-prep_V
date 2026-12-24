@@ -1,4 +1,10 @@
-"""JSON API for programme retrieval, scheduling, learning progress and quizzes."""
+"""JSON API for programme retrieval, scheduling, learning progress and quizzes.
+
+Legacy ``/api/...`` routes always alias the built-in ``gsoc-academy``
+programme.  Programme-scoped routes live under ``/api/programmes/<id>/...`` and
+return the same payload shapes without exposing internal programme or sync
+metadata.
+"""
 
 from __future__ import annotations
 
@@ -7,17 +13,15 @@ from pathlib import Path, PurePosixPath
 
 from flask import Blueprint, current_app, jsonify, request
 
-from . import db, learning, quiz
+from . import db, learning, programmes, quiz
 from .content import (
-    DAYS_PER_WEEK,
-    TOTAL_DAYS,
     Activity,
     ContentValidationError,
     Day,
     Programme,
     Week,
-    load_programme,
 )
+from .migrations import DEFAULT_PROGRAMME_ID
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
@@ -39,24 +43,54 @@ def handle_api_error(error: ApiError):
     )
 
 
-def _get_programme() -> Programme:
-    cached = current_app.extensions.get("academy_programme")
-    if cached is not None:
-        return cached
+def _get_programme(programme_id: str = DEFAULT_PROGRAMME_ID) -> Programme:
     try:
-        programme = load_programme(current_app.config["CONTENT_DIR"])
+        return programmes.load_registered_programme(current_app, programme_id)
+    except programmes.ProgrammeNotFoundError as exc:
+        raise ApiError(404, "programme_not_found", str(exc)) from exc
     except ContentValidationError as exc:
         raise ApiError(
             503,
             "content_unavailable",
             "The curriculum content could not be loaded.",
         ) from exc
-    current_app.extensions["academy_programme"] = programme
-    return programme
 
 
-def _read_markdown(relative_path: str) -> str:
-    root = Path(current_app.config["CONTENT_DIR"]).resolve()
+def _require_programme_known(programme_id: str) -> None:
+    """Check registration without loading content.
+
+    Legacy start-date and attempt endpoints worked without loading content;
+    keep that behaviour for the built-in programme while still returning a
+    clear 404 for an unknown scoped programme id.
+    """
+    if programme_id == DEFAULT_PROGRAMME_ID:
+        return
+    row = db.get_db().execute(
+        "SELECT 1 FROM programmes WHERE id = ?", (programme_id,)
+    ).fetchone()
+    if row is None:
+        raise ApiError(
+            404, "programme_not_found", f"Unknown programme '{programme_id}'"
+        )
+
+
+def _programme_content_root(programme_id: str) -> Path:
+    if programme_id == DEFAULT_PROGRAMME_ID:
+        return Path(current_app.config["CONTENT_DIR"]).resolve()
+    row = db.get_db().execute(
+        "SELECT content_dir FROM programmes WHERE id = ?", (programme_id,)
+    ).fetchone()
+    if row is None:
+        raise ApiError(
+            404, "programme_not_found", f"Unknown programme '{programme_id}'"
+        )
+    return Path(row["content_dir"]).resolve()
+
+
+def _read_markdown(
+    relative_path: str, programme_id: str = DEFAULT_PROGRAMME_ID
+) -> str:
+    root = _programme_content_root(programme_id)
     relative = PurePosixPath(relative_path)
     if relative.is_absolute() or ".." in relative.parts:
         raise ApiError(503, "content_unavailable", "Invalid content path.")
@@ -73,8 +107,8 @@ def _read_markdown(relative_path: str) -> str:
         ) from exc
 
 
-def _require_start_date() -> date:
-    start_date = learning.get_start_date(db.get_db())
+def _require_start_date(programme_id: str = DEFAULT_PROGRAMME_ID) -> date:
+    start_date = learning.get_start_date(db.get_db(), programme_id)
     if start_date is None:
         raise ApiError(
             409,
@@ -148,15 +182,15 @@ def _activity_payload(
 ) -> dict[str, object]:
     available = learning.is_activity_available(programme, activity)
     completed_at = learning.activity_completed_at(programme, activity, completed)
-    quiz = activity.quiz
+    quiz_model = activity.quiz
     quiz_payload = None
-    if quiz is not None:
+    if quiz_model is not None:
         # Never expose quiz questions, answer keys or explanations here.
         quiz_payload = {
-            "id": quiz.id,
-            "title": quiz.title,
-            "pass_percentage": quiz.pass_percentage,
-            "question_count": len(quiz.questions),
+            "id": quiz_model.id,
+            "title": quiz_model.title,
+            "pass_percentage": quiz_model.pass_percentage,
+            "question_count": len(quiz_model.questions),
         }
     return {
         "id": activity.id,
@@ -281,62 +315,90 @@ def _programme_payload(
     }
 
 
+@api.get("/programmes")
+def list_programmes():
+    entries = programmes.list_programmes(current_app)
+    return jsonify({"count": len(entries), "programmes": entries})
+
+
+@api.get("/programmes/<programme_id>")
+def get_programme_metadata(programme_id: str):
+    for entry in programmes.list_programmes(current_app):
+        if entry["id"] == programme_id:
+            return jsonify(entry)
+    raise ApiError(
+        404, "programme_not_found", f"Unknown programme '{programme_id}'"
+    )
+
+
 @api.get("/programme")
-def get_programme():
-    programme = _get_programme()
+@api.get("/programmes/<programme_id>/programme")
+def get_programme(programme_id: str = DEFAULT_PROGRAMME_ID):
+    programme = _get_programme(programme_id)
     connection = db.get_db()
-    start_date = learning.get_start_date(connection)
-    completed = learning.completed_activity_map(connection)
+    start_date = learning.get_start_date(connection, programme.id)
+    completed = learning.completed_activity_map(connection, programme.id)
     return jsonify(_programme_payload(programme, start_date, completed))
 
 
 @api.get("/weeks/<int:week_number>")
-def get_week(week_number: int):
-    programme = _get_programme()
+@api.get("/programmes/<programme_id>/weeks/<int:week_number>")
+def get_week(week_number: int, programme_id: str = DEFAULT_PROGRAMME_ID):
+    programme = _get_programme(programme_id)
     if week_number < 1 or week_number > len(programme.weeks):
         raise ApiError(404, "week_not_found", f"Unknown week '{week_number}'")
     week = programme.weeks[week_number - 1]
-    completed = learning.completed_activity_map(db.get_db())
+    completed = learning.completed_activity_map(db.get_db(), programme.id)
     return jsonify(_week_payload(programme, week, completed))
 
 
 @api.get("/days/<int:day_number>")
-def get_day(day_number: int):
-    programme = _get_programme()
-    if day_number < 1 or day_number > TOTAL_DAYS:
+@api.get("/programmes/<programme_id>/days/<int:day_number>")
+def get_day(day_number: int, programme_id: str = DEFAULT_PROGRAMME_ID):
+    programme = _get_programme(programme_id)
+    found = (
+        programme.find_day(day_number)
+        if 1 <= day_number <= programme.total_days
+        else None
+    )
+    if found is None:
         raise ApiError(404, "day_not_found", f"Unknown day '{day_number}'")
-    week = programme.weeks[(day_number - 1) // DAYS_PER_WEEK]
-    day = week.days[(day_number - 1) % DAYS_PER_WEEK]
-    completed = learning.completed_activity_map(db.get_db())
+    week, day = found
+    completed = learning.completed_activity_map(db.get_db(), programme.id)
     return jsonify(_day_payload(programme, week, day, completed))
 
 
 @api.get("/activities/<activity_id>")
-def get_activity(activity_id: str):
-    programme = _get_programme()
+@api.get("/programmes/<programme_id>/activities/<activity_id>")
+def get_activity(activity_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
+    programme = _get_programme(programme_id)
     found = learning.find_activity(programme, activity_id)
     if found is None:
         raise ApiError(
             404, "activity_not_found", f"Unknown activity '{activity_id}'"
         )
     week, _day, activity = found
-    completed = learning.completed_activity_map(db.get_db())
+    completed = learning.completed_activity_map(db.get_db(), programme.id)
     payload = _activity_payload(programme, activity, completed)
     content = None
     if week.is_ready and activity.file is not None:
-        content = _read_markdown(activity.file)
+        content = _read_markdown(activity.file, programme.id)
     payload["content"] = content
     return jsonify(payload)
 
 
 @api.get("/settings/start-date")
-def read_start_date():
-    start_date = learning.get_start_date(db.get_db())
+@api.get("/programmes/<programme_id>/settings/start-date")
+def read_start_date(programme_id: str = DEFAULT_PROGRAMME_ID):
+    _require_programme_known(programme_id)
+    start_date = learning.get_start_date(db.get_db(), programme_id)
     return jsonify({"start_date": start_date.isoformat() if start_date else None})
 
 
 @api.put("/settings/start-date")
-def update_start_date():
+@api.put("/programmes/<programme_id>/settings/start-date")
+def update_start_date(programme_id: str = DEFAULT_PROGRAMME_ID):
+    _require_programme_known(programme_id)
     data = _json_object()
     unknown = sorted(set(data) - {"start_date"})
     if unknown:
@@ -348,22 +410,25 @@ def update_start_date():
     if "start_date" not in data:
         raise ApiError(400, "invalid_request", "'start_date' is required.")
     try:
-        start_date = learning.set_start_date(db.get_db(), data["start_date"])
+        start_date = learning.set_start_date(
+            db.get_db(), data["start_date"], programme_id
+        )
     except ValueError as exc:
         raise ApiError(400, "invalid_start_date", str(exc)) from exc
     return jsonify({"start_date": start_date.isoformat()})
 
 
 @api.get("/today")
-def get_today():
-    programme = _get_programme()
+@api.get("/programmes/<programme_id>/today")
+def get_today(programme_id: str = DEFAULT_PROGRAMME_ID):
+    programme = _get_programme(programme_id)
     connection = db.get_db()
-    start_date = _require_start_date()
+    start_date = _require_start_date(programme.id)
     on_date = _request_date()
     schedule = learning.resolve_schedule(programme, start_date, on_date)
     day_payload = None
     if schedule.day is not None and schedule.week is not None:
-        completed = learning.completed_activity_map(connection)
+        completed = learning.completed_activity_map(connection, programme.id)
         day_payload = _day_payload(
             programme, schedule.week, schedule.day, completed
         )
@@ -379,17 +444,18 @@ def get_today():
 
 
 @api.get("/catch-up")
-def get_catch_up():
-    programme = _get_programme()
+@api.get("/programmes/<programme_id>/catch-up")
+def get_catch_up(programme_id: str = DEFAULT_PROGRAMME_ID):
+    programme = _get_programme(programme_id)
     connection = db.get_db()
-    start_date = _require_start_date()
+    start_date = _require_start_date(programme.id)
     on_date = _request_date()
     current_day = learning.scheduled_day_number(start_date, on_date)
-    through_day = min(max(current_day - 1, 0), TOTAL_DAYS)
+    through_day = min(max(current_day - 1, 0), programme.total_days)
     items = learning.catch_up_activities(
         connection, programme, start_date, on_date
     )
-    completed = learning.completed_activity_map(connection)
+    completed = learning.completed_activity_map(connection, programme.id)
     activities = [
         {
             "day_title": item.day.title,
@@ -409,8 +475,9 @@ def get_catch_up():
 
 
 @api.post("/activities/<activity_id>/complete")
-def complete_activity(activity_id: str):
-    programme = _get_programme()
+@api.post("/programmes/<programme_id>/activities/<activity_id>/complete")
+def complete_activity(activity_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
+    programme = _get_programme(programme_id)
     connection = db.get_db()
     try:
         _week, _day, activity, completed_at, _created = learning.complete_activity(
@@ -429,8 +496,9 @@ def complete_activity(activity_id: str):
 
 
 @api.delete("/activities/<activity_id>/complete")
-def undo_activity(activity_id: str):
-    programme = _get_programme()
+@api.delete("/programmes/<programme_id>/activities/<activity_id>/complete")
+def undo_activity(activity_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
+    programme = _get_programme(programme_id)
     connection = db.get_db()
     try:
         _week, _day, activity, _removed = learning.undo_activity(
@@ -446,8 +514,9 @@ def undo_activity(activity_id: str):
 
 
 @api.get("/quizzes/<quiz_id>")
-def get_quiz(quiz_id: str):
-    programme = _get_programme()
+@api.get("/programmes/<programme_id>/quizzes/<quiz_id>")
+def get_quiz(quiz_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
+    programme = _get_programme(programme_id)
     found = quiz.find_ready_quiz(programme, quiz_id)
     if found is None:
         raise ApiError(404, "quiz_not_found", f"Unknown quiz '{quiz_id}'")
@@ -456,8 +525,9 @@ def get_quiz(quiz_id: str):
 
 
 @api.post("/quizzes/<quiz_id>/attempts")
-def submit_quiz_attempt(quiz_id: str):
-    programme = _get_programme()
+@api.post("/programmes/<programme_id>/quizzes/<quiz_id>/attempts")
+def submit_quiz_attempt(quiz_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
+    programme = _get_programme(programme_id)
     data = _json_object()
     unknown = sorted(set(data) - {"answers", "submission_id"})
     if unknown:
@@ -488,19 +558,22 @@ def submit_quiz_attempt(quiz_id: str):
 
 
 @api.get("/quizzes/<quiz_id>/attempts")
-def list_quiz_attempts(quiz_id: str):
-    programme = _get_programme()
+@api.get("/programmes/<programme_id>/quizzes/<quiz_id>/attempts")
+def list_quiz_attempts(quiz_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
+    programme = _get_programme(programme_id)
     if quiz.find_ready_quiz(programme, quiz_id) is None:
         raise ApiError(404, "quiz_not_found", f"Unknown quiz '{quiz_id}'")
-    attempts = quiz.list_attempts(db.get_db(), quiz_id)
+    attempts = quiz.list_attempts(db.get_db(), quiz_id, programme.id)
     return jsonify(
         {"quiz_id": quiz_id, "count": len(attempts), "attempts": attempts}
     )
 
 
 @api.get("/attempts/<int:attempt_id>")
-def get_attempt(attempt_id: int):
-    attempt = quiz.get_attempt(db.get_db(), attempt_id)
+@api.get("/programmes/<programme_id>/attempts/<int:attempt_id>")
+def get_attempt(attempt_id: int, programme_id: str = DEFAULT_PROGRAMME_ID):
+    _require_programme_known(programme_id)
+    attempt = quiz.get_attempt(db.get_db(), attempt_id, programme_id)
     if attempt is None:
         raise ApiError(
             404, "attempt_not_found", f"Unknown attempt '{attempt_id}'"
@@ -509,17 +582,19 @@ def get_attempt(attempt_id: int):
 
 
 @api.get("/projects")
-def list_projects():
-    programme = _get_programme()
-    completed = learning.completed_activity_map(db.get_db())
+@api.get("/programmes/<programme_id>/projects")
+def list_projects(programme_id: str = DEFAULT_PROGRAMME_ID):
+    programme = _get_programme(programme_id)
+    completed = learning.completed_activity_map(db.get_db(), programme.id)
     projects = learning.project_progress(programme, completed)
     return jsonify({"count": len(projects), "projects": projects})
 
 
 @api.get("/projects/<project_id>")
-def get_project(project_id: str):
-    programme = _get_programme()
-    completed = learning.completed_activity_map(db.get_db())
+@api.get("/programmes/<programme_id>/projects/<project_id>")
+def get_project(project_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
+    programme = _get_programme(programme_id)
+    completed = learning.completed_activity_map(db.get_db(), programme.id)
     for project in learning.project_progress(programme, completed):
         if project["id"] == project_id:
             return jsonify(project)

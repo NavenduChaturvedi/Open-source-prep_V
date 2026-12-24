@@ -17,9 +17,15 @@ from academy.db import (
 
 EXPECTED_TABLES = {
     "settings",
+    "programmes",
+    "programme_settings",
     "activity_progress",
     "quiz_attempts",
     "activity_notes",
+    "outbox_events",
+    "sync_state",
+    "question_banks",
+    "question_bank_questions",
 }
 
 
@@ -42,8 +48,9 @@ def _insert_attempt(
         """
         INSERT INTO quiz_attempts (
             quiz_id, content_version, scoring_version, quiz_snapshot_json,
-            answers_json, result_json, score, max_score, passed, submitted_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            answers_json, result_json, score, max_score, passed, submitted_at,
+            programme_id, attempt_ref
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             "quiz-w01",
@@ -56,6 +63,8 @@ def _insert_attempt(
             max_score,
             passed,
             "2026-12-24T10:00:00Z",
+            "gsoc-academy",
+            f"attempt-ref-{score}-{max_score}-{passed}",
         ),
     )
 
@@ -70,7 +79,7 @@ def test_init_db_creates_schema_and_version(tmp_path: Path) -> None:
     try:
         assert _table_names(connection) == EXPECTED_TABLES
         version = connection.execute("PRAGMA user_version").fetchone()[0]
-        assert version == SCHEMA_VERSION == 1
+        assert version == SCHEMA_VERSION == 2
 
         columns = [
             row["name"]
@@ -88,6 +97,8 @@ def test_init_db_creates_schema_and_version(tmp_path: Path) -> None:
             "max_score",
             "passed",
             "submitted_at",
+            "programme_id",
+            "attempt_ref",
         ]
     finally:
         connection.close()
@@ -103,8 +114,10 @@ def test_init_db_is_idempotent_and_preserves_data(tmp_path: Path) -> None:
             "INSERT INTO settings (key, value) VALUES ('start_date', '2026-12-24')"
         )
         connection.execute(
-            "INSERT INTO activity_progress (activity_id, completed_at) "
-            "VALUES ('w01-d01.exercise', '2026-12-24T10:00:00Z')"
+            "INSERT INTO activity_progress "
+            "(programme_id, activity_id, completed, completed_at, revision, updated_at) "
+            "VALUES ('gsoc-academy', 'w01-d01.exercise', 1, "
+            "'2026-12-24T10:00:00Z', 1, '2026-12-24T10:00:00Z')"
         )
         connection.commit()
     finally:
@@ -168,7 +181,7 @@ def test_unsupported_schema_version_is_rejected(tmp_path: Path) -> None:
 
     connection = connect(db_path)
     try:
-        connection.execute("PRAGMA user_version = 2")
+        connection.execute("PRAGMA user_version = 99")
         connection.commit()
     finally:
         connection.close()

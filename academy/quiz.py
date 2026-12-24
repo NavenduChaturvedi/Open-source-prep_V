@@ -22,6 +22,7 @@ from .content import (
     SCORING_VERSION,
     Week,
 )
+from .ids import uuid7
 from .learning import utc_now_iso
 
 
@@ -318,27 +319,37 @@ def _attempt_payload(row: sqlite3.Row) -> dict[str, object]:
 
 
 def list_attempts(
-    connection: sqlite3.Connection, quiz_id: str
+    connection: sqlite3.Connection,
+    quiz_id: str,
+    programme_id: str = "gsoc-academy",
 ) -> list[dict[str, object]]:
-    """Return attempts for a quiz, newest first."""
+    """Return attempts for a quiz in one programme, newest first."""
     rows = connection.execute(
         """
         SELECT * FROM quiz_attempts
-        WHERE quiz_id = ?
+        WHERE programme_id = ? AND quiz_id = ?
         ORDER BY submitted_at DESC, id DESC
         """,
-        (quiz_id,),
+        (programme_id, quiz_id),
     ).fetchall()
     return [_attempt_payload(row) for row in rows]
 
 
 def get_attempt(
-    connection: sqlite3.Connection, attempt_id: int
+    connection: sqlite3.Connection,
+    attempt_id: int,
+    programme_id: str | None = None,
 ) -> dict[str, object] | None:
-    """Return one stored attempt, or None if it does not exist."""
-    row = connection.execute(
-        "SELECT * FROM quiz_attempts WHERE id = ?", (attempt_id,)
-    ).fetchone()
+    """Return one stored attempt, optionally scoped to a programme."""
+    if programme_id is None:
+        row = connection.execute(
+            "SELECT * FROM quiz_attempts WHERE id = ?", (attempt_id,)
+        ).fetchone()
+    else:
+        row = connection.execute(
+            "SELECT * FROM quiz_attempts WHERE id = ? AND programme_id = ?",
+            (attempt_id, programme_id),
+        ).fetchone()
     if row is None:
         return None
     return _attempt_payload(row)
@@ -381,12 +392,17 @@ def submit_attempt(
     max_score = int(outcome.result["max_score"])
     passed = 1 if outcome.result["passed"] else 0
 
+    programme_id = programme.id
     try:
         connection.execute("BEGIN IMMEDIATE")
         if submission_key is not None:
             rows = connection.execute(
-                "SELECT * FROM quiz_attempts WHERE quiz_id = ? ORDER BY id ASC",
-                (quiz_id,),
+                """
+                SELECT * FROM quiz_attempts
+                WHERE programme_id = ? AND quiz_id = ?
+                ORDER BY id ASC
+                """,
+                (programme_id, quiz_id),
             ).fetchall()
             for row in rows:
                 stored_result = json.loads(row["result_json"])
@@ -400,12 +416,14 @@ def submit_attempt(
                 connection.rollback()
                 return _attempt_payload(row), False
 
+        attempt_ref = uuid7()
         cursor = connection.execute(
             """
             INSERT INTO quiz_attempts (
                 quiz_id, content_version, scoring_version, quiz_snapshot_json,
-                answers_json, result_json, score, max_score, passed, submitted_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                answers_json, result_json, score, max_score, passed, submitted_at,
+                programme_id, attempt_ref
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 quiz_id,
@@ -418,14 +436,38 @@ def submit_attempt(
                 max_score,
                 passed,
                 timestamp,
+                programme_id,
+                attempt_ref,
             ),
         )
         attempt_id = cursor.lastrowid
-        connection.execute(
-            "INSERT OR IGNORE INTO activity_progress (activity_id, completed_at) "
-            "VALUES (?, ?)",
-            (activity.id, timestamp),
-        )
+        existing_progress = connection.execute(
+            """
+            SELECT completed FROM activity_progress
+            WHERE programme_id = ? AND activity_id = ?
+            """,
+            (programme_id, activity.id),
+        ).fetchone()
+        if existing_progress is None:
+            connection.execute(
+                """
+                INSERT INTO activity_progress (
+                    programme_id, activity_id, completed, completed_at,
+                    revision, updated_at
+                ) VALUES (?, ?, 1, ?, 1, ?)
+                """,
+                (programme_id, activity.id, timestamp, timestamp),
+            )
+        elif existing_progress["completed"] == 0:
+            connection.execute(
+                """
+                UPDATE activity_progress
+                SET completed = 1, completed_at = ?, revision = revision + 1,
+                    updated_at = ?
+                WHERE programme_id = ? AND activity_id = ?
+                """,
+                (timestamp, timestamp, programme_id, activity.id),
+            )
         connection.commit()
     except BaseException:
         if connection.in_transaction:

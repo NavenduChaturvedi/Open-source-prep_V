@@ -189,6 +189,24 @@ class Programme:
             for activity in day.activities
         )
 
+    @property
+    def total_days(self) -> int:
+        return sum(len(week.days) for week in self.weeks)
+
+    def day_entries(self) -> tuple[tuple[Week, Day], ...]:
+        return tuple(
+            (week, day)
+            for week in self.weeks
+            for day in week.days
+        )
+
+    def find_day(self, day_number: int) -> tuple[Week, Day] | None:
+        for week in self.weeks:
+            for day in week.days:
+                if day.day == day_number:
+                    return week, day
+        return None
+
 
 @dataclass(frozen=True)
 class ValidationIssue:
@@ -1119,23 +1137,80 @@ def _check_global_rules(
                 )
 
 
-def validate_content(content_dir: str | Path) -> ValidationResult:
-    """Validate a content pack and return the loaded programme on success."""
-    errors: list[ValidationIssue] = []
-    warnings: list[ValidationIssue] = []
+GENERAL_PROGRAMME_FIELDS = frozenset(
+    {
+        "id",
+        "title",
+        "description",
+        "format",
+        "schema_version",
+        "manifest_version",
+        "layout",
+        "total_weeks",
+        "total_days",
+        "days_per_week",
+        "daily_minutes",
+        "default_week_status",
+        "weeks",
+        "days",
+        "projects",
+    }
+)
+GENERAL_WEEK_FIELDS = frozenset(
+    {"week", "title", "theme", "objectives", "status", "days"}
+)
+GENERAL_DAY_FIELDS = frozenset({"day", "title", "goal", "activities"})
 
-    content_path = Path(content_dir)
-    if not content_path.is_dir():
-        errors.append(
-            ValidationIssue(str(content_dir), "content directory not found")
-        )
-        return ValidationResult(None, tuple(errors), ())
 
-    root = content_path.resolve()
-    raw_programme = _read_json(root / "programme.json", "programme.json", errors)
-    if raw_programme is None:
-        return ValidationResult(None, tuple(errors), ())
+def _is_general_manifest(raw: dict[str, Any]) -> bool:
+    """Return True when a manifest opts into the flexible programme format.
 
+    Legacy GSoC packs keep their strict 12-week / 7-day / 90-minute validator.
+    New packs can opt in with ``format: "academy-programme"``,
+    ``schema_version: 2`` or a similar marker, or by using flat ``days`` or
+    inline week objects.  A manifest that looks like a legacy pack is always
+    validated by the legacy rules, even when malformed.
+    """
+    programme_id = raw.get("id")
+    if isinstance(programme_id, str) and programme_id.strip() == "gsoc-academy":
+        return False
+    marker = raw.get(
+        "format",
+        raw.get("schema_version", raw.get("manifest_version", raw.get("layout"))),
+    )
+    if marker is not None:
+        return str(marker).strip().lower() not in {
+            "legacy",
+            "v1",
+            "1",
+            "gsoc-academy",
+            "academy-legacy",
+        }
+    # Without an explicit marker, the built-in GSoC id always uses the strict
+    # legacy validator so malformed legacy packs keep their original errors.
+    # Any other id opts into the flexible local-programme format.
+    if (
+        isinstance(programme_id, str)
+        and programme_id.strip()
+        and programme_id.strip() != "gsoc-academy"
+    ):
+        return True
+    if "days" in raw and "weeks" not in raw:
+        return True
+    raw_weeks = raw.get("weeks")
+    if isinstance(raw_weeks, list) and any(
+        isinstance(entry, dict) for entry in raw_weeks
+    ):
+        return True
+    return False
+
+
+def _validate_legacy_programme(
+    root: Path,
+    raw_programme: dict[str, Any],
+    errors: list[ValidationIssue],
+    warnings: list[ValidationIssue],
+) -> ValidationResult:
     _unknown_fields(raw_programme, PROGRAMME_FIELDS, "programme.json", errors)
     programme_id = _require_str(raw_programme, "id", "programme.json", errors)
     title = _require_str(raw_programme, "title", "programme.json", errors)
@@ -1250,6 +1325,455 @@ def validate_content(content_dir: str | Path) -> ValidationResult:
         projects=tuple(projects.values()),
     )
     return ValidationResult(programme, (), tuple(warnings))
+
+
+def _optional_str(
+    obj: dict[str, Any],
+    key: str,
+    path: str,
+    errors: list[ValidationIssue],
+    *,
+    default: str = "",
+) -> str:
+    if key not in obj:
+        return default
+    value = obj.get(key)
+    if not isinstance(value, str):
+        errors.append(ValidationIssue(path, f"'{key}' must be a string"))
+        return default
+    return value.strip()
+
+
+def _optional_str_list(
+    obj: dict[str, Any],
+    key: str,
+    path: str,
+    errors: list[ValidationIssue],
+) -> tuple[str, ...]:
+    if key not in obj:
+        return ()
+    value = obj.get(key)
+    if not isinstance(value, list):
+        errors.append(
+            ValidationIssue(path, f"'{key}' must be a list of strings")
+        )
+        return ()
+    result: list[str] = []
+    for index, item in enumerate(value):
+        if not _is_nonempty_str(item):
+            errors.append(
+                ValidationIssue(
+                    f"{path}.{key}[{index}]", "must be a non-empty string"
+                )
+            )
+            continue
+        result.append(item.strip())
+    return tuple(result)
+
+
+def _parse_general_day(
+    raw: Any,
+    path: str,
+    week_number: int,
+    expected_day: int,
+    week_status: str,
+    root: Path,
+    projects: dict[str, Project],
+    daily_minutes: int,
+    errors: list[ValidationIssue],
+    warnings: list[ValidationIssue],
+) -> Day | None:
+    if not isinstance(raw, dict):
+        errors.append(ValidationIssue(path, "must be an object"))
+        return None
+
+    before = len(errors)
+    _unknown_fields(raw, GENERAL_DAY_FIELDS, path, errors)
+    day_number = expected_day
+    if "day" in raw:
+        raw_day = _require_int(raw, "day", path, errors, minimum=1)
+        if raw_day is not None and raw_day != expected_day:
+            errors.append(
+                ValidationIssue(
+                    path, f"'day' must be {expected_day} (found {raw_day})"
+                )
+            )
+    title = _require_str(raw, "title", path, errors)
+    goal = _optional_str(raw, "goal", path, errors)
+
+    raw_activities = raw.get("activities")
+    activities: list[Activity] = []
+    if not isinstance(raw_activities, list) or not raw_activities:
+        errors.append(
+            ValidationIssue(path, "'activities' must be a non-empty list")
+        )
+    else:
+        for index, raw_activity in enumerate(raw_activities):
+            activity = _parse_activity(
+                raw_activity,
+                f"{path}.activities[{index}]",
+                week_number,
+                expected_day,
+                week_status,
+                root,
+                projects,
+                errors,
+            )
+            if activity is not None:
+                activities.append(activity)
+
+    if len(errors) == before:
+        planned_minutes = sum(activity.minutes for activity in activities)
+        if planned_minutes != daily_minutes:
+            warnings.append(
+                ValidationIssue(
+                    path,
+                    f"Day {expected_day} plans {planned_minutes} minutes; "
+                    f"target is {daily_minutes}.",
+                )
+            )
+
+    if len(errors) != before:
+        return None
+    assert title is not None
+    return Day(
+        day=day_number,
+        title=title,
+        goal=goal,
+        activities=tuple(activities),
+    )
+
+
+def _parse_general_week(
+    raw: dict[str, Any],
+    path: str,
+    expected_week: int,
+    first_day_number: int,
+    root: Path,
+    projects: dict[str, Project],
+    daily_minutes: int,
+    errors: list[ValidationIssue],
+    warnings: list[ValidationIssue],
+    *,
+    default_status: str,
+) -> tuple[Week | None, int]:
+    before = len(errors)
+    if not isinstance(raw, dict):
+        errors.append(ValidationIssue(path, "must be an object"))
+        return None, first_day_number
+    _unknown_fields(raw, GENERAL_WEEK_FIELDS, path, errors)
+    week_number = expected_week
+    if "week" in raw:
+        raw_week = _require_int(raw, "week", path, errors, minimum=1)
+        if raw_week is not None and raw_week != expected_week:
+            errors.append(
+                ValidationIssue(
+                    path, f"'week' must be {expected_week} (found {raw_week})"
+                )
+            )
+    title = _require_str(raw, "title", path, errors)
+    theme = _optional_str(raw, "theme", path, errors)
+    objectives = _optional_str_list(raw, "objectives", path, errors)
+
+    status = raw.get("status", default_status)
+    if not isinstance(status, str) or status not in WEEK_STATUSES:
+        errors.append(
+            ValidationIssue(
+                path, f"'status' must be one of: {', '.join(sorted(WEEK_STATUSES))}"
+            )
+        )
+        status = None
+
+    raw_days = raw.get("days")
+    days: list[Day] = []
+    next_day = first_day_number
+    if not isinstance(raw_days, list) or not raw_days:
+        errors.append(
+            ValidationIssue(path, "'days' must be a non-empty list")
+        )
+    else:
+        for index, raw_day in enumerate(raw_days):
+            expected_day = first_day_number + index
+            day = _parse_general_day(
+                raw_day,
+                f"{path}.days[{index}]",
+                expected_week,
+                expected_day,
+                status or "outline",
+                root,
+                projects,
+                daily_minutes,
+                errors,
+                warnings,
+            )
+            next_day = expected_day + 1
+            if day is not None:
+                days.append(day)
+
+    if len(errors) != before:
+        return None, next_day
+    assert title is not None
+    assert theme is not None
+    assert status is not None
+    return (
+        Week(
+            week=week_number,
+            title=title,
+            theme=theme,
+            objectives=objectives,
+            status=status,
+            days=tuple(days),
+        ),
+        next_day,
+    )
+
+
+def _validate_general_programme(
+    root: Path,
+    raw_programme: dict[str, Any],
+    errors: list[ValidationIssue],
+    warnings: list[ValidationIssue],
+) -> ValidationResult:
+    _unknown_fields(raw_programme, GENERAL_PROGRAMME_FIELDS, "programme.json", errors)
+    programme_id = _require_str(raw_programme, "id", "programme.json", errors)
+    title = _require_str(raw_programme, "title", "programme.json", errors)
+    description = _optional_str(raw_programme, "description", "programme.json", errors)
+
+    days_per_week = (
+        _require_int(
+            raw_programme,
+            "days_per_week",
+            "programme.json",
+            errors,
+            minimum=1,
+        )
+        if "days_per_week" in raw_programme
+        else 7
+    )
+    daily_minutes = (
+        _require_int(
+            raw_programme,
+            "daily_minutes",
+            "programme.json",
+            errors,
+            minimum=1,
+        )
+        if "daily_minutes" in raw_programme
+        else DAILY_MINUTES
+    )
+    declared_total_weeks = (
+        _require_int(
+            raw_programme,
+            "total_weeks",
+            "programme.json",
+            errors,
+            minimum=1,
+        )
+        if "total_weeks" in raw_programme
+        else None
+    )
+    declared_total_days = (
+        _require_int(
+            raw_programme,
+            "total_days",
+            "programme.json",
+            errors,
+            minimum=1,
+        )
+        if "total_days" in raw_programme
+        else None
+    )
+    default_status = raw_programme.get("default_week_status", "ready")
+    if default_status not in WEEK_STATUSES:
+        errors.append(
+            ValidationIssue(
+                "programme.json",
+                "default_week_status must be one of: outline, ready",
+            )
+        )
+        default_status = "ready"
+
+    projects = _parse_projects(raw_programme.get("projects", []), root, errors)
+
+    weeks: list[Week] = []
+    if "weeks" in raw_programme and "days" in raw_programme:
+        errors.append(
+            ValidationIssue(
+                "programme.json", "'weeks' and 'days' cannot both be provided"
+            )
+        )
+    elif "days" in raw_programme:
+        raw_days = raw_programme.get("days")
+        if not isinstance(raw_days, list) or not raw_days:
+            errors.append(
+                ValidationIssue("programme.json", "'days' must be a non-empty list")
+            )
+            raw_days = []
+        grouped: dict[int, list[Day]] = {}
+        day_counter = 0
+        for index, raw_day in enumerate(raw_days):
+            expected_day = index + 1
+            synthetic_week = ((expected_day - 1) // days_per_week) + 1
+            day = _parse_general_day(
+                raw_day,
+                f"programme.json:days[{index}]",
+                synthetic_week,
+                expected_day,
+                default_status,
+                root,
+                projects,
+                daily_minutes,
+                errors,
+                warnings,
+            )
+            if day is not None:
+                grouped.setdefault(synthetic_week, []).append(day)
+                day_counter += 1
+        for week_number in sorted(grouped):
+            weeks.append(
+                Week(
+                    week=week_number,
+                    title=f"Week {week_number}",
+                    theme="",
+                    objectives=(),
+                    status=default_status,
+                    days=tuple(grouped[week_number]),
+                )
+            )
+    elif "weeks" in raw_programme:
+        raw_weeks = raw_programme.get("weeks")
+        if not isinstance(raw_weeks, list) or not raw_weeks:
+            errors.append(
+                ValidationIssue(
+                    "programme.json", "'weeks' must be a non-empty list"
+                )
+            )
+            raw_weeks = []
+        next_day = 1
+        for index, entry in enumerate(raw_weeks):
+            entry_path = f"programme.json:weeks[{index}]"
+            if isinstance(entry, str):
+                if not _is_nonempty_str(entry):
+                    errors.append(
+                        ValidationIssue(
+                            entry_path, "must be a non-empty relative path"
+                        )
+                    )
+                    continue
+                relative_path = entry.strip()
+                week_path = _resolve_relative(
+                    root, relative_path, entry_path, errors
+                )
+                if week_path is None:
+                    continue
+                raw_week = _read_json(week_path, relative_path, errors)
+                if raw_week is None:
+                    continue
+                week, next_day = _parse_general_week(
+                    raw_week,
+                    relative_path,
+                    index + 1,
+                    next_day,
+                    root,
+                    projects,
+                    daily_minutes,
+                    errors,
+                    warnings,
+                    default_status=default_status,
+                )
+            elif isinstance(entry, dict):
+                week, next_day = _parse_general_week(
+                    entry,
+                    entry_path,
+                    index + 1,
+                    next_day,
+                    root,
+                    projects,
+                    daily_minutes,
+                    errors,
+                    warnings,
+                    default_status=default_status,
+                )
+            else:
+                errors.append(
+                    ValidationIssue(
+                        entry_path,
+                        "must be a relative path or an inline week object",
+                    )
+                )
+                continue
+            if week is not None:
+                weeks.append(week)
+    else:
+        errors.append(
+            ValidationIssue(
+                "programme.json", "'weeks' or 'days' must be provided"
+            )
+        )
+
+    if not errors:
+        _check_global_rules(weeks, projects, errors)
+    actual_days = sum(len(week.days) for week in weeks)
+    if (
+        declared_total_weeks is not None
+        and not errors
+        and len(weeks) != declared_total_weeks
+    ):
+        errors.append(
+            ValidationIssue(
+                "programme.json",
+                f"expected {declared_total_weeks} valid weeks, loaded {len(weeks)}",
+            )
+        )
+    if (
+        declared_total_days is not None
+        and not errors
+        and actual_days != declared_total_days
+    ):
+        errors.append(
+            ValidationIssue(
+                "programme.json",
+                f"expected {declared_total_days} valid days, loaded {actual_days}",
+            )
+        )
+
+    if errors:
+        return ValidationResult(None, tuple(errors), tuple(warnings))
+
+    assert programme_id is not None
+    assert title is not None
+    programme = Programme(
+        id=programme_id,
+        title=title,
+        description=description,
+        total_weeks=declared_total_weeks if declared_total_weeks is not None else len(weeks),
+        days_per_week=days_per_week,
+        daily_minutes=daily_minutes,
+        weeks=tuple(weeks),
+        projects=tuple(projects.values()),
+    )
+    return ValidationResult(programme, (), tuple(warnings))
+
+
+def validate_content(content_dir: str | Path) -> ValidationResult:
+    """Validate a content pack and return the loaded programme on success."""
+    errors: list[ValidationIssue] = []
+    warnings: list[ValidationIssue] = []
+
+    content_path = Path(content_dir)
+    if not content_path.is_dir():
+        errors.append(
+            ValidationIssue(str(content_dir), "content directory not found")
+        )
+        return ValidationResult(None, tuple(errors), ())
+
+    root = content_path.resolve()
+    raw_programme = _read_json(root / "programme.json", "programme.json", errors)
+    if raw_programme is None:
+        return ValidationResult(None, tuple(errors), ())
+    if _is_general_manifest(raw_programme):
+        return _validate_general_programme(root, raw_programme, errors, warnings)
+    return _validate_legacy_programme(root, raw_programme, errors, warnings)
 
 
 def load_programme(content_dir: str | Path) -> Programme:

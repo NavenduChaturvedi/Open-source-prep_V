@@ -11,7 +11,8 @@ import sqlite3
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 
-from .content import Activity, DAYS_PER_WEEK, Day, Programme, TOTAL_DAYS, Week
+from .content import Activity, Day, Programme, Week
+from .migrations import DEFAULT_PROGRAMME_ID
 
 START_DATE_KEY = "start_date"
 _DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -67,36 +68,71 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def get_start_date(connection: sqlite3.Connection) -> date | None:
-    """Return the stored start date, or None if it has not been set."""
+def get_start_date(
+    connection: sqlite3.Connection,
+    programme_id: str = DEFAULT_PROGRAMME_ID,
+) -> date | None:
+    """Return a programme's stored start date, or None if not set."""
     row = connection.execute(
-        "SELECT value FROM settings WHERE key = ?", (START_DATE_KEY,)
+        """
+        SELECT value FROM programme_settings
+        WHERE programme_id = ? AND key = ?
+        """,
+        (programme_id, START_DATE_KEY),
     ).fetchone()
+    if row is None and programme_id == DEFAULT_PROGRAMME_ID:
+        row = connection.execute(
+            "SELECT value FROM settings WHERE key = ?", (START_DATE_KEY,)
+        ).fetchone()
     if row is None:
         return None
     return parse_iso_date(row["value"], field="start_date")
 
 
-def set_start_date(connection: sqlite3.Connection, value: object) -> date:
+def set_start_date(
+    connection: sqlite3.Connection,
+    value: object,
+    programme_id: str = DEFAULT_PROGRAMME_ID,
+) -> date:
     """Validate and store the programme start date."""
     start_date = parse_iso_date(value, field="start_date")
     connection.execute(
         """
-        INSERT INTO settings (key, value) VALUES (?, ?)
-        ON CONFLICT(key) DO UPDATE SET value = excluded.value
+        INSERT INTO programme_settings (programme_id, key, value)
+        VALUES (?, ?, ?)
+        ON CONFLICT(programme_id, key) DO UPDATE SET value = excluded.value
         """,
-        (START_DATE_KEY, start_date.isoformat()),
+        (programme_id, START_DATE_KEY, start_date.isoformat()),
     )
+    if programme_id == DEFAULT_PROGRAMME_ID:
+        connection.execute(
+            """
+            INSERT INTO settings (key, value) VALUES (?, ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            """,
+            (START_DATE_KEY, start_date.isoformat()),
+        )
     connection.commit()
     return start_date
 
 
-def completed_activity_map(connection: sqlite3.Connection) -> dict[str, str]:
-    """Return a mapping of completed activity IDs to completion timestamps."""
+def completed_activity_map(
+    connection: sqlite3.Connection,
+    programme_id: str = DEFAULT_PROGRAMME_ID,
+) -> dict[str, str]:
+    """Return completed activity IDs and timestamps, hiding tombstones."""
     rows = connection.execute(
-        "SELECT activity_id, completed_at FROM activity_progress"
+        """
+        SELECT activity_id, completed_at FROM activity_progress
+        WHERE programme_id = ? AND completed = 1
+        """,
+        (programme_id,),
     ).fetchall()
-    return {row["activity_id"]: row["completed_at"] for row in rows}
+    return {
+        row["activity_id"]: row["completed_at"]
+        for row in rows
+        if row["completed_at"] is not None
+    }
 
 
 def find_activity(
@@ -141,6 +177,8 @@ def complete_activity(
 
     Returns the activity context, its completion timestamp, and whether this
     call created a new completion record. Re-completing keeps the first time.
+    Progress is scoped to the programme while reusing the same activity IDs
+    safely across programmes.
     """
     found = find_activity(programme, activity_id)
     if found is None:
@@ -157,17 +195,52 @@ def complete_activity(
         )
 
     timestamp = completed_at or utc_now_iso()
-    cursor = connection.execute(
-        "INSERT OR IGNORE INTO activity_progress (activity_id, completed_at) "
-        "VALUES (?, ?)",
-        (activity.id, timestamp),
-    )
-    connection.commit()
-    row = connection.execute(
-        "SELECT completed_at FROM activity_progress WHERE activity_id = ?",
-        (activity.id,),
-    ).fetchone()
-    return week, day, activity, row["completed_at"], cursor.rowcount > 0
+    programme_id = programme.id
+    own_transaction = not connection.in_transaction
+    try:
+        if own_transaction:
+            connection.execute("BEGIN IMMEDIATE")
+        existing = connection.execute(
+            """
+            SELECT completed, completed_at, revision FROM activity_progress
+            WHERE programme_id = ? AND activity_id = ?
+            """,
+            (programme_id, activity.id),
+        ).fetchone()
+        if existing is not None and existing["completed"] == 1:
+            stored_timestamp = existing["completed_at"]
+            created = False
+        elif existing is None:
+            connection.execute(
+                """
+                INSERT INTO activity_progress (
+                    programme_id, activity_id, completed, completed_at,
+                    revision, updated_at
+                ) VALUES (?, ?, 1, ?, 1, ?)
+                """,
+                (programme_id, activity.id, timestamp, timestamp),
+            )
+            stored_timestamp = timestamp
+            created = True
+        else:
+            connection.execute(
+                """
+                UPDATE activity_progress
+                SET completed = 1, completed_at = ?, revision = revision + 1,
+                    updated_at = ?
+                WHERE programme_id = ? AND activity_id = ?
+                """,
+                (timestamp, timestamp, programme_id, activity.id),
+            )
+            stored_timestamp = timestamp
+            created = True
+        if own_transaction:
+            connection.commit()
+    except BaseException:
+        if own_transaction and connection.in_transaction:
+            connection.rollback()
+        raise
+    return week, day, activity, stored_timestamp, created
 
 
 def undo_activity(
@@ -175,9 +248,10 @@ def undo_activity(
     programme: Programme,
     activity_id: str,
 ) -> tuple[Week, Day, Activity, bool]:
-    """Remove an activity's completion record.
+    """Tombstone an activity's completion record.
 
-    Returns the activity context and whether a completion record was removed.
+    Returns the activity context and whether a completed record was undone.
+    The row is kept with ``completed=0`` and an incremented revision.
     """
     found = find_activity(programme, activity_id)
     if found is None:
@@ -193,11 +267,38 @@ def undo_activity(
             "be undone manually."
         )
 
-    cursor = connection.execute(
-        "DELETE FROM activity_progress WHERE activity_id = ?", (activity.id,)
-    )
-    connection.commit()
-    return week, day, activity, cursor.rowcount > 0
+    programme_id = programme.id
+    own_transaction = not connection.in_transaction
+    try:
+        if own_transaction:
+            connection.execute("BEGIN IMMEDIATE")
+        existing = connection.execute(
+            """
+            SELECT completed FROM activity_progress
+            WHERE programme_id = ? AND activity_id = ?
+            """,
+            (programme_id, activity.id),
+        ).fetchone()
+        if existing is None or existing["completed"] == 0:
+            removed = False
+        else:
+            connection.execute(
+                """
+                UPDATE activity_progress
+                SET completed = 0, completed_at = NULL,
+                    revision = revision + 1, updated_at = ?
+                WHERE programme_id = ? AND activity_id = ?
+                """,
+                (utc_now_iso(), programme_id, activity.id),
+            )
+            removed = True
+        if own_transaction:
+            connection.commit()
+    except BaseException:
+        if own_transaction and connection.in_transaction:
+            connection.rollback()
+        raise
+    return week, day, activity, removed
 
 
 def scheduled_day_number(start_date: date, on_date: date) -> int:
@@ -212,10 +313,12 @@ def resolve_schedule(
     day_number = scheduled_day_number(start_date, on_date)
     if day_number < 1:
         return ScheduleInfo("before_start", None, None, None)
-    if day_number > TOTAL_DAYS:
+    if day_number > programme.total_days:
         return ScheduleInfo("after_end", None, None, None)
-    week = programme.weeks[(day_number - 1) // DAYS_PER_WEEK]
-    day = week.days[(day_number - 1) % DAYS_PER_WEEK]
+    found = programme.find_day(day_number)
+    if found is None:
+        return ScheduleInfo("after_end", None, None, None)
+    week, day = found
     return ScheduleInfo("active", day_number, week, day)
 
 
@@ -227,17 +330,19 @@ def catch_up_activities(
 ) -> list[CatchUpItem]:
     """List incomplete ready-week activities scheduled before a calendar date."""
     current_day = scheduled_day_number(start_date, on_date)
-    through_day = min(max(current_day - 1, 0), TOTAL_DAYS)
+    through_day = min(max(current_day - 1, 0), programme.total_days)
     if through_day == 0:
         return []
 
-    completed = completed_activity_map(connection)
+    completed = completed_activity_map(connection, programme.id)
     items: list[CatchUpItem] = []
     for day_number in range(1, through_day + 1):
-        week = programme.weeks[(day_number - 1) // DAYS_PER_WEEK]
+        found = programme.find_day(day_number)
+        if found is None:
+            continue
+        week, day = found
         if not week.is_ready:
             continue
-        day = week.days[(day_number - 1) % DAYS_PER_WEEK]
         for activity in day.activities:
             if activity.id not in completed:
                 items.append(CatchUpItem(week=week, day=day, activity=activity))

@@ -10,3 +10,15 @@ htmlcov/
 
 # Local learner data (SQLite database)
 data/
+
+# Local secrets and environment configuration
+.env
+.env.*
+!.env.example
+
+# Local databases and backups outside data/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.bak
