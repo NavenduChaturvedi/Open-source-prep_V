@@ -6,7 +6,7 @@ The project is deliberately simple: one learner, one Flask process, one SQLite f
 
 ## Current status
 
-**Phase 0, Phase 1, Phase 2 and the Phase 3 frontend are complete.** The Weeks 1–10 curriculum packs are integrated and validated; Weeks 11–12 remain outlines. Phase 3 is ready for review.
+**Phase 0, Phase 1, Phase 2, the Phase 3 frontend and the Phase 4 Windows desktop launcher are complete.** The Weeks 1–10 curriculum packs are integrated and validated; Weeks 11–12 remain outlines. Phase 4 is ready for review.
 
 Phase 0 provides:
 
@@ -48,6 +48,14 @@ Phase 3 provides:
 - Loading, empty and error states, responsive layouts, keyboard-friendly navigation and accessible form labels
 - Frontend/API integration tests, safe Markdown renderer tests and page screenshots
 
+Phase 4 provides:
+
+- A lightweight standard-library Tkinter desktop launcher (`launcher.py`) with GSoC Academy branding, a custom multi-resolution icon, a server status indicator, Start/Open and Stop controls, and inline startup error details
+- Child-process management for the existing Flask application using the project `.venv` interpreter, exclusive binding to `127.0.0.1:5000`, readiness polling, clear failure messages, a server log and clean shutdown of only the process it started
+- Sensible handling of an already-running instance (reuse it and open the browser without spawning another server) and port conflicts (report the conflict without closing the unrelated application)
+- An idempotent Windows setup script (`setup_windows.ps1`, wrapped by `setup_windows.bat`) that checks Python and Tkinter, creates `.venv` if needed, installs runtime dependencies, runs a non-destructive startup check and creates a custom-icon desktop shortcut
+- Launcher, setup-script, icon and non-destructive installation-check tests
+
 Curriculum packs:
 
 - Weeks 1–10 are migrated from the supplied curriculum packs and marked `ready`. Their lessons, overviews, revision sheets, templates and weekly quizzes are in `content/weeks/week-01` … `week-10`.
@@ -59,6 +67,7 @@ Not yet implemented:
 - Curriculum content for Weeks 11–12
 - Activity notes UI/API: the `activity_notes` table exists in the schema, but there are no notes API endpoints yet, so the Phase 3 reader intentionally omits a notes editor
 - User accounts, cloud sync or deployment infrastructure
+- Non-Windows desktop shortcuts: the automated desktop launcher and setup script target Windows 10/11
 
 ## Tech stack
 
@@ -67,12 +76,34 @@ Not yet implemented:
 - SQLite through Python's standard library `sqlite3`
 - Markdown for content and JSON for structured metadata and quizzes
 - Jinja templates, HTML, CSS and vanilla JavaScript for the frontend
-- pytest 9.2.0 for Python and frontend integration tests
+- Tkinter from Python's standard library for the Phase 4 Windows desktop launcher, and PowerShell for the one-time setup script
+- pytest 9.2.0 for Python, frontend integration and launcher tests
 - Node.js's built-in test runner (optional) for the Markdown renderer tests; Node is not needed to run the application
 
-Flask is the only runtime dependency, and pytest is the only development dependency. The frontend has no package manager, bundler or build step.
+Flask is the only runtime dependency, and pytest is the only development dependency. The frontend has no package manager, bundler or build step. The desktop launcher adds no third-party runtime dependency or process-management library.
 
 ## Setup on Windows
+
+### One-time desktop setup (recommended)
+
+Double-click `setup_windows.bat` in the project folder, or run PowerShell:
+
+```powershell
+cd C:\Users\Lenovo\Projects\GSoC-Academy
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup_windows.ps1
+```
+
+The setup script:
+
+- Checks that Python 3.11 or newer is installed (through the Python Launcher `py -3` or `python`) and that Tkinter is available
+- Creates `.venv` if needed; if a working `.venv` already exists it is reused rather than replaced
+- Installs the runtime dependencies from `requirements.txt`
+- Verifies the installation with `.\.venv\Scripts\python.exe launcher.py --check`; the check uses a temporary SQLite database and an ephemeral local HTTP server, so it never opens or modifies `data/academy.sqlite3`
+- Creates or updates the `GSoC Academy` shortcut on the Windows Desktop, targeting `.venv\Scripts\pythonw.exe` with `launcher.py` as its argument and `assets\gsoc-academy.ico` as its icon
+
+The setup is safe to run again: it keeps the existing virtual environment and learner data, reinstalls or confirms dependencies, and overwrites only the desktop shortcut. After setup, launching the academy does not require PowerShell or a terminal.
+
+### Manual development setup
 
 Open PowerShell and run:
 
@@ -93,6 +124,28 @@ py -m venv .venv
 All remaining commands can then use `.\.venv\Scripts\python.exe` in place of `python`.
 
 ## Run the application
+
+### From the desktop shortcut (normal use)
+
+Double-click the `GSoC Academy` shortcut on the Desktop. The launcher window opens and automatically:
+
+1. Checks whether GSoC Academy is already running on `127.0.0.1:5000`.
+2. If not, starts the existing `app.py` as a child process with the project `.venv` interpreter, bound only to `127.0.0.1`.
+3. Waits until the local server responds before opening `http://127.0.0.1:5000/` in the default browser.
+4. Leaves the learning interface in the browser; the launcher stays open with a status indicator and controls.
+
+Launcher controls and behaviour:
+
+- **Start & Open Academy** starts the local server (if stopped), waits for readiness and opens the browser. Once running, the primary button becomes **Open in Browser**.
+- **Stop Academy** stops only the server process this launcher started. If GSoC Academy was already running before the launcher opened, the launcher reuses it, opens the browser, and disables Stop so it never closes an unrelated or externally started process.
+- **Closing the launcher window** stops the child server it started before exiting. The "X" button is a clean shutdown; closing the browser tab alone does not stop the server.
+- If `127.0.0.1:5000` is already used by another application, the launcher shows a clear error and does not start a second server or close that application.
+- Startup failures show the exit code and the last server output in the window, with a **View server log** link. The log is written to `data/launcher-server.log` (ignored by Git with the other local data).
+- The launcher only talks to `127.0.0.1`; it has no cloud, account or telemetry features.
+
+The launcher also supports `--no-browser` and `--no-auto-start` for diagnostics, and `.\.venv\Scripts\python.exe launcher.py --check` for the non-destructive installation check used by setup.
+
+### Manually in a terminal
 
 ```powershell
 python app.py
@@ -186,8 +239,14 @@ The suite covers:
 - Safe Markdown rendering and dangerous-link/raw-HTML rejection in the Node test suite
 - Quiz retrieval confidentiality, submission, idempotency, review and attempt history flows
 - Progress aggregation, project milestones and start-date changes preserving progress
+- Launcher probing (not running, GSoC Academy, foreign service on the port)
+- Starting and stopping a managed child process, readiness waiting, startup failure log reporting and timeout cleanup
+- Reusing an already-running academy instance and leaving an unrelated application on the port untouched
+- Missing `.venv` and missing `app.py` error messages
+- Launcher window state transitions, error display, browser opening, auto-start and cleanup on close
+- Custom icon validity, setup-script coverage and the non-destructive `launcher.py --check` installation check
 
-`tests/test_frontend.py` uses Flask's test client and temporary content packs to exercise the same API flows used by the page scripts. The Markdown renderer tests live in `tests/js/markdown.test.mjs` and use Node's built-in test runner. Pytest invokes that Node suite automatically when `node` is available and skips it otherwise; it can also be run directly:
+`tests/test_frontend.py` uses Flask's test client and temporary content packs to exercise the same API flows used by the page scripts. `tests/test_launcher.py` exercises the launcher's process management against fake local HTTP servers and temporary scripts, and includes Tkinter window tests that skip only when no Tk display is available; those tests never start a server on port 5000 or touch `data/academy.sqlite3`. The Markdown renderer tests live in `tests/js/markdown.test.mjs` and use Node's built-in test runner. Pytest invokes that Node suite automatically when `node` is available and skips it otherwise; it can also be run directly:
 
 ```powershell
 node --test tests/js/markdown.test.mjs
@@ -335,10 +394,17 @@ The real content pack validates successfully and finishes with `OK: 12 weeks, 23
 ```text
 GSoC-Academy/
   app.py                       Entry point: python app.py
+  launcher.py                  Windows Tkinter desktop launcher (Phase 4)
+  setup_windows.ps1            Idempotent Windows setup script (Phase 4)
+  setup_windows.bat            Double-click wrapper for setup_windows.ps1
   requirements.txt             Runtime dependency
   requirements-dev.txt         Development dependencies
   .gitignore
   README.md
+  assets/
+    gsoc-academy.ico           Multi-resolution Windows shortcut/window icon
+    gsoc-academy.png           256 px launcher brand asset
+    gsoc-academy-80.png        80 px launcher header asset
   academy/
     __init__.py                Flask application factory
     api.py                     JSON API blueprint (Phases 1–2)
@@ -380,11 +446,14 @@ GSoC-Academy/
     test_quiz_api.py           Quiz and attempt API tests
     test_api.py                Phase 1 API endpoint tests
     test_frontend.py           Phase 3 page-shell, escaping and frontend/API flow tests
+    test_launcher.py           Phase 4 launcher, setup-script, icon and install-check tests
     js/markdown.test.mjs       Safe Markdown renderer tests (Node test runner)
-  data/                        Created at runtime; ignored by Git
+  data/                        Created at runtime (SQLite database + launcher log); ignored by Git
 ```
 
 The Phase 3 frontend has no build step: `web.py` renders the page shells in `academy/templates/`, and the scripts in `academy/static/js/` fetch and update data through the existing `/api/*` endpoints.
+
+The Phase 4 launcher is deliberately separate from the Flask application: `launcher.py` starts `app.py` as a child process with `.venv\Scripts\python.exe`, probes the existing `/api/health` and `/api/settings/start-date` endpoints to confirm readiness and identify an existing GSoC Academy instance, and writes server output to `data/launcher-server.log`. It does not change any API route, database schema or dependency.
 
 ## Database
 
@@ -397,7 +466,7 @@ The SQLite database is created at `data/academy.sqlite3`.
 | `quiz_attempts` | Historical quiz attempts with content version, scoring version, full quiz snapshot, submitted answers and scoring result |
 | `activity_notes` | Reserved for future personal notes; no API or UI is implemented yet |
 
-Phase 2 uses the existing version 1 schema without changes: `quiz_attempts` already has all required columns. Attempts are insert-only through the application; no endpoint updates or deletes them. The optional idempotency key is stored in `result_json` and checked inside the `BEGIN IMMEDIATE` write transaction that also inserts the attempt and completes the quiz activity. The curriculum itself is never copied into SQLite. Phase 3 also leaves the schema unchanged. Schema versioning uses SQLite's `PRAGMA user_version`.
+Phase 2 uses the existing version 1 schema without changes: `quiz_attempts` already has all required columns. Attempts are insert-only through the application; no endpoint updates or deletes them. The optional idempotency key is stored in `result_json` and checked inside the `BEGIN IMMEDIATE` write transaction that also inserts the attempt and completes the quiz activity. The curriculum itself is never copied into SQLite. Phases 3 and 4 also leave the schema unchanged. Schema versioning uses SQLite's `PRAGMA user_version`.
 
 ### Backup
 
@@ -408,4 +477,5 @@ Stop the application, then copy `data/academy.sqlite3` to a safe location. To re
 - **Curriculum first:** writing and verifying 84 daily sessions is separate educational work from software development. The software estimate does not include authoring the curriculum.
 - **Flexible schedule:** 90 minutes per day is a target; days that differ only produce a validation warning. There is no automatic rescheduling, and late completion never changes future days.
 - **Protected quiz answers:** answer keys stay server-side. Quiz retrieval is allowlisted, scoring happens on the server, and attempt snapshots are stored in SQLite. The frontend only reveals correct answers and explanations from the server's post-submission response and guards against duplicate submissions.
-- **No extra infrastructure:** no authentication, multiple learner profiles, PostgreSQL, Docker, cloud deployment, AI tutor, time tracking, ORM, CSS framework, frontend framework or frontend build chain is part of Phases 0–3.
+- **No extra infrastructure:** no authentication, multiple learner profiles, PostgreSQL, Docker, cloud deployment, AI tutor, time tracking, ORM, CSS framework, frontend framework or frontend build chain is part of Phases 0–4.
+- **Launcher scope:** the Phase 4 desktop launcher uses only the Python standard library (Tkinter, subprocess, urllib, webbrowser); it binds nothing itself, starts only the project's existing Flask app on `127.0.0.1:5000`, and stops only the child process it owns.
