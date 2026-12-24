@@ -1,12 +1,14 @@
-"""Lossless SQLite v1 -> v2 migration and its safety gate.
+"""Versioned SQLite migrations and the v1 -> v2 safety gate.
 
-The migration is only applied to the real database after:
+The v1 -> v2 migration is only applied to the real database after:
 1. a WAL-safe backup made with ``sqlite3.Connection.backup()``;
 2. integrity and row-count verification of the backup;
 3. the exact migration run and verified on a temporary copy.
 
 All migration statements run individually inside one explicit transaction so a
-failure leaves the original v1 database untouched.
+failure leaves the original database untouched.  The Phase 2 v2 -> v3 upgrade
+is a single transactional rebuild of the empty/sync-only ``outbox_events``
+table to the minimal four-status model.
 """
 
 from __future__ import annotations
@@ -55,6 +57,43 @@ V2_TABLES = (
     "question_banks",
     "question_bank_questions",
 )
+
+V3_TABLES = V2_TABLES
+
+_OUTBOX_V3_TABLE_SQL = """
+CREATE TABLE outbox_events (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL UNIQUE,
+    programme_id TEXT NOT NULL REFERENCES programmes(id) ON DELETE CASCADE,
+    event_type TEXT NOT NULL CHECK (event_type IN (
+        'activity_completed', 'activity_undone', 'quiz_attempt_recorded'
+    )),
+    activity_ref TEXT NOT NULL,
+    activity_type TEXT NOT NULL,
+    revision INTEGER NOT NULL CHECK (revision >= 1),
+    estimated_minutes INTEGER NOT NULL DEFAULT 0 CHECK (estimated_minutes >= 0),
+    occurred_at TEXT NOT NULL,
+    summary_json TEXT NOT NULL,
+    attempt_ref TEXT,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN (
+        'pending', 'synced', 'blocked', 'failed'
+    )),
+    attempt_count INTEGER NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
+    next_attempt_at TEXT,
+    last_error TEXT,
+    created_at TEXT NOT NULL,
+    acked_at TEXT
+)
+"""
+
+_V2_TO_V3_STATUS = {
+    "pending": "pending",
+    "sending": "pending",
+    "blocked": "blocked",
+    "acked": "synced",
+    "quarantined": "failed",
+    "conflict": "failed",
+}
 
 _V2_CREATE_STATEMENTS = (
     """
@@ -427,6 +466,136 @@ def _apply_v1_to_v2(connection: sqlite3.Connection) -> None:
     connection.execute("PRAGMA user_version = 2")
 
 
+def _apply_v2_to_v3(connection: sqlite3.Connection) -> None:
+    """Rebuild only the outbox table with minimal Phase 2 statuses."""
+    old_rows = connection.execute(
+        """
+        SELECT seq, id, programme_id, event_type, activity_ref, activity_type,
+               revision, estimated_minutes, occurred_at, summary_json, status,
+               attempt_count, next_attempt_at, last_error, created_at, acked_at
+        FROM outbox_events ORDER BY seq
+        """
+    ).fetchall()
+    sequence_row = connection.execute(
+        "SELECT seq FROM sqlite_sequence WHERE name = 'outbox_events'"
+    ).fetchone()
+    old_sequence = int(sequence_row[0]) if sequence_row is not None else None
+
+    connection.execute("DROP INDEX IF EXISTS idx_outbox_events_pending")
+    connection.execute("ALTER TABLE outbox_events RENAME TO outbox_events_v2")
+    connection.execute(_OUTBOX_V3_TABLE_SQL)
+    for row in old_rows:
+        old_status = row["status"]
+        try:
+            status = _V2_TO_V3_STATUS[old_status]
+        except KeyError as exc:
+            raise MigrationError(
+                f"Unknown v2 outbox status '{old_status}'."
+            ) from exc
+        connection.execute(
+            """
+            INSERT INTO outbox_events (
+                seq, id, programme_id, event_type, activity_ref, activity_type,
+                revision, estimated_minutes, occurred_at, summary_json,
+                attempt_ref, status, attempt_count, next_attempt_at, last_error,
+                created_at, acked_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                row["seq"],
+                row["id"],
+                row["programme_id"],
+                row["event_type"],
+                row["activity_ref"],
+                row["activity_type"],
+                row["revision"],
+                row["estimated_minutes"],
+                row["occurred_at"],
+                row["summary_json"],
+                status,
+                row["attempt_count"],
+                row["next_attempt_at"],
+                row["last_error"],
+                row["created_at"],
+                row["acked_at"],
+            ),
+        )
+    connection.execute("DROP TABLE outbox_events_v2")
+    connection.execute(
+        "CREATE INDEX idx_outbox_events_status ON outbox_events (status, seq)"
+    )
+    connection.execute(
+        "CREATE UNIQUE INDEX idx_outbox_events_attempt_ref "
+        "ON outbox_events (attempt_ref) WHERE attempt_ref IS NOT NULL"
+    )
+
+    if old_rows:
+        max_seq = max(int(row["seq"]) for row in old_rows)
+        current_row = connection.execute(
+            "SELECT seq FROM sqlite_sequence WHERE name = 'outbox_events'"
+        ).fetchone()
+        current_sequence = int(current_row[0]) if current_row is not None else max_seq
+        if old_sequence is not None:
+            target_sequence = max(old_sequence, max_seq, current_sequence)
+        else:
+            target_sequence = max(max_seq, current_sequence)
+        if current_row is not None:
+            connection.execute(
+                "UPDATE sqlite_sequence SET seq = ? WHERE name = 'outbox_events'",
+                (target_sequence,),
+            )
+        else:
+            connection.execute(
+                "INSERT INTO sqlite_sequence (name, seq) VALUES ('outbox_events', ?)",
+                (target_sequence,),
+            )
+    elif old_sequence is not None:
+        current_row = connection.execute(
+            "SELECT seq FROM sqlite_sequence WHERE name = 'outbox_events'"
+        ).fetchone()
+        if current_row is not None:
+            connection.execute(
+                "UPDATE sqlite_sequence SET seq = ? WHERE name = 'outbox_events'",
+                (old_sequence,),
+            )
+        else:
+            connection.execute(
+                "INSERT INTO sqlite_sequence (name, seq) VALUES ('outbox_events', ?)",
+                (old_sequence,),
+            )
+
+    connection.execute("PRAGMA user_version = 3")
+
+
+def _verify_v3(connection: sqlite3.Connection) -> None:
+    integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
+    if integrity != "ok":
+        raise MigrationError(f"Migrated database integrity check failed: {integrity}")
+    foreign_keys = connection.execute("PRAGMA foreign_key_check").fetchall()
+    if foreign_keys:
+        raise MigrationError(
+            f"Migrated database foreign_key_check failed: {foreign_keys!r}"
+        )
+    version = connection.execute("PRAGMA user_version").fetchone()[0]
+    if version != 3:
+        raise MigrationError(
+            f"Migrated database reports schema version {version}, expected 3."
+        )
+    missing = sorted(set(V3_TABLES) - _table_names(connection))
+    if missing:
+        raise MigrationError(
+            "Migrated database is missing table(s): " + ", ".join(missing)
+        )
+    invalid_statuses = connection.execute(
+        """
+        SELECT DISTINCT status FROM outbox_events
+        WHERE status NOT IN ('pending', 'synced', 'blocked', 'failed')
+        """
+    ).fetchall()
+    if invalid_statuses:
+        raise MigrationError("Migrated outbox_events contains invalid statuses.")
+
+
 def _verify_migrated(
     connection: sqlite3.Connection, snapshot: V1Snapshot
 ) -> None:
@@ -716,3 +885,39 @@ def migrate_v1_to_v2(
         connection.close()
     logger.info("Migrated local database to schema version 2 (backup: %s)", backup_path)
     return backup_path
+
+
+def migrate_v2_to_v3(db_path: str | Path) -> None:
+    """Upgrade a v2 database to the minimal Phase 2 v3 schema."""
+    db_file = Path(db_path)
+    if not db_file.is_file():
+        raise MigrationError(f"Database file not found: {db_file}")
+    connection = _open(db_file)
+    try:
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+        if version != 2:
+            raise MigrationError(
+                f"Database reports schema version {version}; expected 2 for v3 upgrade."
+            )
+        connection.execute("PRAGMA foreign_keys = OFF")
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            _apply_v2_to_v3(connection)
+            _verify_v3(connection)
+            connection.commit()
+        except BaseException:
+            if connection.in_transaction:
+                connection.rollback()
+            raise
+        finally:
+            connection.execute("PRAGMA foreign_keys = ON")
+        _verify_v3(connection)
+    except MigrationError:
+        raise
+    except Exception as exc:
+        raise MigrationError(
+            f"Database migration to version 3 failed and was rolled back: {exc}"
+        ) from exc
+    finally:
+        connection.close()
+    logger.info("Migrated local database to schema version 3.")

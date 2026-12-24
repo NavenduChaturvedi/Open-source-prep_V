@@ -11,11 +11,12 @@ from .migrations import (
     DEFAULT_PROGRAMME_ID,
     _insert_legacy_programme,
     migrate_v1_to_v2,
+    migrate_v2_to_v3,
     split_sql_script,
 )
 
-SCHEMA_VERSION = 2
-SCHEMA_PATH = Path(__file__).with_name("schema_v2.sql")
+SCHEMA_VERSION = 3
+SCHEMA_PATH = Path(__file__).with_name("schema_v3.sql")
 LEGACY_SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
 
@@ -32,7 +33,7 @@ def connect(db_path: str | Path) -> sqlite3.Connection:
     return connection
 
 
-def _create_fresh_v2(connection: sqlite3.Connection) -> None:
+def _create_fresh_database(connection: sqlite3.Connection) -> None:
     statements = split_sql_script(SCHEMA_PATH.read_text(encoding="utf-8"))
     connection.execute("PRAGMA foreign_keys = OFF")
     try:
@@ -67,7 +68,7 @@ def init_db(
     *,
     backup_dir: str | Path | None = None,
 ) -> None:
-    """Create the v2 database, or safely migrate a v1 database to v2."""
+    """Create a fresh v3 database, or migrate older databases safely."""
     path = Path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     connection = connect(path)
@@ -77,10 +78,12 @@ def init_db(
         if version == SCHEMA_VERSION:
             pass
         elif version == 0:
-            _create_fresh_v2(connection)
-        elif version == 1:
+            _create_fresh_database(connection)
+        elif version in {1, 2}:
             connection.close()
-            migrate_v1_to_v2(path, backup_dir=backup_dir)
+            if version == 1:
+                migrate_v1_to_v2(path, backup_dir=backup_dir)
+            migrate_v2_to_v3(path)
             migrated = True
             connection = connect(path)
         else:

@@ -11,6 +11,7 @@ import sqlite3
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 
+from . import outbox
 from .content import Activity, Day, Programme, Week
 from .migrations import DEFAULT_PROGRAMME_ID
 
@@ -209,6 +210,7 @@ def complete_activity(
         ).fetchone()
         if existing is not None and existing["completed"] == 1:
             stored_timestamp = existing["completed_at"]
+            revision = int(existing["revision"])
             created = False
         elif existing is None:
             connection.execute(
@@ -221,6 +223,7 @@ def complete_activity(
                 (programme_id, activity.id, timestamp, timestamp),
             )
             stored_timestamp = timestamp
+            revision = 1
             created = True
         else:
             connection.execute(
@@ -233,7 +236,19 @@ def complete_activity(
                 (timestamp, timestamp, programme_id, activity.id),
             )
             stored_timestamp = timestamp
+            revision = int(existing["revision"]) + 1
             created = True
+        if created:
+            outbox.enqueue_activity_event(
+                connection,
+                programme_id=programme_id,
+                week=week.week,
+                day=day.day,
+                activity=activity,
+                event_type="activity_completed",
+                revision=revision,
+                occurred_at=stored_timestamp,
+            )
         if own_transaction:
             connection.commit()
     except BaseException:
@@ -274,7 +289,7 @@ def undo_activity(
             connection.execute("BEGIN IMMEDIATE")
         existing = connection.execute(
             """
-            SELECT completed FROM activity_progress
+            SELECT completed, revision FROM activity_progress
             WHERE programme_id = ? AND activity_id = ?
             """,
             (programme_id, activity.id),
@@ -282,6 +297,8 @@ def undo_activity(
         if existing is None or existing["completed"] == 0:
             removed = False
         else:
+            timestamp = utc_now_iso()
+            revision = int(existing["revision"]) + 1
             connection.execute(
                 """
                 UPDATE activity_progress
@@ -289,7 +306,17 @@ def undo_activity(
                     revision = revision + 1, updated_at = ?
                 WHERE programme_id = ? AND activity_id = ?
                 """,
-                (utc_now_iso(), programme_id, activity.id),
+                (timestamp, programme_id, activity.id),
+            )
+            outbox.enqueue_activity_event(
+                connection,
+                programme_id=programme_id,
+                week=week.week,
+                day=day.day,
+                activity=activity,
+                event_type="activity_undone",
+                revision=revision,
+                occurred_at=timestamp,
             )
             removed = True
         if own_transaction:

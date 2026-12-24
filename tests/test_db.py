@@ -79,7 +79,7 @@ def test_init_db_creates_schema_and_version(tmp_path: Path) -> None:
     try:
         assert _table_names(connection) == EXPECTED_TABLES
         version = connection.execute("PRAGMA user_version").fetchone()[0]
-        assert version == SCHEMA_VERSION == 2
+        assert version == SCHEMA_VERSION == 3
 
         columns = [
             row["name"]

@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 
 from flask import Blueprint, current_app, jsonify, request
 
-from . import db, learning, programmes, quiz
+from . import db, learning, outbox, programmes, quiz
 from .content import (
     Activity,
     ContentValidationError,
@@ -329,6 +329,43 @@ def get_programme_metadata(programme_id: str):
     raise ApiError(
         404, "programme_not_found", f"Unknown programme '{programme_id}'"
     )
+
+
+@api.put("/programmes/<programme_id>/visibility")
+def update_programme_visibility(programme_id: str):
+    _require_programme_known(programme_id)
+    data = _json_object()
+    unknown = sorted(set(data) - {"shared"})
+    if unknown:
+        raise ApiError(
+            400,
+            "invalid_request",
+            f"Unknown field(s): {', '.join(unknown)}",
+        )
+    if "shared" not in data or not isinstance(data["shared"], bool):
+        raise ApiError(
+            400,
+            "invalid_request",
+            "'shared' must be true or false.",
+        )
+    try:
+        shared = outbox.set_programme_shared(
+            db.get_db(), programme_id, data["shared"]
+        )
+    except LookupError as exc:
+        raise ApiError(404, "programme_not_found", str(exc)) from exc
+    return jsonify({"id": programme_id, "shared": shared})
+
+
+@api.get("/internal/outbox")
+def get_outbox_status():
+    programme_id = request.args.get("programme_id")
+    if programme_id is not None:
+        _require_programme_known(programme_id)
+    summary = outbox.outbox_summary(
+        db.get_db(), programme_id=programme_id
+    )
+    return jsonify(summary)
 
 
 @api.get("/programme")

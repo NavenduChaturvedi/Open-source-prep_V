@@ -20,6 +20,7 @@ from support import install_quiz_activity, sample_quiz
 
 ROOT = Path(__file__).resolve().parent.parent
 V1_SCHEMA = (ROOT / "academy" / "schema.sql").read_text(encoding="utf-8")
+V2_SCHEMA = (ROOT / "academy" / "schema_v2.sql").read_text(encoding="utf-8")
 
 SNAPSHOT = {
     "id": "quiz-w01",
@@ -198,7 +199,7 @@ def test_v1_to_v2_migration_is_lossless_and_creates_verified_backup(
 
     connection = connect(db_path)
     try:
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 2
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION == 3
         assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
         assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
         assert connection.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
@@ -309,6 +310,92 @@ def test_v1_to_v2_migration_is_lossless_and_creates_verified_backup(
     # Re-running init_db is idempotent and does not create another backup.
     init_db(db_path, backup_dir=backup_dir)
     assert len(list(backup_dir.glob("academy-pre-v2-*.sqlite3"))) == 1
+
+
+def test_v2_to_v3_migration_preserves_outbox_rows_and_maps_statuses(
+    tmp_path: Path,
+) -> None:
+    db_path = tmp_path / "v2.sqlite3"
+    connection = sqlite3.connect(str(db_path))
+    connection.row_factory = sqlite3.Row
+    try:
+        connection.executescript(V2_SCHEMA)
+        connection.execute("PRAGMA user_version = 2")
+        connection.execute(
+            """
+            INSERT INTO programmes (
+                id, title, description, content_dir, content_kind, total_days,
+                days_per_week, daily_minutes, total_activities, created_at,
+                updated_at
+            ) VALUES (?, ?, ?, ?, 'legacy', 84, 7, 90, 0, ?, ?)
+            """,
+            (
+                DEFAULT_PROGRAMME_ID,
+                "GSoC Academy",
+                "Legacy",
+                "content",
+                "2026-12-24T10:00:00Z",
+                "2026-12-24T10:00:00Z",
+            ),
+        )
+        connection.execute(
+            """
+            INSERT INTO outbox_events (
+                seq, id, programme_id, event_type, activity_ref, activity_type,
+                revision, estimated_minutes, occurred_at, summary_json, status,
+                attempt_count, created_at, acked_at
+            ) VALUES (5, 'event-v2', ?, 'activity_completed', 'w01-d01.exercise',
+                      'exercise', 2, 90, '2026-12-24T10:00:00Z',
+                      '{"title":"Exercise","week":1,"day":1}', 'acked', 3,
+                      '2026-12-24T10:00:00Z', '2026-12-24T10:01:00Z')
+            """,
+            (DEFAULT_PROGRAMME_ID,),
+        )
+        connection.execute(
+            """
+            INSERT INTO activity_progress (
+                programme_id, activity_id, completed, completed_at, revision,
+                updated_at
+            ) VALUES (?, 'w01-d01.exercise', 1, '2026-12-24T10:00:00Z', 2,
+                      '2026-12-24T10:00:00Z')
+            """,
+            (DEFAULT_PROGRAMME_ID,),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    init_db(db_path)
+
+    connection = connect(db_path)
+    try:
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        assert connection.execute("PRAGMA foreign_key_check").fetchall() == []
+        rows = connection.execute("SELECT * FROM outbox_events").fetchall()
+        assert len(rows) == 1
+        row = rows[0]
+        assert row["seq"] == 5
+        assert row["id"] == "event-v2"
+        assert row["status"] == "synced"
+        assert row["attempt_ref"] is None
+        assert row["attempt_count"] == 3
+        assert row["acked_at"] == "2026-12-24T10:01:00Z"
+        assert row["summary_json"] == '{"title":"Exercise","week":1,"day":1}'
+        assert connection.execute(
+            "SELECT revision FROM activity_progress WHERE activity_id = ?",
+            ("w01-d01.exercise",),
+        ).fetchone()[0] == 2
+        with pytest.raises(sqlite3.IntegrityError):
+            connection.execute(
+                "UPDATE outbox_events SET status = 'acked' WHERE id = 'event-v2'"
+            )
+        connection.rollback()
+    finally:
+        connection.close()
+
+    # Re-running init_db is idempotent.
+    init_db(db_path)
 
 
 def test_migrated_database_keeps_legacy_api_behaviour(

@@ -234,7 +234,7 @@ def list_programmes(app: Flask) -> list[dict[str, object]]:
         rows = connection.execute(
             """
             SELECT id, title, description, content_kind, total_days,
-                   days_per_week, daily_minutes, total_activities
+                   days_per_week, daily_minutes, total_activities, shared
             FROM programmes
             """
         ).fetchall()
@@ -250,6 +250,7 @@ def list_programmes(app: Flask) -> list[dict[str, object]]:
         days_per_week = row["days_per_week"]
         daily_minutes = row["daily_minutes"]
         total_activities = row["total_activities"]
+        shared = bool(row["shared"])
         total_weeks = 0
         try:
             programme = load_registered_programme(app, programme_id)
@@ -273,6 +274,7 @@ def list_programmes(app: Flask) -> list[dict[str, object]]:
                 "days_per_week": days_per_week,
                 "daily_minutes": daily_minutes,
                 "total_activities": total_activities,
+                "shared": shared,
                 "is_default": programme_id == DEFAULT_PROGRAMME_ID,
             }
         )

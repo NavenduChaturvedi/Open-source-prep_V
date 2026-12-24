@@ -13,6 +13,7 @@ import sqlite3
 import unicodedata
 from dataclasses import dataclass
 
+from . import outbox
 from .content import (
     Activity,
     Day,
@@ -373,7 +374,7 @@ def submit_attempt(
     found = find_ready_quiz(programme, quiz_id)
     if found is None:
         raise QuizNotFoundError(f"Unknown or unavailable quiz '{quiz_id}'")
-    _week, _day, activity, quiz = found
+    week, day, activity, quiz = found
 
     outcome = score_quiz(quiz, raw_answers)
     snapshot_json = _canonical_json(quiz_snapshot(quiz))
@@ -443,7 +444,7 @@ def submit_attempt(
         attempt_id = cursor.lastrowid
         existing_progress = connection.execute(
             """
-            SELECT completed FROM activity_progress
+            SELECT completed, revision FROM activity_progress
             WHERE programme_id = ? AND activity_id = ?
             """,
             (programme_id, activity.id),
@@ -458,6 +459,8 @@ def submit_attempt(
                 """,
                 (programme_id, activity.id, timestamp, timestamp),
             )
+            progress_revision = 1
+            completion_changed = True
         elif existing_progress["completed"] == 0:
             connection.execute(
                 """
@@ -468,6 +471,29 @@ def submit_attempt(
                 """,
                 (timestamp, timestamp, programme_id, activity.id),
             )
+            progress_revision = int(existing_progress["revision"]) + 1
+            completion_changed = True
+        else:
+            progress_revision = int(existing_progress["revision"])
+            completion_changed = False
+        outbox.enqueue_quiz_attempt_event(
+            connection,
+            programme_id=programme_id,
+            week=week.week,
+            day=day.day,
+            activity=activity,
+            quiz_id=quiz_id,
+            attempt_ref=attempt_ref,
+            content_version=content_version,
+            scoring_version=SCORING_VERSION,
+            score=score,
+            max_score=max_score,
+            passed=bool(passed),
+            percentage=outcome.result["percentage"],
+            revision=progress_revision,
+            estimated_minutes=activity.minutes if completion_changed else 0,
+            occurred_at=timestamp,
+        )
         connection.commit()
     except BaseException:
         if connection.in_transaction:
