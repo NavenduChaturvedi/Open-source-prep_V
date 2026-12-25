@@ -1,4 +1,4 @@
-# Phase 3 Supabase cloud foundation
+# Supabase cloud foundation (Phases 3–4)
 
 ## Files
 
@@ -15,9 +15,31 @@
     derives ownership from `auth.uid()`, deduplicates by event ID and quiz
     `attempt_ref`, and blocks ingestion when sharing or the connection is
     inactive/revoked.
+  - This applied migration is frozen; Phase 4 is additive and leaves it
+    unchanged.
+- `migrations/20261225000000_phase4_devices.sql`
+  - Adds `public.devices` with name/platform/client-version checks, a
+    `user_id` default/cascade to `auth.users`, and forward-looking replacement
+    columns.
+  - Adds a single-primary partial unique index
+    `devices_one_primary_idx` on `(user_id) where is_primary and revoked_at is null`.
+  - Enables RLS with one own-row `SELECT` policy for `authenticated`; no direct
+    `INSERT`/`UPDATE`/`DELETE` grants exist.
+  - Adds `private.register_device` (`SECURITY DEFINER`, pinned empty
+    `search_path`) to validate input, serialise per user, register/update the
+    caller's device and make the first active device primary. Registers are
+    idempotent per device ID; another user's device ID and revoked devices are
+    refused. The public `register_device` wrapper is `SECURITY INVOKER` with
+    pinned `search_path`, and execute is granted only to `authenticated`.
 - `tests/phase3_security_test.sql`
-  - Database-level two-user RLS/RPC verification that runs inside one
-    transaction and rolls back all test data.
+  - Database-level two-user RLS/RPC verification for Phase 3 that runs inside
+    one transaction and rolls back all test data.
+- `tests/phase4_devices_test.sql`
+  - Self-contained single-transaction PostgreSQL verification for two stub
+    users covering anon/no-user denial, direct DML denial, ownership isolation,
+    trimmed/boundary input, validation failures, idempotent re-registration,
+    revoked-device refusal, replacement-primary selection, single-primary
+    uniqueness, RLS/policy/index shape and explicit grants. Rolls back all data.
 - `tests/phase3_remote_verify.py`
   - Repeatable remote verification for two manually provisioned Auth users
     through real password login and PostgREST/Data API calls.
@@ -29,98 +51,138 @@
     rows) and revokes any active test-user connection on exit. Revoked
     connection rows remain until the test Auth users are removed because the
     Data API intentionally has no delete grant for connections.
+- Application-side Phase 4 files and tests:
+  - `academy/account.py`, `academy/auth_client.py`, `academy/secrets.py`
+  - `tests/test_account.py` (mocked Auth/PostgREST plus fake credential store)
+  - `tests/test_phase4_migration.py` (static migration security checks)
 
 ## Status
 
-- Migration and SQL security test were verified locally against a temporary
-  PostgreSQL 18 cluster and passed.
-- `phase3_remote_verify.py` was verified locally against disposable PostgreSQL
-  18 running the committed migration with a loopback Auth/PostgREST-compatible
-  shim. Two consecutive runs passed all 38 checks; the first run cleared all
-  test programmes/events/visibility rows and left no active connection, so the
-  second run also passed from the same test users.
-- **Nothing has been applied to the remote Supabase project yet.** The
-  workspace only has `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
-- The dedicated project currently reports `disable_signup = false`. This must
-  be changed to disabled with admin access **before** any real user accounts
-  are created. Do not run Phase 4 authentication integration until every remote
-  step below passes.
+- **Phase 3 remote setup and verification are complete.** The committed Phase 3
+  migration was applied unchanged to the dedicated Supabase project, public
+  signup was set to disabled (`disable_signup = true`), the repeatable
+  two-user remote verification passed all 38 checks through real Auth login and
+  PostgREST, and both temporary test users were permanently deleted. All Phase 3
+  tables are empty and `auth.users = 0`.
+- **Phase 4 local database verification passed.** Against a temporary
+  PostgreSQL 18 cluster with stub `auth.users`/`auth.uid()` and
+  `anon`/`authenticated`/`service_role` roles, both committed migrations
+  applied, `phase3_security_test.sql` reported `Phase 3 security verification
+  passed.`, and `phase4_devices_test.sql` reported `Phase 4 devices verification
+  passed.` (with verification rolled back). The temporary cluster and harness are
+  not part of the repository and were removed.
+- **Phase 4 migration and remote functional verification are complete.** The
+  additive Phase 4 migration is applied to the dedicated project
+  (`public.devices`, `private.register_device`, `public.register_device`, RLS
+  and grants verified) and PostgREST's schema cache was reloaded. Two disposable
+  confirmed Auth users were exercised through password login with the
+  publishable key only; all checks passed and the users were then hard-deleted:
+  - first device is trimmed and becomes primary; subsequent devices are
+    non-primary; re-registering an owned device updates it without duplication;
+  - own-row `SELECT` works, while the other test user sees none of it; a second
+    user cannot register/overwrite another user's device ID;
+  - direct `INSERT`/`UPDATE`/`DELETE` on `public.devices` and all anon table/RPC
+    calls are denied;
+  - blank/long name, blank/long platform, long client version and missing
+    device ID return validation errors without changing existing rows;
+  - a revoked device is refused, a new device becomes primary after the previous
+    primary was revoked, and each user has at most one active primary.
+- **Post-cleanup remote state is clean:** `auth.users = 0`, `public.devices = 0`,
+  and all Phase 3 tables (`profiles`, `learning_connections`, `programmes`,
+  `programme_visibility`, `activity_events`) are empty. `disable_signup` remains
+  `true`. Security advisors were rechecked after Phase 4 and reported no Phase 4
+  finding; unrelated Auth settings were left unchanged.
+- **Runtime secret boundary:** the Flask app loads only the public
+  `SUPABASE_URL` and `SUPABASE_ANON_KEY` (from `app.config`, `os.environ`, or
+  the local untracked `.env`; `TESTING` ignores the repository `.env`). Operator
+  credentials are never read by app config and must never enter the app,
+  browser, SQLite, logs, docs, or Git.
 
-## Required credentials
+## Runtime configuration and credential-manager behaviour
 
-Keep operator credentials only in the operator shell/session or a password
-manager. Never commit them, put them in the desktop app, or add a service-role
-key/secret key/database password to `.env`.
-
-Already present for the application/script:
-
-- `SUPABASE_URL` (existing `.env`)
-- `SUPABASE_ANON_KEY` (existing `.env`; publishable/legacy anon key only)
-
-Needed now for remote setup (currently missing):
-
-- `SUPABASE_ACCESS_TOKEN` or Supabase Dashboard login: a personal access token
-  with access to the project (`auth_config_write` and `project_admin_write` for
-  disabling signup; advisor read for the advisor endpoint), or use the
-  Dashboard for the equivalent steps.
-- Postgres connection as the `postgres` role for the target project: copy the
-  full connection URI from Dashboard → **Connect** into `SUPABASE_DB_URL`
-  (or provide the database password to the Supabase CLI).
-  - Prefer **Session pooler** on port `5432` (IPv4) or **Direct connection** if
-    your network/plan supports IPv6 or the IPv4 add-on.
-  - Do not use the transaction pooler on port `6543` for migrations or
-    `psql` migration sessions.
-- Auth user provisioning access: Supabase Dashboard access, or an operator-only
-  `SUPABASE_SERVICE_ROLE_KEY`/secret key for the Auth Admin API. A service-role
-  key is required only for that admin action; it is never passed to
-  `phase3_remote_verify.py` or stored in the repository/app.
-- Temporary test-user values for the verification script:
-  `PHASE3_TEST_USER_A_EMAIL`, `PHASE3_TEST_USER_A_PASSWORD`,
-  `PHASE3_TEST_USER_B_EMAIL`, `PHASE3_TEST_USER_B_PASSWORD`.
+- `.env` is git-ignored. Application runtime requires only:
+  - `SUPABASE_URL` — project URL, HTTPS (`https://<project-ref>.supabase.co`)
+  - `SUPABASE_ANON_KEY` — publishable/legacy anon key only
+- Operator-only values used solely by manual setup/verification commands (in
+  the operator shell or local untracked `.env`, never in the app):
+  - `SUPABASE_ACCESS_TOKEN` — Management API token for Auth settings, SQL
+    queries and advisors
+  - `SUPABASE_SERVICE_ROLE_KEY` — Auth Admin API only (creating/hard-deleting
+    temporary test users)
+  - `SUPABASE_DB_URL` — optional `postgres` session-pooler/direct connection
+    for `psql` migrations and SQL tests; never the transaction pooler
+- Phase 4 token handling:
+  - Access tokens exist only in process memory while the app is running.
+  - Refresh tokens are stored only in Windows Credential Manager through
+    `keyring` (`academy/secrets.py`), using one fixed service namespace per
+    Supabase URL.
+  - If `keyring` or the Windows Credential Manager backend is unavailable or
+    fails, sign-in/token persistence fails closed with an explicit message and
+    no plaintext fallback. Local offline learning remains fully functional.
+  - The local Flask session cookie is HttpOnly/SameSite=Strict; CSRF
+    (`X-CSRF-Token`) is required for account/sync mutations. Account binding is
+    stored in SQLite `sync_state` as a non-secret `cloud_user_id`; tokens never
+    appear in API responses, logs, SQLite, browser storage, configuration, or
+    repository files.
+  - Windows prerequisite: verify `keyring.get_keyring()` can access Windows
+    Credential Manager under the Windows account that runs the app. Automated
+    tests fake the vault; if the runtime vault is unavailable, the app reports
+    the error safely rather than falling back to plaintext.
 
 ## Local verification reference
 
-The committed database test was run against a temporary PostgreSQL 18 cluster
-with a stubbed `auth.users`, `auth.uid()`, and `anon` / `authenticated` /
-`service_role` roles. It covers ownership isolation, forged ownership, mutual
+Phase 3 database test coverage: ownership isolation, forged ownership, mutual
 consent, bidirectional independent sharing, unsharing, revocation, allowlist
 rejection, duplicate event/attempt handling, cross-user event-ID conflict, and
-privilege/structural checks. Result: `Phase 3 security verification passed.`
+privilege/structural checks.
 
-The remote script was exercised locally for 38 checks covering:
+Phase 3 remote script coverage (38 checks): dual-user login; profile own-row
+access, cross-user read/update denial, ownership reassignment denial and invalid
+timezone rejection; owner-derived programme creation; forged `owner_id` denial
+on insert/update; pre-sharing read/update/delete isolation; denied direct DML on
+connections/events/visibility; pending connection state, requester self-accept
+denial, pending sharing and ingestion block; recipient acceptance recording
+mutual consent; independent A→B and B→A sharing/unsharing; unshared/revoked
+ingestion blocking; event ID idempotency, quiz `attempt_ref` deduplication,
+cross-user event-ID conflict, notes/quiz-answer/client-user_id rejection;
+revocation hiding shared data despite stale flags and blocking queued ingestion;
+and `anon`/no-user-JWT denial.
 
-- dual test-user login with distinct Auth identities;
-- profile own-row access, cross-user read/update denial, ownership reassignment
-  denial, and invalid timezone rejection;
-- owner-derived programme creation, forged `owner_id` denial on insert and
-  update, pre-sharing read/update/delete isolation, and denied direct DML on
-  connections/events/visibility;
-- pending connection state, requester self-accept denial, pending sharing and
-  ingestion block, recipient acceptance recording mutual consent;
-- independent A→B and B→A programme sharing, unsharing hiding metadata,
-  visibility and events while keeping owner history, and unshared/revoked
-  ingestion blocking;
-- duplicate event ID idempotency without overwriting original data, quiz
-  `attempt_ref` deduplication, cross-user event ID `conflict`, rejection of
-  notes/quiz answers/client-supplied `user_id`;
-- connection revocation hiding shared data despite a stale `shared=true` flag,
-  blocking queued ingestion, preventing further sharing/revocation actions, and
-  allowing a fresh request/decline;
-- `anon`/no-user-JWT denial on tables and RPCs.
+Phase 4 Python tests (`pytest`) cover auth client configuration validation,
+fail-closed keyring storage, public-env loading ignoring operator secrets,
+login/cookie profile/device registration and token hygiene, invalid
+credentials/offline failures, CSRF enforcement without breaking local legacy
+routes, first-login binding and wrong-account refusal, restart rehydration,
+proactive refresh and single-flight concurrent refresh, vault failure blocking
+new access tokens, 401 retry, logout vault clearing, and migration static
+checks. The existing baseline suite, frontend tests, launcher tests and Node
+Markdown tests remain passing.
 
-The local harness was disposable and is not part of the repository.
+## Migration order and rules
 
-## Exact remote setup and verification runbook
+1. Apply `20261224000000_phase3_shared_learning_foundation.sql` first.
+2. Apply `20261225000000_phase4_devices.sql` second.
+3. Reload the Data API schema cache after DDL:
+   `notify pgrst, 'reload schema';`
+4. Never edit an already-applied migration or drop/recreate Phase 3 objects;
+   Phase 4 is additive only.
+5. Apply as the `postgres` role through `psql` (session pooler/direct
+   connection), the Management API SQL query endpoint, or Supabase CLI `db push`
+   — do not mix methods for one migration.
 
-Run these steps from the repository root in PowerShell with the operator
-credentials exported in the current shell. Replace `<project-ref>` with the
-project reference from `SUPABASE_URL`; never echo tokens, passwords, or keys.
+## Exact remote setup and verification runbook (repeat for another project)
+
+Run from the repository root in PowerShell with operator credentials exported
+in the current shell. Replace `<project-ref>` with the project reference from
+`SUPABASE_URL`. Never echo tokens, passwords, keys, or connection strings.
+These steps were completed for the dedicated project; the sequence below is the
+repeatable procedure for a fresh environment.
 
 ### 1. Preflight (no mutations)
 
-Confirm the checkout is the accepted baseline (`cd895f9` or later containing
-it) and record the existing remote tables. The planned tables must be absent
-and unrelated existing tables must remain untouched:
+Confirm the checkout is the accepted baseline and record existing remote tables;
+planned tables should be absent and unrelated existing tables must remain
+untouched:
 
 ```powershell
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" $env:SUPABASE_DB_URL `
@@ -131,10 +193,6 @@ and unrelated existing tables must remain untouched:
     order by 1,2;"
 ```
 
-Also check that no unexpected pre-existing `private` schema/objects are
-present. Stop and reconcile before applying if any planned Phase 3 table or
-conflicting object already exists.
-
 Check the current Auth setting without printing the full config:
 
 ```powershell
@@ -144,10 +202,10 @@ $authCfg = Invoke-RestMethod -Method Get `
 $authCfg | Select-Object disable_signup, mailer_autoconfirm
 ```
 
-### 2. Disable public signup before creating real accounts
+### 2. Disable public signup before creating any accounts
 
-This is mandatory before real accounts exist. It only updates
-`disable_signup`; leave the other Auth settings unchanged.
+This is mandatory; accounts are manually provisioned only. Only update
+`disable_signup`; leave other Auth settings unchanged:
 
 ```powershell
 Invoke-RestMethod -Method Patch `
@@ -157,23 +215,16 @@ Invoke-RestMethod -Method Patch `
   -Body '{"disable_signup":true}' | Select-Object disable_signup
 ```
 
-Require the result to be `True` (and re-read the setting if needed). Manual
-provisioning below still works while public signup is disabled.
+Require `True` and re-read the setting if needed.
 
-### 3. Manually provision two confirmed test users
+### 3. Manually provision two disposable confirmed test users
 
-Use two dedicated, non-real test identities (for example
-`phase3-test-a@...` and `phase3-test-b@...`) with unique temporary passwords.
+Use two dedicated, non-real test identities and unique temporary passwords.
+Dashboard path: Authentication → Users → **Add user** → **Create new user**,
+enable **Auto Confirm User**. Repeat for both users.
 
-Preferred Dashboard path:
-
-1. Authentication → Users → **Add user** → **Create new user**.
-2. Enter the test email and password, and enable **Auto Confirm User** so
-   password login works without a confirmation email.
-3. Repeat for both test users.
-
-Operator-shell Auth Admin API alternative (service-role key must never be
-given to the desktop app or committed):
+Operator-shell Auth Admin API alternative (service-role key must never be given
+to the desktop app or committed):
 
 ```powershell
 $base = $env:SUPABASE_URL.TrimEnd('/')
@@ -182,125 +233,139 @@ $adminHeaders = @{
   Authorization = "Bearer $env:SUPABASE_SERVICE_ROLE_KEY"
 }
 $userABody = @{
-  email = $env:PHASE3_TEST_USER_A_EMAIL
-  password = $env:PHASE3_TEST_USER_A_PASSWORD
+  email = "<test-user-a-email>"
+  password = "<test-user-a-password>"
   email_confirm = $true
 } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri "$base/auth/v1/admin/users" `
   -Headers $adminHeaders -ContentType "application/json" -Body $userABody
 ```
 
-Repeat the `POST /auth/v1/admin/users` call for test user B. The response
-contains each Auth user `id`; the verification script discovers those IDs
-through login.
+Repeat for test user B.
 
-### 4. Apply the migration non-destructively
+### 4. Apply migrations in order (non-destructively)
 
-Use a single transaction as the `postgres` role through the session pooler or
-direct connection URI (not the transaction pooler):
+Through `psql` (session pooler/direct connection, one transaction each):
 
 ```powershell
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" $env:SUPABASE_DB_URL `
   -X -v ON_ERROR_STOP=1 --single-transaction `
   -f supabase/migrations/20261224000000_phase3_shared_learning_foundation.sql
+
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" $env:SUPABASE_DB_URL `
+  -X -v ON_ERROR_STOP=1 --single-transaction `
+  -f supabase/migrations/20261225000000_phase4_devices.sql
 ```
 
-Reload the Data API schema cache if PostgREST still reports a missing table or
-function:
+Alternative when only a Management API token is available: POST the migration
+SQL as `{"query": "<sql>"}` to
+`https://api.supabase.com/v1/projects/<project-ref>/database/query` with
+`Authorization: Bearer $env:SUPABASE_ACCESS_TOKEN`. The Phase 3 and Phase 4
+migrations were applied this way in the dedicated project (verify the endpoint
+supports multi-statement DDL before relying on it). Do not apply migrations by
+both methods.
+
+Reload the Data API schema cache after DDL:
 
 ```powershell
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" $env:SUPABASE_DB_URL `
   -X -c "notify pgrst, 'reload schema';"
 ```
 
-Verify that the five tables exist with RLS enabled:
+Verify the five Phase 3 tables plus `public.devices` exist with RLS enabled,
+and that both `register_device` functions have the expected security/grant
+shape:
 
 ```powershell
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" $env:SUPABASE_DB_URL `
   -X -c `
-  "select relname, relrowsecurity
-     from pg_class
-    where relnamespace = 'public'::regnamespace
-      and relname in ('profiles','learning_connections','programmes',
-                      'programme_visibility','activity_events')
-    order by relname;"
+  "select n.nspname, c.relname, c.relrowsecurity
+     from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relname in ('profiles','learning_connections','programmes',
+                        'programme_visibility','activity_events','devices')
+    order by 1,2;"
 ```
 
-CLI alternative: if you use Supabase CLI v3+ instead of `psql`, link the
-project and apply only this same migration with
-`npx supabase@latest db push --remote --dry-run` followed by
-`npx supabase@latest db push --remote`. Do not apply it both ways.
-
-The committed database test is optional on the remote database and can be run
-as `postgres`; it executes inside one transaction and rolls back:
+Optional database SQL tests as `postgres` (each runs in one transaction and
+rolls back):
 
 ```powershell
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" $env:SUPABASE_DB_URL `
   -X -v ON_ERROR_STOP=1 -q -f supabase/tests/phase3_security_test.sql
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" $env:SUPABASE_DB_URL `
+  -X -v ON_ERROR_STOP=1 -q -f supabase/tests/phase4_devices_test.sql
 ```
 
-It temporarily inserts fixed stub rows into `auth.users` and creates
-`test_helpers`; skip it remotely if the managed `postgres` role does not allow
-those operations. The remote Data API verification below is the primary remote
-proof.
+Skip them remotely if the managed `postgres` role does not allow stub schema
+inserts; the Data API verification below is the primary remote proof.
 
-### 5. Run repeatable two-user remote verification
+### 5. Run Phase 3 two-user remote verification
 
 Export the temporary test-user credentials in the operator shell (do not commit
-them; if not already in the shell, `SUPABASE_URL` and `SUPABASE_ANON_KEY` are
-read from the repository `.env` by the script):
+them; `SUPABASE_URL` and `SUPABASE_ANON_KEY` are read from the repository `.env`
+by the script):
 
 ```powershell
 $env:PHASE3_TEST_USER_A_EMAIL = "<test-user-a-email>"
 $env:PHASE3_TEST_USER_A_PASSWORD = "<test-user-a-password>"
 $env:PHASE3_TEST_USER_B_EMAIL = "<test-user-b-email>"
 $env:PHASE3_TEST_USER_B_PASSWORD = "<test-user-b-password>"
-```
 
-Run with explicit confirmation:
-
-```powershell
 & .\.venv\Scripts\python.exe supabase/tests/phase3_remote_verify.py --confirm-remote-test
 ```
 
-Expected ending:
+Expected ending: `Phase 3 remote verification passed (38 checks).`
 
-```text
-Phase 3 remote verification passed (38 checks).
-```
+Notes: the script uses only `SUPABASE_ANON_KEY` and the two users' access
+tokens; it never calls Auth Admin; it is repeatable (fresh UUIDs, revokes stale
+connection, deletes its test programmes on exit). `--keep-test-data` is for
+debugging only; do not use it for final verification.
 
-Notes:
+### 6. Verify Phase 4 device registration/RLS remotely
 
-- The script only uses `SUPABASE_ANON_KEY` and the two user access tokens; it
-  does not call Auth Admin or use admin credentials.
-- It is repeatable: each run uses fresh UUIDs, revokes any stale active
-  connection between the same two test users, deletes its test programmes on
-  exit, and leaves no active connection.
-- `--keep-test-data` is available only for debugging; do not use it for the
-  final verification run.
-- If any check fails, stop. Do not start Phase 4 until it passes.
+Using only the publishable key, password-login each disposable confirmed user
+through `/auth/v1/token?grant_type=password` and send Bearer access tokens to
+PostgREST:
 
-### 6. Run Supabase database security advisors
+- Call `POST /rest/v1/rpc/register_device` with
+  `{"p_device_id":"<uuid>","p_name":"...","p_platform":"windows"}` and an
+  optional `p_client_version`; repeat for each user and verify first-device
+  `is_primary=true`, later devices `is_primary=false`, and re-registering an
+  owned device updates without creating extra rows or primaries.
+- Call `GET /rest/v1/devices?select=...` as each user and confirm only own rows
+  are returned.
+- Confirm the other user cannot register/update the first user's device ID
+  (403 `device_unavailable`), direct `POST`/`PATCH`/`DELETE` on
+  `/rest/v1/devices` are denied, and `anon` calls to the table and RPC are
+  denied.
+- Confirm invalid input returns validation errors
+  (`invalid_device_name`, `invalid_device_platform`, `invalid_client_version`,
+  `invalid_device_id`) without changing stored rows.
+- If revocation is exercised out-of-band as `postgres`, confirm a revoked device
+  cannot be re-registered (`device_revoked`) and a new device becomes primary
+  while the single active-primary rule continues to hold.
+- Check the Data API schema cache if the RPC returns `PGRST202`; reload it as in
+  step 4.
 
-Use Dashboard → **Advisors → Security** (Database Linter), or the Management
-API endpoint (experimental; requires advisor read permission):
+### 7. Run Supabase database security advisors
+
+Use Dashboard → **Advisors → Security** or:
 
 ```powershell
 Invoke-RestMethod -Headers @{ Authorization = "Bearer $env:SUPABASE_ACCESS_TOKEN" } `
   -Uri "https://api.supabase.com/v1/projects/<project-ref>/advisors/security"
 ```
 
-Review every finding touching the Phase 3 tables (`profiles`,
-`learning_connections`, `programmes`, `programme_visibility`,
-`activity_events`), the Phase 3 private functions, or the public RPC wrappers.
-Resolve any finding introduced by this migration, then rerun the security
-advisors and the verification script. Record pre-existing unrelated advisor
-findings without making unrelated or destructive changes.
+Review every finding touching Phase 3 tables/RPCs or `public.devices` /
+`register_device`, resolve any finding introduced by these migrations, then
+rerun advisors and verification. Record pre-existing unrelated findings without
+making unrelated or destructive changes.
 
-### 7. Remove test users and temporary credentials
+### 8. Remove test users and temporary credentials
 
-After verification and advisors pass, permanently delete both test Auth users
-(hard delete, not soft delete) so their Phase 3 rows cascade away:
+Hard-delete both test Auth users (not soft delete) so all their Phase 3 rows and
+devices cascade away:
 
 ```powershell
 $deleteBody = '{"should_soft_delete":false}'
@@ -312,21 +377,33 @@ Invoke-RestMethod -Method Delete `
   -Headers $adminHeaders -ContentType "application/json" -Body $deleteBody
 ```
 
-Alternatively delete both users from Dashboard → Authentication → Users,
-ensuring they are permanently deleted. Then:
+Then verify and clean up:
 
-- confirm `disable_signup` is still `true` before creating the real accounts;
-- clear the temporary `PHASE3_TEST_USER_*` variables and any operator-only
+- `auth.users` count is `0` (no test identities remain);
+- `public.devices`, `profiles`, `learning_connections`, `programmes`,
+  `programme_visibility` and `activity_events` contain no test rows;
+- `disable_signup` is still `true` before any real accounts are created;
+- clear temporary `PHASE3_TEST_USER_*` variables and operator-only
   service-role/database-password/access-token values from the shell;
-- leave existing unrelated remote tables and data untouched.
+- ensure no `supabase/.temp/`, tokens, or temporary verification scripts remain
+  in the repository or workspace;
+- leave unrelated remote tables/data untouched.
 
-## Phase 4 gate
+## Phase 4 app check before Phase 5 sync work
 
-Do not begin Phase 4 authentication integration until all of the following are
-true:
-
-1. Migration applied to the dedicated remote Supabase project.
-2. `phase3_remote_verify.py --confirm-remote-test` passes against that project
-   with real JWTs/PostgREST and two manually provisioned test users.
-3. Security advisors show no unresolved finding introduced by Phase 3.
-4. Both test users are permanently removed and public signup is disabled.
+1. Under the Windows account that runs the app, confirm
+   `keyring.get_keyring()` resolves to a usable Windows Credential Manager
+   backend. If not, the app must show an explicit unavailable-storage error and
+   disable sign-in/token persistence; never add plaintext fallback.
+2. Start the local app and confirm signed-out/offline local learning still
+   works and `/api/health` responds.
+3. Sign in from Settings with a manually provisioned confirmed account (public
+   signup remains disabled). Confirm the browser receives only session/CSRF
+   metadata — no access/refresh token or Supabase URL/key in HTML/JS/API
+   responses/browser storage — and that refresh tokens are visible only in
+   Windows Credential Manager.
+4. Restart the app and confirm rehydration from the vault; sign out and confirm
+   the vault entry is cleared.
+5. Confirm first-login workspace binding stores only non-secret
+   `cloud_user_id`/cached profile/device metadata in SQLite and a different
+   cloud account is refused on the same local database.

@@ -1,11 +1,11 @@
 # Shared Learning Platform Architecture Proposal
 
-**Status:** Decisions incorporated — proposal updated, no implementation started
-**Date:** 2026-12-24
+**Status:** Phases 3–4 implemented and verified; Phases 5–8 proposed and not implemented
+**Date:** 2026-12-25 (proposal baseline 2026-12-24)
 **Baseline:** existing GSoC Academy at commit `84ed75a`
 **Scope:** two-person local-first shared learning platform using Supabase Auth, PostgreSQL/RLS and outbound HTTPS sync.
 
-> No application code, database file, curriculum or test was changed in preparing this update.
+> Implementation status: the proposal below remains the approved target architecture. Shared-platform Phase 3 (Supabase schema, RLS, RPCs and remote two-user verification) and Phase 4 (local account authentication, keyring refresh-token storage, CSRF-protected session endpoints, first-login workspace binding and initial primary device registration) are complete. Asynchronous sync, connections/visibility workflows, device replacement, shared dashboard and hardening (Phases 5–8) are not implemented yet. See `supabase/README.md` for applied migrations, verification evidence and operator runbook.
 
 ---
 
@@ -530,7 +530,7 @@ All phases preserve offline use and existing tests. Each phase has its own tests
 
 No architectural decisions remain open. The following inputs/access are needed for the named work; none prevents starting the local foundation, and the app/DB changes remain gated as described.
 
-1. **Dedicated Supabase project access (Phase 3):** need permission/credentials to apply migrations and create test users in the already-created project via Supabase admin tooling (never in the app). Confirm public signup remains disabled and email/password provider is enabled. Before Phase 4 needs the project URL and publishable/anon key for non-secret local config. Test users must be removed/disabled before either real account is connected; app code/tests must contain no service-role key.
+1. **Dedicated Supabase project access (Phases 3–4) — completed for the dedicated project:** the operator applied the migrations, disabled public signup, provisioned and removed disposable test users, and verified the remote schema/RLS/RPCs. Email/password login uses only the project URL and publishable/anon key in local non-secret config; app code and tests contain no service-role, database-password or admin token. Any new environment still needs the same operator-only setup, `disable_signup=true`, and test-user cleanup before real accounts connect.
 2. **Engineering question-bank sample and field rules (Phase 1 importer):** provide representative source files and confirm question types/option/answer/explanation/tag/image/LaTeX requirements so the separate importer/schema validates real data. The collection is independent of programme days/weeks; exact field mapping cannot be finalised from assumptions.
 3. **New programme pack format/examples (Phase 1 loader):** provide or approve sample manifests/Markdown/JSON for the planned MAD1 sprint, DBMS practice, 90-day track and project-milestone programmes so flexible loader validation covers real shapes without altering existing GSoC files.
 4. **Execution gate for migrating the real local DB (Phase 1):** ownership is settled (current installation/account, no merging). Once implementation is approved, running the migration on the actual `data/academy.sqlite3` still requires the verified backup + successful copy dry-run + preserved-data/integrity checks; confirm the backup destination is acceptable before that real migration is run.

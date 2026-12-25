@@ -6,7 +6,7 @@ The project is deliberately simple: one learner, one Flask process, one SQLite f
 
 ## Current status
 
-**Phase 0, Phase 1, Phase 2, the Phase 3 frontend and the Phase 4 Windows desktop launcher are complete.** The Weeks 1–10 curriculum packs are integrated and validated; Weeks 11–12 remain outlines. Phase 4 is ready for review.
+**Phase 0, Phase 1, Phase 2, the Phase 3 frontend, the Phase 4 Windows desktop launcher and the shared-platform Supabase foundation (Phases 3–4 of the shared platform proposal) are complete.** The Weeks 1–10 curriculum packs are integrated and validated; Weeks 11–12 remain outlines. Account sign-in, profile settings and initial device registration work locally with the dedicated Supabase project; asynchronous cloud sync and sharing UI are not implemented yet.
 
 Phase 0 provides:
 
@@ -56,6 +56,14 @@ Phase 4 provides:
 - An idempotent Windows setup script (`setup_windows.ps1`, wrapped by `setup_windows.bat`) that checks Python and Tkinter, creates `.venv` if needed, installs runtime dependencies, runs a non-destructive startup check and creates a custom-icon desktop shortcut
 - Launcher, setup-script, icon and non-destructive installation-check tests
 
+Shared-platform foundation (Phases 3–4 of `docs/SHARED_PLATFORM_ARCHITECTURE.md`) provides:
+
+- Supabase PostgreSQL schema, RLS policies, security-definer RPCs and two-user verification for profiles, learning connections, programmes, programme visibility and activity events; the committed Phase 3 migration was applied unchanged to the dedicated project with public signup disabled
+- Optional manual email/password sign-in through the local Flask app; access tokens stay in process memory only and refresh tokens are stored only in Windows Credential Manager via `keyring`, failing closed without a plaintext fallback
+- Account/session endpoints with an HttpOnly, SameSite=Strict local session cookie and `X-CSRF-Token` checks on account and sync mutations; the SQLite workspace binds to the first signed-in cloud user and refuses a different account
+- Profile display name/timezone/daily goal updates and initial primary device registration through the `register_device` RPC, with single-primary enforcement and own-row-only reads in PostgreSQL
+- No service-role/secret key or cloud admin token in app code, configuration, browser storage, SQLite or repository files
+
 Curriculum packs:
 
 - Weeks 1–10 are migrated from the supplied curriculum packs and marked `ready`. Their lessons, overviews, revision sheets, templates and weekly quizzes are in `content/weeks/week-01` … `week-10`.
@@ -66,7 +74,7 @@ Not yet implemented:
 
 - Curriculum content for Weeks 11–12
 - Activity notes UI/API: the `activity_notes` table exists in the schema, but there are no notes API endpoints yet, so the Phase 3 reader intentionally omits a notes editor
-- User accounts, cloud sync or deployment infrastructure
+- Asynchronous cloud sync, programme visibility/sharing controls, mutual partner connections, device replacement, backfill and the shared dashboard (shared-platform Phases 5–8); current account sign-in does not upload or download learning data
 - Non-Windows desktop shortcuts: the automated desktop launcher and setup script target Windows 10/11
 
 ## Tech stack
@@ -77,10 +85,11 @@ Not yet implemented:
 - Markdown for content and JSON for structured metadata and quizzes
 - Jinja templates, HTML, CSS and vanilla JavaScript for the frontend
 - Tkinter from Python's standard library for the Phase 4 Windows desktop launcher, and PowerShell for the one-time setup script
+- `httpx` for Supabase Auth/PostgREST requests and `keyring` for Windows Credential Manager refresh-token storage in shared-platform account sign-in
 - pytest 9.2.0 for Python, frontend integration and launcher tests
 - Node.js's built-in test runner (optional) for the Markdown renderer tests; Node is not needed to run the application
 
-Flask is the only runtime dependency, and pytest is the only development dependency. The frontend has no package manager, bundler or build step. The desktop launcher adds no third-party runtime dependency or process-management library.
+Runtime dependencies are Flask, `httpx` and `keyring` (pinned in `requirements.txt`); pytest is the only development dependency. The frontend has no package manager, bundler or build step. The desktop launcher adds no third-party runtime dependency or process-management library. See `supabase/README.md` for Supabase schema/runbook details and the Windows Credential Manager prerequisite.
 
 ## Setup on Windows
 
@@ -414,6 +423,10 @@ GSoC-Academy/
     quiz.py                    Quiz scoring and attempt persistence logic
     validate_content.py        Validator command-line entry point
     db.py                      SQLite connection and schema helpers
+    migrations.py              Non-destructive local SQLite schema migrations
+    account.py                 Account/session, CSRF, sync binding and device registration service
+    auth_client.py             Supabase Auth/PostgREST HTTPS client
+    secrets.py                 Keyring-only refresh-token storage (fail closed)
     schema.sql                 Version 1 database schema
     templates/                 Jinja page shells and shared layout
     static/
@@ -434,6 +447,10 @@ GSoC-Academy/
     weeks/
       week-01/ … week-10/      Ready curriculum packs and weekly quizzes
       week-11/ … week-12/      Outline placeholders only
+  supabase/
+    README.md                  Phase 3–4 database files, status and remote runbook
+    migrations/                Committed Phase 3 and Phase 4 SQL migrations
+    tests/                     SQL security tests and Phase 3 remote verifier
   docs/screenshots/            Page screenshots captured during Phase 3 verification
   tests/
     conftest.py                Temporary 12-week content pack builder
@@ -447,6 +464,8 @@ GSoC-Academy/
     test_api.py                Phase 1 API endpoint tests
     test_frontend.py           Phase 3 page-shell, escaping and frontend/API flow tests
     test_launcher.py           Phase 4 launcher, setup-script, icon and install-check tests
+    test_account.py            Shared-platform auth, keyring, CSRF, binding and device tests
+    test_phase4_migration.py   Phase 4 migration static security checks
     js/markdown.test.mjs       Safe Markdown renderer tests (Node test runner)
   data/                        Created at runtime (SQLite database + launcher log); ignored by Git
 ```
@@ -465,8 +484,9 @@ The SQLite database is created at `data/academy.sqlite3`.
 | `activity_progress` | One row per completed activity |
 | `quiz_attempts` | Historical quiz attempts with content version, scoring version, full quiz snapshot, submitted answers and scoring result |
 | `activity_notes` | Reserved for future personal notes; no API or UI is implemented yet |
+| `sync_state` | Non-secret local sync metadata, including the bound `cloud_user_id`, cached email/profile/device display name and device id (never tokens) |
 
-Phase 2 uses the existing version 1 schema without changes: `quiz_attempts` already has all required columns. Attempts are insert-only through the application; no endpoint updates or deletes them. The optional idempotency key is stored in `result_json` and checked inside the `BEGIN IMMEDIATE` write transaction that also inserts the attempt and completes the quiz activity. The curriculum itself is never copied into SQLite. Phases 3 and 4 also leave the schema unchanged. Schema versioning uses SQLite's `PRAGMA user_version`.
+Phase 2 uses the existing version 1 schema without changes: `quiz_attempts` already has all required columns. Attempts are insert-only through the application; no endpoint updates or deletes them. The optional idempotency key is stored in `result_json` and checked inside the `BEGIN IMMEDIATE` write transaction that also inserts the attempt and completes the quiz activity. The curriculum itself is never copied into SQLite. The shared-platform local foundation adds version 2 tables through `academy/migrations.py` without changing existing learner data, and account sign-in stores only the non-secret `sync_state` metadata above locally. Schema versioning uses SQLite's `PRAGMA user_version`.
 
 ### Backup
 
@@ -477,5 +497,5 @@ Stop the application, then copy `data/academy.sqlite3` to a safe location. To re
 - **Curriculum first:** writing and verifying 84 daily sessions is separate educational work from software development. The software estimate does not include authoring the curriculum.
 - **Flexible schedule:** 90 minutes per day is a target; days that differ only produce a validation warning. There is no automatic rescheduling, and late completion never changes future days.
 - **Protected quiz answers:** answer keys stay server-side. Quiz retrieval is allowlisted, scoring happens on the server, and attempt snapshots are stored in SQLite. The frontend only reveals correct answers and explanations from the server's post-submission response and guards against duplicate submissions.
-- **No extra infrastructure:** no authentication, multiple learner profiles, PostgreSQL, Docker, cloud deployment, AI tutor, time tracking, ORM, CSS framework, frontend framework or frontend build chain is part of Phases 0–4.
+- **No extra infrastructure for the local learning app:** the original single-user learning flow needs no account, PostgreSQL, Docker, cloud deployment, AI tutor, time tracking, ORM, CSS framework, frontend framework or frontend build chain. Optional shared-platform sign-in talks only to the dedicated Supabase project using the public URL/publishable key; local learning remains fully functional signed out or offline.
 - **Launcher scope:** the Phase 4 desktop launcher uses only the Python standard library (Tkinter, subprocess, urllib, webbrowser); it binds nothing itself, starts only the project's existing Flask app on `127.0.0.1:5000`, and stops only the child process it owns.
