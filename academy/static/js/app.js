@@ -48,7 +48,9 @@
       path.indexOf("/api/account/") === 0 ||
       path === "/api/account" ||
       path.indexOf("/api/sync/") === 0 ||
-      path === "/api/sync"
+      path === "/api/sync" ||
+      path.indexOf("/api/shared/") === 0 ||
+      path === "/api/shared"
     );
   }
 

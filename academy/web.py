@@ -58,6 +58,11 @@ def progress_page():
     return render_template("progress.html", active_page="progress", page_id="progress")
 
 
+@web.get("/shared")
+def shared_page():
+    return render_template("shared.html", active_page="shared", page_id="shared")
+
+
 @web.get("/settings")
 def settings_page():
     return render_template("settings.html", active_page="settings", page_id="settings")

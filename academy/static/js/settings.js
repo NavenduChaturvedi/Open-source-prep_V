@@ -381,7 +381,7 @@
       '<p class="inline-message" id="account-profile-message" role="status" aria-live="polite" hidden></p>' +
       "</form>" +
       renderSyncSection() +
-      '<div class="notice notice--info" style="margin-top:14px"><div>Events for programmes you explicitly mark as shared sync outbound to an active connected partner when online. Notes, lesson content and quiz answers never leave this device. The shared dashboard is not enabled yet.</div></div>'
+      '<div class="notice notice--info" style="margin-top:14px"><div>Events for programmes you explicitly mark as shared sync outbound to an active connected partner when online. Notes, lesson content and quiz answers never leave this device. <a href="/shared">Open the read-only shared dashboard</a>.</div></div>'
     );
   }
 

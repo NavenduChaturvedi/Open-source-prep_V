@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path, PurePosixPath
 
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, current_app, jsonify, request, session
 
 from . import account, db, learning, outbox, programmes, quiz, sync
 from .content import (
@@ -61,6 +61,8 @@ def enforce_account_csrf():
         or path.startswith("/api/account/")
         or path == "/api/sync"
         or path.startswith("/api/sync/")
+        or path == "/api/shared"
+        or path.startswith("/api/shared/")
     )
     if protected:
         if not account.csrf_header_valid():
@@ -735,6 +737,122 @@ def account_logout():
 def account_profile():
     data = _json_object()
     return jsonify(account.profile_response(data))
+
+
+# ---------------------------------------------------------------------------
+# Phase 6 shared dashboard and connection controls
+# ---------------------------------------------------------------------------
+
+
+def _signed_in_user_id() -> str:
+    user_id = session.get(account.SESSION_USER_KEY)
+    if not isinstance(user_id, str) or not user_id:
+        raise account.AccountError(401, "not_signed_in", "Sign in to use shared learning.")
+    return user_id
+
+
+def _get_cloud_programme_id(programme_id: str) -> str:
+    row = db.get_db().execute(
+        "SELECT cloud_programme_id FROM programmes WHERE id = ?",
+        (programme_id,),
+    ).fetchone()
+    cloud_id = row["cloud_programme_id"] if row is not None else None
+    if not isinstance(cloud_id, str) or not cloud_id:
+        raise ApiError(
+            409,
+            "cloud_programme_not_ready",
+            "Share this programme after it has been uploaded to the cloud.",
+        )
+    return cloud_id
+
+
+@api.get("/shared/dashboard")
+def shared_dashboard():
+    user_id = _signed_in_user_id()
+    connection_id = request.args.get("connection_id")
+    if connection_id is not None and (not connection_id.strip() or len(connection_id) > 64):
+        raise ApiError(400, "invalid_request", "Invalid connection id.")
+    return jsonify(account.get_shared_dashboard(
+        user_id,
+        connection_id=connection_id.strip() if connection_id else None,
+    ))
+
+
+@api.get("/shared/connections")
+def shared_connections():
+    user_id = _signed_in_user_id()
+    client = account.api_client()
+    from .sync.client import SyncApiClient
+    sync_client = SyncApiClient(client)
+
+    def operation(token: str):
+        return sync_client.list_active_connections(token, user_id)
+
+    return jsonify({"connections": account.sync_api_call(user_id, operation)})
+
+
+@api.post("/shared/connections")
+def shared_connection_request():
+    user_id = _signed_in_user_id()
+    data = _json_object()
+    unknown = sorted(set(data) - {"partner_user_id"})
+    if unknown:
+        raise ApiError(400, "invalid_request", f"Unknown field(s): {', '.join(unknown)}")
+    partner = data.get("partner_user_id")
+    if not isinstance(partner, str) or not partner.strip():
+        raise ApiError(400, "invalid_request", "partner_user_id is required.")
+    return jsonify(account.request_connection(user_id, partner.strip()))
+
+
+@api.post("/shared/connections/<connection_id>/respond")
+def shared_connection_response(connection_id: str):
+    user_id = _signed_in_user_id()
+    data = _json_object()
+    unknown = sorted(set(data) - {"accept"})
+    if unknown:
+        raise ApiError(400, "invalid_request", f"Unknown field(s): {', '.join(unknown)}")
+    accept = data.get("accept")
+    if not isinstance(accept, bool):
+        raise ApiError(400, "invalid_request", "accept must be true or false.")
+    return jsonify(account.respond_connection(user_id, connection_id, accept))
+
+
+@api.post("/shared/connections/<connection_id>/revoke")
+def shared_connection_revoke(connection_id: str):
+    user_id = _signed_in_user_id()
+    return jsonify(account.revoke_connection(user_id, connection_id))
+
+
+@api.put("/shared/programmes/<programme_id>/visibility")
+def shared_programme_visibility(programme_id: str):
+    user_id = _signed_in_user_id()
+    _require_programme_known(programme_id)
+    data = _json_object()
+    unknown = sorted(set(data) - {"connection_id", "shared"})
+    if unknown:
+        raise ApiError(400, "invalid_request", f"Unknown field(s): {', '.join(unknown)}")
+    connection_id = data.get("connection_id")
+    shared = data.get("shared")
+    if not isinstance(connection_id, str) or not connection_id.strip():
+        raise ApiError(400, "invalid_request", "connection_id is required.")
+    if not isinstance(shared, bool):
+        raise ApiError(400, "invalid_request", "shared must be true or false.")
+
+    # Update local preference first so the worker and UI remain consistent,
+    # then confirm server visibility. The server remains authoritative.
+    outbox.set_programme_shared(db.get_db(), programme_id, shared)
+    result = account.set_shared_visibility(
+        user_id,
+        programme_id=_get_cloud_programme_id(programme_id),
+        connection_id=connection_id.strip(),
+        shared=shared,
+    )
+    if sync and hasattr(sync, "get_service"):
+        try:
+            sync.get_service().wake()
+        except Exception:
+            pass
+    return jsonify(result)
 
 
 # ---------------------------------------------------------------------------

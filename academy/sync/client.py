@@ -358,6 +358,59 @@ class SyncApiClient:
             raise AuthProtocolError()
         return updated["id"]
 
+    def get_shared_dashboard(
+        self,
+        access_token: str,
+        *,
+        connection_id: str | None = None,
+    ) -> dict[str, Any]:
+        body = {"p_connection_id": connection_id} if connection_id is not None else {}
+        data = self.auth_client.api_request(
+            access_token,
+            "POST",
+            "/rest/v1/rpc/get_shared_dashboard",
+            json_body=body,
+        )
+        if not isinstance(data, dict):
+            raise AuthProtocolError()
+        required = {"connection", "learners", "programmes", "timeline", "generated_at"}
+        if not required <= set(data):
+            raise AuthProtocolError()
+        if not isinstance(data["learners"], list):
+            raise AuthProtocolError()
+        if not isinstance(data["programmes"], list):
+            raise AuthProtocolError()
+        if not isinstance(data["timeline"], list):
+            raise AuthProtocolError()
+        return data
+
+    def request_connection(self, access_token: str, partner_user_id: str) -> str:
+        data = self.auth_client.api_request(
+            access_token,
+            "POST",
+            "/rest/v1/rpc/request_connection",
+            json_body={"p_partner_user_id": partner_user_id},
+        )
+        if not isinstance(data, str) or not data:
+            raise AuthProtocolError()
+        return data
+
+    def respond_connection(self, access_token: str, connection_id: str, accept: bool) -> None:
+        self.auth_client.api_request(
+            access_token,
+            "POST",
+            "/rest/v1/rpc/respond_connection",
+            json_body={"p_connection_id": connection_id, "p_accept": bool(accept)},
+        )
+
+    def revoke_connection(self, access_token: str, connection_id: str) -> None:
+        self.auth_client.api_request(
+            access_token,
+            "POST",
+            "/rest/v1/rpc/revoke_connection",
+            json_body={"p_connection_id": connection_id},
+        )
+
     def set_programme_visibility(
         self,
         access_token: str,

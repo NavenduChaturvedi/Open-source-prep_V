@@ -17,6 +17,7 @@ import socket
 import sys
 import threading
 import time
+from datetime import datetime, timezone
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
@@ -1057,6 +1058,137 @@ class AccountService:
     ) -> Any:
         """Run one cloud sync operation with a single coordinated 401 retry."""
         return self._call_with_token_retry(user_id, operation, context="sync")
+
+    # -------------------------------------------------------- shared dashboard
+    def get_shared_dashboard(
+        self,
+        user_id: str,
+        *,
+        connection_id: str | None = None,
+        allow_stale: bool = True,
+    ) -> dict[str, Any]:
+        client = self._require_client()
+        with self._lock:
+            state = self._live.get(user_id)
+            if state is None:
+                raise AccountError(401, "not_signed_in", "Sign in to view the shared dashboard.")
+
+        from .sync.client import SyncApiClient
+
+        sync_client = SyncApiClient(client)
+
+        def operation(token: str) -> dict[str, Any]:
+            return sync_client.get_shared_dashboard(
+                token,
+                connection_id=connection_id,
+            )
+
+        try:
+            payload = self.sync_api_call(user_id, operation)
+        except AccountError:
+            if allow_stale:
+                cached = self.read_shared_dashboard_cache()
+                if cached is not None:
+                    cached["stale"] = True
+                    cached["cache_used"] = True
+                    return cached
+            raise
+
+        cached_at = None
+        with self._lock:
+            cached_at = self._utc_iso()
+        connection = self._connect()
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            self._sync_set(connection, "last_dashboard_cache_json", json.dumps(payload))
+            self._sync_set(connection, "last_dashboard_cache_at", cached_at)
+            connection.commit()
+        finally:
+            connection.close()
+        payload = dict(payload)
+        payload["stale"] = False
+        payload["cached_at"] = cached_at
+        return payload
+
+    def read_shared_dashboard_cache(self) -> dict[str, Any] | None:
+        connection = self._connect()
+        try:
+            raw = self._sync_get(connection, "last_dashboard_cache_json")
+            cached_at = self._sync_get(connection, "last_dashboard_cache_at")
+        finally:
+            connection.close()
+        if not raw:
+            return None
+        try:
+            payload = json.loads(raw)
+        except Exception:
+            return None
+        if not isinstance(payload, dict):
+            return None
+        payload = dict(payload)
+        payload["cached_at"] = cached_at
+        payload["stale"] = True
+        payload["cache_used"] = True
+        return payload
+
+    def request_connection(self, user_id: str, partner_user_id: str) -> dict[str, str]:
+        client = self._require_client()
+        from .sync.client import SyncApiClient
+        sync_client = SyncApiClient(client)
+
+        def operation(token: str) -> str:
+            return sync_client.request_connection(token, partner_user_id)
+
+        connection_id = self.sync_api_call(user_id, operation)
+        return {"connection_id": connection_id}
+
+    def respond_connection(self, user_id: str, connection_id: str, accept: bool) -> dict[str, bool]:
+        client = self._require_client()
+        from .sync.client import SyncApiClient
+        sync_client = SyncApiClient(client)
+
+        def operation(token: str) -> None:
+            sync_client.respond_connection(token, connection_id, accept)
+
+        self.sync_api_call(user_id, operation)
+        return {"accepted": bool(accept)}
+
+    def revoke_connection(self, user_id: str, connection_id: str) -> dict[str, bool]:
+        client = self._require_client()
+        from .sync.client import SyncApiClient
+        sync_client = SyncApiClient(client)
+
+        def operation(token: str) -> None:
+            sync_client.revoke_connection(token, connection_id)
+
+        self.sync_api_call(user_id, operation)
+        return {"revoked": True}
+
+    def set_shared_visibility(
+        self,
+        user_id: str,
+        *,
+        programme_id: str,
+        connection_id: str,
+        shared: bool,
+    ) -> dict[str, bool]:
+        client = self._require_client()
+        from .sync.client import SyncApiClient
+        sync_client = SyncApiClient(client)
+
+        def operation(token: str) -> None:
+            sync_client.set_programme_visibility(
+                token,
+                programme_id=programme_id,
+                connection_id=connection_id,
+                shared=shared,
+            )
+
+        self.sync_api_call(user_id, operation)
+        return {"shared": bool(shared)}
+
+    def _utc_iso(self) -> str:
+        return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
     # ---------------------------------------------------------------- profile
     def update_profile(self, user_id: str, fields: dict[str, Any]) -> dict[str, Any]:
