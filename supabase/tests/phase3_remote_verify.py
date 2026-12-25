@@ -911,7 +911,998 @@ class RemoteVerifier:
         )
         self._check("direct connection and activity event inserts are denied")
 
-    # === FLOWS ===
+    # ---------------------------------------------- consent, sharing, events
+    def _verify_connection_and_sharing(self) -> None:
+        token_a = self.tokens["A"]
+        token_b = self.tokens["B"]
+        user_a = self.user_ids["A"]
+        user_b = self.user_ids["B"]
+        pair = {user_a, user_b}
+
+        active = self._get_rows(
+            "learning_connections",
+            token_a,
+            filters=[("revoked_at", "is.null")],
+        )
+        for row in active:
+            if isinstance(row, dict) and {row.get("user_a"), row.get("user_b")} == pair:
+                stale_id = parse_uuid(row.get("id"), "stale connection id")
+                self._rpc(
+                    "revoke_connection",
+                    token_a,
+                    {"p_connection_id": stale_id},
+                    "clear stale active test connection",
+                )
+        self._check("no stale active connection remains between the test users")
+
+        connection_id = parse_uuid(
+            self._rpc(
+                "request_connection",
+                token_a,
+                {"p_partner_user_id": user_b},
+                "request A->B connection",
+            ),
+            "request_connection result",
+        )
+        self.connection_id = connection_id
+
+        rows_a = self._get_rows(
+            "learning_connections", token_a, filters=[("id", _eq(connection_id))]
+        )
+        rows_b = self._get_rows(
+            "learning_connections", token_b, filters=[("id", _eq(connection_id))]
+        )
+        self._require(
+            len(rows_a) == 1 and len(rows_b) == 1,
+            "pending connection is not visible to both members",
+        )
+        row = rows_a[0]
+        self._require(
+            isinstance(row, dict)
+            and {row.get("user_a"), row.get("user_b")} == pair
+            and row.get("requested_by") == user_a
+            and row.get("revoked_at") is None,
+            "pending connection has unexpected membership or requester",
+        )
+        requester_column = (
+            "user_a_consented_at" if row.get("user_a") == user_a else "user_b_consented_at"
+        )
+        other_column = (
+            "user_b_consented_at" if requester_column == "user_a_consented_at" else "user_a_consented_at"
+        )
+        self._require(
+            row.get(requester_column) is not None and row.get(other_column) is None,
+            "pending connection must record only requester consent",
+        )
+        self._check("explicit request creates a pending connection with only requester consent")
+
+        own_accept = self._rest(
+            "POST",
+            "rpc/respond_connection",
+            token_a,
+            body={"p_connection_id": connection_id, "p_accept": True},
+        )
+        self._expect_denied(
+            own_accept,
+            "requester accepting own request",
+            contains="cannot_respond_to_own_request",
+        )
+        rows_b = self._get_rows(
+            "learning_connections", token_b, filters=[("id", _eq(connection_id))]
+        )
+        self._require(
+            len(rows_b) == 1 and rows_b[0].get(other_column) is None,
+            "own request acceptance attempt fabricated recipient consent",
+        )
+        self._check("requester cannot accept their own connection request")
+
+        pending_share = self._rest(
+            "POST",
+            "rpc/set_programme_visibility",
+            token_a,
+            body={
+                "p_programme_id": self.programme_a_id,
+                "p_connection_id": connection_id,
+                "p_shared": True,
+            },
+        )
+        self._expect_denied(
+            pending_share,
+            "sharing before connection acceptance",
+            contains="connection_not_active",
+        )
+        self._expect_empty(
+            self._get_rows(
+                "programme_visibility",
+                token_a,
+                filters=[
+                    ("programme_id", _eq(self.programme_a_id)),
+                    ("connection_id", _eq(connection_id)),
+                ],
+            ),
+            "pending connection stored a visibility row",
+        )
+
+        pending_event_id = str(uuid.uuid4())
+        pending_result = self._ingest(
+            token_a,
+            [completed_event(pending_event_id, self.programme_a_id)],
+            "ingest while connection is pending",
+        )
+        self._expect_ingest(
+            pending_result,
+            [(pending_event_id, "not_shared")],
+            "ingest while connection is pending",
+        )
+        self._expect_empty(
+            self._get_rows("activity_events", token_a, filters=[("id", _eq(pending_event_id))]),
+            "pending connection stored an event",
+        )
+        self._expect_empty(
+            self._get_rows("programmes", token_b, filters=[("id", _eq(self.programme_a_id))]),
+            "pending connection exposed A programme to B",
+        )
+        self._expect_empty(
+            self._get_rows(
+                "activity_events",
+                token_b,
+                filters=[("programme_id", _eq(self.programme_a_id))],
+            ),
+            "pending connection exposed A events to B",
+        )
+        self._check("pending connection blocks sharing, ingestion and partner access")
+
+        response = self._rest(
+            "POST",
+            "rpc/respond_connection",
+            token_b,
+            body={"p_connection_id": connection_id, "p_accept": True},
+        )
+        self._expect_ok(response, "recipient accepts connection")
+        accepted = self._get_rows(
+            "learning_connections", token_a, filters=[("id", _eq(connection_id))]
+        )
+        self._require(
+            len(accepted) == 1
+            and isinstance(accepted[0], dict)
+            and accepted[0].get("user_a_consented_at") is not None
+            and accepted[0].get("user_b_consented_at") is not None
+            and accepted[0].get("revoked_at") is None,
+            "recipient acceptance did not produce mutual consent",
+        )
+        self._check("recipient acceptance records mutual consent")
+
+        self._expect_empty(
+            self._get_rows("programmes", token_b, filters=[("id", _eq(self.programme_a_id))]),
+            "accepted connection alone exposed A programme to B",
+        )
+        self._expect_empty(
+            self._get_rows(
+                "activity_events",
+                token_b,
+                filters=[("programme_id", _eq(self.programme_a_id))],
+            ),
+            "accepted connection alone exposed A events to B",
+        )
+        self._check("accepted connection alone does not expose an unshared programme")
+
+        self._rpc(
+            "set_programme_visibility",
+            token_a,
+            {
+                "p_programme_id": self.programme_a_id,
+                "p_connection_id": connection_id,
+                "p_shared": True,
+            },
+            "share A programme with B",
+        )
+        vis_a = self._get_rows(
+            "programme_visibility",
+            token_a,
+            filters=[
+                ("programme_id", _eq(self.programme_a_id)),
+                ("connection_id", _eq(connection_id)),
+            ],
+        )
+        vis_b = self._get_rows(
+            "programme_visibility",
+            token_b,
+            filters=[
+                ("programme_id", _eq(self.programme_a_id)),
+                ("connection_id", _eq(connection_id)),
+            ],
+        )
+        self._require(
+            len(vis_a) == 1
+            and vis_a[0].get("shared") is True
+            and vis_a[0].get("updated_by") == user_a
+            and len(vis_b) == 1
+            and vis_b[0].get("shared") is True,
+            "A-owned sharing row was not created/visible as expected",
+        )
+        b_view = self._get_rows(
+            "programmes", token_b, filters=[("id", _eq(self.programme_a_id))]
+        )
+        self._require(
+            len(b_view) == 1 and b_view[0].get("owner_id") == user_a,
+            "B does not see shared A programme metadata",
+        )
+        self._check("owner can enable A->B sharing and partner sees metadata and visibility")
+
+        non_owner_share = self._rest(
+            "POST",
+            "rpc/set_programme_visibility",
+            token_b,
+            body={
+                "p_programme_id": self.programme_a_id,
+                "p_connection_id": connection_id,
+                "p_shared": False,
+            },
+        )
+        self._expect_denied(
+            non_owner_share,
+            "non-owner changing A programme sharing",
+            contains="programme_not_found",
+        )
+        direct_visibility = self._rest(
+            "PATCH",
+            "programme_visibility",
+            token_a,
+            query=[
+                ("programme_id", _eq(self.programme_a_id)),
+                ("connection_id", _eq(connection_id)),
+            ],
+            body={"shared": False},
+            prefer="return=representation",
+        )
+        self._expect_denied(direct_visibility, "direct programme visibility update")
+        self._require(
+            len(
+                self._get_rows(
+                    "programme_visibility",
+                    token_a,
+                    filters=[
+                        ("programme_id", _eq(self.programme_a_id)),
+                        ("connection_id", _eq(connection_id)),
+                    ],
+                )
+            )
+            == 1,
+            "visibility row disappeared after denied mutation",
+        )
+        self._check("non-owner and direct visibility mutations are denied")
+
+        self.event_a_id = str(uuid.uuid4())
+        first = self._ingest(
+            token_a,
+            [
+                completed_event(
+                    self.event_a_id,
+                    self.programme_a_id,
+                    title="Exercise 1",
+                )
+            ],
+            "ingest first A event",
+        )
+        self._expect_ingest(first, [(self.event_a_id, "accepted")], "ingest first A event")
+        self._check("valid allowlisted activity event is accepted")
+
+        tampered = self._ingest(
+            token_a,
+            [
+                completed_event(
+                    self.event_a_id,
+                    self.programme_a_id,
+                    title="Tampered",
+                    week=2,
+                    day=2,
+                    revision=99,
+                    estimated_minutes=999,
+                    occurred_at="2026-12-25T11:00:00Z",
+                )
+            ],
+            "resubmit duplicate A event",
+        )
+        self._expect_ingest(
+            tampered, [(self.event_a_id, "duplicate")], "resubmit duplicate A event"
+        )
+        original = self._get_rows(
+            "activity_events", token_a, filters=[("id", _eq(self.event_a_id))]
+        )
+        self._require(
+            len(original) == 1
+            and original[0].get("revision") == 1
+            and original[0].get("estimated_minutes") == 30
+            and isinstance(original[0].get("summary"), dict)
+            and original[0]["summary"].get("title") == "Exercise 1",
+            "duplicate event overwrote the original row",
+        )
+        self._check("duplicate event ID is idempotent and leaves original row unchanged")
+
+        attempt_ref = str(uuid.uuid4())
+        self.quiz_a_id = str(uuid.uuid4())
+        quiz_accepted = self._ingest(
+            token_a,
+            [quiz_event(self.quiz_a_id, self.programme_a_id, attempt_ref)],
+            "ingest quiz event",
+        )
+        self._expect_ingest(
+            quiz_accepted, [(self.quiz_a_id, "accepted")], "ingest quiz event"
+        )
+        quiz_same_id = self._ingest(
+            token_a,
+            [quiz_event(self.quiz_a_id, self.programme_a_id, attempt_ref)],
+            "resubmit quiz event id",
+        )
+        self._expect_ingest(
+            quiz_same_id, [(self.quiz_a_id, "duplicate")], "resubmit quiz event id"
+        )
+        fresh_quiz_event_id = str(uuid.uuid4())
+        quiz_same_attempt = self._ingest(
+            token_a,
+            [quiz_event(fresh_quiz_event_id, self.programme_a_id, attempt_ref)],
+            "resubmit quiz attempt_ref",
+        )
+        self._expect_ingest(
+            quiz_same_attempt,
+            [(fresh_quiz_event_id, "duplicate")],
+            "resubmit quiz attempt_ref",
+        )
+        quiz_rows = self._get_rows(
+            "activity_events", token_a, filters=[("programme_id", _eq(self.programme_a_id))]
+        )
+        self._require(
+            len(quiz_rows) == 2
+            and any(
+                row.get("id") == self.quiz_a_id
+                and row.get("attempt_ref") == attempt_ref
+                and isinstance(row.get("summary"), dict)
+                and row["summary"].get("attempt_ref") == attempt_ref
+                for row in quiz_rows
+                if isinstance(row, dict)
+            ),
+            "quiz attempt deduplication did not store exactly one event",
+        )
+        self._check("quiz attempts are deduplicated by event ID and attempt_ref")
+
+        bad_notes_id = str(uuid.uuid4())
+        bad_answers_id = str(uuid.uuid4())
+        bad_user_id_id = str(uuid.uuid4())
+        bad_attempt_ref = str(uuid.uuid4())
+        bad_events = [
+            completed_event(
+                bad_notes_id,
+                self.programme_a_id,
+                extra_summary={"notes": "private notes must not be stored"},
+            ),
+            quiz_event(
+                bad_answers_id,
+                self.programme_a_id,
+                bad_attempt_ref,
+                extra_summary={"answers": {"q1": "secret answer"}},
+            ),
+            completed_event(
+                bad_user_id_id,
+                self.programme_a_id,
+                extra_top={"user_id": user_b},
+            ),
+        ]
+        rejected = self._ingest(token_a, bad_events, "reject sensitive event fields")
+        self._expect_ingest(
+            rejected,
+            [
+                (bad_notes_id, "invalid"),
+                (bad_answers_id, "invalid"),
+                (bad_user_id_id, "invalid"),
+            ],
+            "reject sensitive event fields",
+        )
+        for bad_id in (bad_notes_id, bad_answers_id, bad_user_id_id):
+            self._expect_empty(
+                self._get_rows("activity_events", token_a, filters=[("id", _eq(bad_id))]),
+                "sensitive/forged event was stored",
+            )
+        self._require(
+            len(
+                self._get_rows(
+                    "activity_events",
+                    token_a,
+                    filters=[("programme_id", _eq(self.programme_a_id))],
+                )
+            )
+            == 2,
+            "rejected payloads changed A event count",
+        )
+        self._check("notes, quiz answers and client-supplied user_id are rejected")
+
+        not_owner_event_id = str(uuid.uuid4())
+        not_owner = self._ingest(
+            token_a,
+            [completed_event(not_owner_event_id, self.programme_b_id)],
+            "A ingesting into B programme",
+        )
+        self._expect_ingest(
+            not_owner, [(not_owner_event_id, "not_owner")], "A ingesting into B programme"
+        )
+        self._expect_empty(
+            self._get_rows("activity_events", token_b, filters=[("id", _eq(not_owner_event_id))]),
+            "A forged event into B programme was stored",
+        )
+        self._check("A cannot ingest events into a B-owned programme")
+
+        shared_events = self._get_rows(
+            "activity_events",
+            token_b,
+            filters=[("programme_id", _eq(self.programme_a_id))],
+        )
+        self._require(
+            len(shared_events) == 2
+            and {row.get("id") for row in shared_events} == {self.event_a_id, self.quiz_a_id}
+            and all(row.get("user_id") == user_a for row in shared_events),
+            "B shared event read did not return exactly A allowed events",
+        )
+        for row in shared_events:
+            summary = row.get("summary")
+            self._require(
+                isinstance(summary, dict)
+                and "notes" not in summary
+                and "answers" not in summary
+                and "user_id" not in summary,
+                "B shared event read exposed disallowed summary keys",
+            )
+        self._expect_empty(
+            self._get_rows("profiles", token_b, filters=[("user_id", _eq(user_a))]),
+            "sharing exposed A private profile to B",
+        )
+        self._check("partner reads shared programme metadata, visibility and allowlisted events only")
+
+        self._expect_empty(
+            self._get_rows("programmes", token_a, filters=[("id", _eq(self.programme_b_id))]),
+            "A sees unshared B programme",
+        )
+        self._expect_empty(
+            self._get_rows(
+                "programme_visibility",
+                token_a,
+                filters=[
+                    ("programme_id", _eq(self.programme_b_id)),
+                    ("connection_id", _eq(connection_id)),
+                ],
+            ),
+            "A sees visibility for unshared B programme",
+        )
+        unshared_b_event_id = str(uuid.uuid4())
+        unshared_b_result = self._ingest(
+            token_b,
+            [completed_event(unshared_b_event_id, self.programme_b_id)],
+            "B ingest before sharing",
+        )
+        self._expect_ingest(
+            unshared_b_result,
+            [(unshared_b_event_id, "not_shared")],
+            "B ingest before sharing",
+        )
+        self._expect_empty(
+            self._get_rows(
+                "activity_events", token_b, filters=[("id", _eq(unshared_b_event_id))]
+            ),
+            "unshared B event was stored",
+        )
+        self._check("B cannot expose or ingest its unshared programme before enabling sharing")
+
+        self._rpc(
+            "set_programme_visibility",
+            token_b,
+            {
+                "p_programme_id": self.programme_b_id,
+                "p_connection_id": connection_id,
+                "p_shared": True,
+            },
+            "share B programme with A",
+        )
+        b_vis_owner = self._get_rows(
+            "programme_visibility",
+            token_b,
+            filters=[
+                ("programme_id", _eq(self.programme_b_id)),
+                ("connection_id", _eq(connection_id)),
+            ],
+        )
+        b_vis_partner = self._get_rows(
+            "programme_visibility",
+            token_a,
+            filters=[
+                ("programme_id", _eq(self.programme_b_id)),
+                ("connection_id", _eq(connection_id)),
+            ],
+        )
+        self._require(
+            len(b_vis_owner) == 1
+            and b_vis_owner[0].get("shared") is True
+            and b_vis_owner[0].get("updated_by") == user_b
+            and len(b_vis_partner) == 1
+            and b_vis_partner[0].get("shared") is True,
+            "B->A visibility row was not created/visible as expected",
+        )
+        a_view_b = self._get_rows(
+            "programmes", token_a, filters=[("id", _eq(self.programme_b_id))]
+        )
+        self._require(
+            len(a_view_b) == 1 and a_view_b[0].get("owner_id") == user_b,
+            "A cannot see shared B programme metadata",
+        )
+        self._check("B->A sharing is enabled independently of A->B sharing")
+
+        self.event_b_id = str(uuid.uuid4())
+        b_event_result = self._ingest(
+            token_b,
+            [
+                completed_event(
+                    self.event_b_id,
+                    self.programme_b_id,
+                    title="B Exercise",
+                )
+            ],
+            "ingest B shared event",
+        )
+        self._expect_ingest(
+            b_event_result, [(self.event_b_id, "accepted")], "ingest B shared event"
+        )
+        a_reads_b = self._get_rows(
+            "activity_events",
+            token_a,
+            filters=[("programme_id", _eq(self.programme_b_id))],
+        )
+        self._require(
+            len(a_reads_b) == 1
+            and a_reads_b[0].get("id") == self.event_b_id
+            and a_reads_b[0].get("user_id") == user_b,
+            "A shared read of B events is incorrect",
+        )
+        self._check("A can read B shared programme events")
+
+        collision = self._ingest(
+            token_b,
+            [
+                completed_event(
+                    self.event_a_id,
+                    self.programme_b_id,
+                    title="Collision",
+                    revision=7,
+                    occurred_at="2026-12-25T10:30:00Z",
+                )
+            ],
+            "B reusing A event ID",
+        )
+        self._expect_ingest(
+            collision,
+            [(self.event_a_id, "conflict")],
+            "B reusing A event ID",
+        )
+        original = self._get_rows(
+            "activity_events", token_a, filters=[("id", _eq(self.event_a_id))]
+        )
+        self._require(
+            len(original) == 1
+            and original[0].get("user_id") == user_a
+            and original[0].get("revision") == 1
+            and isinstance(original[0].get("summary"), dict)
+            and original[0]["summary"].get("title") == "Exercise 1",
+            "foreign event ID collision changed the original event",
+        )
+        self._check("foreign event ID collision is rejected without overwriting original")
+
+        self._rpc(
+            "set_programme_visibility",
+            token_b,
+            {
+                "p_programme_id": self.programme_b_id,
+                "p_connection_id": connection_id,
+                "p_shared": False,
+            },
+            "unshare B programme",
+        )
+        b_vis_owner = self._get_rows(
+            "programme_visibility",
+            token_b,
+            filters=[
+                ("programme_id", _eq(self.programme_b_id)),
+                ("connection_id", _eq(connection_id)),
+            ],
+        )
+        self._require(
+            len(b_vis_owner) == 1 and b_vis_owner[0].get("shared") is False,
+            "owner cannot see its own disabled B visibility row",
+        )
+        self._expect_empty(
+            self._get_rows("programmes", token_a, filters=[("id", _eq(self.programme_b_id))]),
+            "unshared B programme still visible to A",
+        )
+        self._expect_empty(
+            self._get_rows(
+                "programme_visibility",
+                token_a,
+                filters=[
+                    ("programme_id", _eq(self.programme_b_id)),
+                    ("connection_id", _eq(connection_id)),
+                ],
+            ),
+            "unshared B visibility row still visible to A",
+        )
+        self._expect_empty(
+            self._get_rows(
+                "activity_events",
+                token_a,
+                filters=[("programme_id", _eq(self.programme_b_id))],
+            ),
+            "unshared B events still visible to A",
+        )
+        self._check("unsharing B programme hides metadata, visibility and events from A")
+
+        b_own_events = self._get_rows(
+            "activity_events",
+            token_b,
+            filters=[("programme_id", _eq(self.programme_b_id))],
+        )
+        self._require(
+            len(b_own_events) == 1 and b_own_events[0].get("id") == self.event_b_id,
+            "B owner lost own event history after unsharing",
+        )
+        blocked_b_id = str(uuid.uuid4())
+        blocked_b_result = self._ingest(
+            token_b,
+            [completed_event(blocked_b_id, self.programme_b_id)],
+            "B ingest after unsharing",
+        )
+        self._expect_ingest(
+            blocked_b_result,
+            [(blocked_b_id, "not_shared")],
+            "B ingest after unsharing",
+        )
+        self._expect_empty(
+            self._get_rows("activity_events", token_b, filters=[("id", _eq(blocked_b_id))]),
+            "ingestion succeeded for unshared B programme",
+        )
+        self._check("unshared B programme blocks new ingestion and keeps owner history")
+
+        a_share_still = self._get_rows(
+            "programme_visibility",
+            token_a,
+            filters=[
+                ("programme_id", _eq(self.programme_a_id)),
+                ("connection_id", _eq(connection_id)),
+            ],
+        )
+        b_still_sees_a = self._get_rows(
+            "programmes", token_b, filters=[("id", _eq(self.programme_a_id))]
+        )
+        b_still_reads_a = self._get_rows(
+            "activity_events",
+            token_b,
+            filters=[("programme_id", _eq(self.programme_a_id))],
+        )
+        self._require(
+            len(a_share_still) == 1
+            and a_share_still[0].get("shared") is True
+            and len(b_still_sees_a) == 1
+            and len(b_still_reads_a) == 2,
+            "A->B sharing was affected by disabling B->A sharing",
+        )
+        self._check("A->B sharing remains active after B->A sharing is disabled")
+
+    def _verify_revocation_and_new_request(self) -> None:
+        token_a = self.tokens["A"]
+        token_b = self.tokens["B"]
+        user_a = self.user_ids["A"]
+        user_b = self.user_ids["B"]
+        pair = {user_a, user_b}
+        connection_id = self.connection_id
+
+        revoke = self._rest(
+            "POST",
+            "rpc/revoke_connection",
+            token_b,
+            body={"p_connection_id": connection_id},
+        )
+        self._expect_ok(revoke, "revoke connection")
+        revoked_rows = self._get_rows(
+            "learning_connections", token_a, filters=[("id", _eq(connection_id))]
+        )
+        self._require(
+            len(revoked_rows) == 1
+            and revoked_rows[0].get("revoked_at") is not None
+            and revoked_rows[0].get("revoked_by") == user_b,
+            "connection row was not marked revoked by the acting member",
+        )
+        self._check("either member can revoke an active connection")
+
+        a_stale_share = self._get_rows(
+            "programme_visibility",
+            token_a,
+            filters=[
+                ("programme_id", _eq(self.programme_a_id)),
+                ("connection_id", _eq(connection_id)),
+            ],
+        )
+        self._require(
+            len(a_stale_share) == 1 and a_stale_share[0].get("shared") is True,
+            "owner lost its own sharing preference on revocation",
+        )
+        self._expect_empty(
+            self._get_rows("programmes", token_b, filters=[("id", _eq(self.programme_a_id))]),
+            "revoked partner still reads shared programme metadata",
+        )
+        self._expect_empty(
+            self._get_rows(
+                "programme_visibility",
+                token_b,
+                filters=[
+                    ("programme_id", _eq(self.programme_a_id)),
+                    ("connection_id", _eq(connection_id)),
+                ],
+            ),
+            "revoked partner still reads sharing visibility row",
+        )
+        self._expect_empty(
+            self._get_rows(
+                "activity_events",
+                token_b,
+                filters=[("programme_id", _eq(self.programme_a_id))],
+            ),
+            "revoked partner still reads shared events",
+        )
+        self._check("revocation hides shared metadata, visibility and events despite shared=true")
+
+        revoked_event_id = str(uuid.uuid4())
+        blocked = self._ingest(
+            token_a,
+            [completed_event(revoked_event_id, self.programme_a_id)],
+            "ingest queued event after revocation",
+        )
+        self._expect_ingest(
+            blocked,
+            [(revoked_event_id, "not_shared")],
+            "ingest queued event after revocation",
+        )
+        self._expect_empty(
+            self._get_rows("activity_events", token_a, filters=[("id", _eq(revoked_event_id))]),
+            "queued event was stored after connection revocation",
+        )
+        self._check("revoked connection blocks ingestion of queued events")
+
+        revoke_again = self._rest(
+            "POST",
+            "rpc/revoke_connection",
+            token_b,
+            body={"p_connection_id": connection_id},
+        )
+        self._expect_denied(
+            revoke_again, "revoking an inactive connection", contains="connection_inactive"
+        )
+        unshare_after_revoke = self._rest(
+            "POST",
+            "rpc/set_programme_visibility",
+            token_a,
+            body={
+                "p_programme_id": self.programme_a_id,
+                "p_connection_id": connection_id,
+                "p_shared": False,
+            },
+        )
+        self._expect_denied(
+            unshare_after_revoke,
+            "changing sharing on a revoked connection",
+            contains="connection_not_active",
+        )
+        self._check("revoked connection cannot be used or revoked again")
+
+        a_prog = self._get_rows(
+            "programmes", token_a, filters=[("id", _eq(self.programme_a_id))]
+        )
+        a_events = self._get_rows(
+            "activity_events",
+            token_a,
+            filters=[("programme_id", _eq(self.programme_a_id))],
+        )
+        b_prog = self._get_rows(
+            "programmes", token_b, filters=[("id", _eq(self.programme_b_id))]
+        )
+        b_events = self._get_rows(
+            "activity_events",
+            token_b,
+            filters=[("programme_id", _eq(self.programme_b_id))],
+        )
+        self._require(
+            len(a_prog) == 1
+            and len(a_events) == 2
+            and {row.get("id") for row in a_events} == {self.event_a_id, self.quiz_a_id}
+            and len(b_prog) == 1
+            and len(b_events) == 1
+            and b_events[0].get("id") == self.event_b_id,
+            "owners lost their own programme metadata or history after revocation",
+        )
+        self._check("owners retain own programme metadata and history after revocation")
+
+        new_connection_id = parse_uuid(
+            self._rpc(
+                "request_connection",
+                token_a,
+                {"p_partner_user_id": user_b},
+                "new request after revocation",
+            ),
+            "new request result",
+        )
+        self._require(
+            new_connection_id != connection_id,
+            "request after revocation reused the revoked connection id",
+        )
+        new_rows = self._get_rows(
+            "learning_connections", token_a, filters=[("id", _eq(new_connection_id))]
+        )
+        self._require(
+            len(new_rows) == 1
+            and isinstance(new_rows[0], dict)
+            and new_rows[0].get("requested_by") == user_a
+            and new_rows[0].get("revoked_at") is None
+            and {new_rows[0].get("user_a"), new_rows[0].get("user_b")} == pair,
+            "new connection request after revocation is not pending",
+        )
+        new_row = new_rows[0]
+        new_requester_col = (
+            "user_a_consented_at"
+            if new_row.get("user_a") == user_a
+            else "user_b_consented_at"
+        )
+        new_other_col = (
+            "user_b_consented_at"
+            if new_requester_col == "user_a_consented_at"
+            else "user_a_consented_at"
+        )
+        self._require(
+            new_row.get(new_requester_col) is not None and new_row.get(new_other_col) is None,
+            "new request after revocation fabricated recipient consent",
+        )
+        decline = self._rest(
+            "POST",
+            "rpc/respond_connection",
+            token_b,
+            body={"p_connection_id": new_connection_id, "p_accept": False},
+        )
+        self._expect_ok(decline, "recipient declines new request")
+        declined_rows = self._get_rows(
+            "learning_connections", token_b, filters=[("id", _eq(new_connection_id))]
+        )
+        self._require(
+            len(declined_rows) == 1
+            and declined_rows[0].get("revoked_at") is not None
+            and declined_rows[0].get("revoked_by") == user_b,
+            "declining a request did not revoke the new connection row",
+        )
+        active_after = self._get_rows(
+            "learning_connections",
+            token_a,
+            filters=[("revoked_at", "is.null")],
+        )
+        self._require(
+            not any(
+                isinstance(row, dict) and {row.get("user_a"), row.get("user_b")} == pair
+                for row in active_after
+            ),
+            "active connection still exists after decline",
+        )
+        self._check("new request after revocation is fresh and recipient decline revokes it")
+
+        share_declined = self._rest(
+            "POST",
+            "rpc/set_programme_visibility",
+            token_a,
+            body={
+                "p_programme_id": self.programme_a_id,
+                "p_connection_id": new_connection_id,
+                "p_shared": True,
+            },
+        )
+        self._expect_denied(
+            share_declined,
+            "sharing on declined connection",
+            contains="connection_not_active",
+        )
+        self._check("declined connection cannot be used for sharing")
+
+    def _verify_anon_denied(self) -> None:
+        table_read = self._rest("GET", "profiles", None, query=[("select", "*")])
+        self._expect_denied(table_read, "anonymous profiles read")
+        ingest_rpc = self._rest(
+            "POST", "rpc/ingest_activity_events", None, body={"p_events": []}
+        )
+        self._expect_denied(ingest_rpc, "anonymous ingest RPC")
+        connection_rpc = self._rest(
+            "POST",
+            "rpc/request_connection",
+            None,
+            body={"p_partner_user_id": self.user_ids["B"]},
+        )
+        self._expect_denied(connection_rpc, "anonymous connection RPC")
+        self._check("publishable key without a user JWT cannot read tables or execute RPCs")
 
 
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Verify the Phase 3 Supabase RLS/RPC foundation for two manually "
+            "provisioned test users using only the publishable key."
+        ),
+        epilog=(
+            "Required environment: SUPABASE_URL, SUPABASE_ANON_KEY, "
+            "PHASE3_TEST_USER_A_EMAIL, PHASE3_TEST_USER_A_PASSWORD, "
+            "PHASE3_TEST_USER_B_EMAIL, PHASE3_TEST_USER_B_PASSWORD. "
+            "SUPABASE_URL and SUPABASE_ANON_KEY are read from the repository "
+            ".env when present."
+        ),
+    )
+    parser.add_argument(
+        "--confirm-remote-test",
+        action="store_true",
+        help="confirm that the configured project and two test users are safe to test",
+    )
+    parser.add_argument(
+        "--keep-test-data",
+        action="store_true",
+        help="do not delete test programmes or revoke test connections on exit",
+    )
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        default=30.0,
+        help="per-request timeout in seconds (default: 30)",
+    )
+    parser.add_argument(
+        "--env-file",
+        type=Path,
+        default=None,
+        help="optional env file path (default: repository .env when present)",
+    )
+    return parser
 
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not args.confirm_remote_test:
+        print(
+            "Refusing to contact a remote project without --confirm-remote-test. "
+            "Run with --help for required environment variables.",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        config = load_config(args.env_file, args.timeout)
+    except ConfigError as exc:
+        print(f"Configuration error: {exc}", file=sys.stderr)
+        return 2
+
+    host = urllib.parse.urlsplit(config.base_url).netloc
+    print(f"Target: {host}", flush=True)
+    verifier = RemoteVerifier(config, keep_test_data=args.keep_test_data)
+    try:
+        checks = verifier.run()
+    except VerificationError as exc:
+        print(f"\nFAIL  {exc}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("\nInterrupted.", file=sys.stderr)
+        return 130
+    except Exception as exc:  # noqa: BLE001 - avoid dumping request credentials/tokens
+        print(f"\nERROR  unexpected {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    if args.keep_test_data:
+        print(
+            "NOTE  --keep-test-data was set: test programmes and any active "
+            "test connection were not removed."
+        )
+    print(f"\nPhase 3 remote verification passed ({checks} checks).")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
