@@ -756,3 +756,42 @@ def test_start_date_changes_update_schedule_without_resetting_progress(
     assert "/api/settings/start-date" in settings_js
     assert "/api/today" in settings_js
     assert "A.api.put" in settings_js
+
+
+def test_account_ui_csrf_helpers_and_browser_storage_hygiene() -> None:
+    app_js = (ROOT / "academy" / "static" / "js" / "app.js").read_text(
+        encoding="utf-8"
+    )
+    settings_js = (ROOT / "academy" / "static" / "js" / "settings.js").read_text(
+        encoding="utf-8"
+    )
+
+    assert "X-CSRF-Token" in app_js
+    assert "csrf_failed" in app_js
+    assert "ensureCsrfToken" in app_js
+    assert "/api/account/session" in app_js
+    assert "isGlobalApiPath" in app_js
+    assert "patch: function" in app_js
+
+    assert 'A.api.post("/api/account/login"' in settings_js
+    assert 'A.api.post("/api/account/logout"' in settings_js
+    assert 'A.api.patch("/api/account/profile"' in settings_js
+    assert 'A.api.get("/api/account/session")' in settings_js
+    assert 'id="account-card"' in settings_js
+    assert "Windows Credential Manager" in settings_js
+    assert "public signup is disabled" in settings_js
+
+    storage_lines = [line for line in app_js.splitlines() if "localStorage" in line]
+    assert len(storage_lines) == 2
+    assert all("ACTIVE_PROGRAMME_KEY" in line for line in storage_lines)
+    combined = app_js + "\n" + settings_js
+    assert "sessionStorage" not in combined
+    for forbidden in (
+        "access_token",
+        "refresh_token",
+        "sb_publishable",
+        "sb_secret",
+        "supabase.co",
+        "document.cookie",
+    ):
+        assert forbidden not in combined

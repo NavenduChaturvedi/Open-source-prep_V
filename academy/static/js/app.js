@@ -24,6 +24,42 @@
 
   var DEFAULT_PROGRAMME_ID = "gsoc-academy";
   var ACTIVE_PROGRAMME_KEY = "academy.activeProgramme";
+  var csrfToken = null;
+
+  function setCsrfToken(token) {
+    csrfToken = token && String(token) ? String(token) : null;
+  }
+
+  function isGlobalApiPath(path) {
+    return (
+      path === "/api/account" ||
+      path.indexOf("/api/account/") === 0 ||
+      path === "/api/sync" ||
+      path.indexOf("/api/sync/") === 0 ||
+      path === "/api/shared" ||
+      path.indexOf("/api/shared/") === 0
+    );
+  }
+
+  function isProtectedMutation(method, path) {
+    var verb = String(method || "GET").toUpperCase();
+    if (verb === "GET" || verb === "HEAD" || verb === "OPTIONS") return false;
+    return (
+      path.indexOf("/api/account/") === 0 ||
+      path === "/api/account" ||
+      path.indexOf("/api/sync/") === 0 ||
+      path === "/api/sync"
+    );
+  }
+
+  async function ensureCsrfToken() {
+    if (csrfToken) return csrfToken;
+    var data = await request("/api/account/session", { method: "GET" });
+    if (data && typeof data.csrf_token === "string" && data.csrf_token) {
+      setCsrfToken(data.csrf_token);
+    }
+    return csrfToken;
+  }
 
   function getActiveProgrammeId() {
     try {
@@ -49,6 +85,7 @@
     if (!active || active === DEFAULT_PROGRAMME_ID) return path;
     if (
       path === "/api/health" ||
+      isGlobalApiPath(path) ||
       path === "/api/programmes" ||
       path.indexOf("/api/programmes/") === 0 ||
       path.indexOf("/api/programmes?") === 0
@@ -65,6 +102,11 @@
     if (body !== undefined && body !== null && typeof body !== "string") {
       headers["Content-Type"] = "application/json";
       body = JSON.stringify(body);
+    }
+
+    if (isProtectedMutation(opts.method, path)) {
+      var csrf = await ensureCsrfToken();
+      if (csrf) headers["X-CSRF-Token"] = csrf;
     }
 
     var response;
@@ -96,6 +138,7 @@
 
     if (!response.ok) {
       var error = data && data.error ? data.error : {};
+      if (error.code === "csrf_failed") setCsrfToken(null);
       throw new ApiError(
         error.message || "The request could not be completed (HTTP " + response.status + ").",
         response.status,
@@ -104,6 +147,9 @@
     }
     if (data === null) {
       throw new ApiError("The server returned an unexpected response.", response.status, "invalid_response");
+    }
+    if (data && typeof data.csrf_token === "string" && data.csrf_token) {
+      setCsrfToken(data.csrf_token);
     }
     return data;
   }
@@ -118,6 +164,9 @@
     },
     put: function (path, body, options) {
       return request(path, Object.assign({}, options || {}, { method: "PUT", body: body }));
+    },
+    patch: function (path, body, options) {
+      return request(path, Object.assign({}, options || {}, { method: "PATCH", body: body }));
     },
     del: function (path, options) {
       return request(path, Object.assign({}, options || {}, { method: "DELETE" }));
@@ -571,6 +620,7 @@
     api: api,
     getActiveProgrammeId: getActiveProgrammeId,
     setActiveProgrammeId: setActiveProgrammeId,
+    setCsrfToken: setCsrfToken,
     escapeHtml: escapeHtml,
     icon: icon,
     clampPercent: clampPercent,

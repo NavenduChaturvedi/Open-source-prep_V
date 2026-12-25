@@ -9,7 +9,12 @@
     programme: null,
     startDate: null,
     health: null,
-    saving: false
+    saving: false,
+    account: null,
+    accountNotice: null,
+    accountBlocked: false,
+    accountEmail: "",
+    accountBusy: false
   };
 
   function plural(count, singular, pluralWord) {
@@ -195,9 +200,294 @@
       "<li><span>API health</span><strong>" + (apiHealthy ? "OK" : "Unavailable") + "</strong></li>" +
       "<li><span>Storage</span><strong>Local SQLite on this device</strong></li>" +
       "</ul>" +
-      '<div class="notice notice--info local-note">This is a single-learner, local-first workspace. There is no account, cloud sync or telemetry, and curriculum content stays in local files.</div>' +
+      '<div class="notice notice--info local-note">This workspace is local-first: learning, schedules, notes and progress stay in local files and SQLite. Optional account sign-in keeps tokens only in process memory and Windows Credential Manager; automatic cloud sync is not enabled in this build yet.</div>' +
       "</section>"
     );
+  }
+
+  function renderAccountNotice(session) {
+    var notice = state.accountNotice;
+    if (!notice && session && session.error && session.error.message) {
+      var code = session.error.code || "";
+      var type = code === "credential_storage_unavailable" || code === "session_storage_unavailable" || code === "auth_not_configured" ? "error" : "warning";
+      notice = { type: type, text: session.error.message };
+    }
+    if (!notice) return "";
+    var kind = notice.type === "error" ? "error" : notice.type === "success" ? "success" : "warning";
+    return (
+      '<div class="notice notice--' + kind + '" data-account-notice role="' + (kind === "error" ? "alert" : "status") + '" style="margin-top:12px">' +
+      "<div>" + A.escapeHtml(notice.text) + "</div></div>"
+    );
+  }
+
+  function renderAccountInner(session) {
+    session = session || { configured: false, signed_in: false, account: null, device: null, error: null };
+    var heading =
+      '<h2 id="account-title">Account &amp; sync</h2>' +
+      "<p>Sign in with the academy account provisioned for you. Passwords go only to the local Flask server; access tokens stay in server memory and the refresh token stays in Windows Credential Manager, never in this browser or SQLite.</p>";
+
+    var noticeHtml = renderAccountNotice(session);
+    if (!session.signed_in) {
+      var errorCode = session.error && session.error.code ? session.error.code : "";
+      var blocked =
+        state.accountBlocked ||
+        session.configured === false ||
+        errorCode === "credential_storage_unavailable" ||
+        errorCode === "session_storage_unavailable" ||
+        errorCode === "auth_not_configured";
+      var disabledAttr = blocked ? " disabled" : "";
+      return (
+        heading +
+        noticeHtml +
+        '<form class="settings-form" id="account-login-form" novalidate>' +
+        '<div class="form-field">' +
+        '<label for="account-email">Email</label>' +
+        '<input class="form-control" type="email" id="account-email" name="email" autocomplete="username" maxlength="320" required value="' +
+        A.escapeHtml(state.accountEmail || "") + '"' + disabledAttr + ">" +
+        "</div>" +
+        '<div class="form-field" style="margin-top:12px">' +
+        '<label for="account-password">Password</label>' +
+        '<input class="form-control" type="password" id="account-password" name="password" autocomplete="current-password" maxlength="1024" required' + disabledAttr + ">" +
+        '<p class="form-hint">Accounts are manually provisioned by the operator; public signup is disabled. Your password is never saved.</p>' +
+        "</div>" +
+        '<div class="form-actions">' +
+        '<button type="submit" class="btn btn-primary" id="account-login-submit"' + disabledAttr + ">Sign in</button>" +
+        "</div>" +
+        '<p class="inline-message" id="account-login-message" role="status" aria-live="polite" hidden></p>' +
+        "</form>" +
+        '<div class="notice notice--info" style="margin-top:14px"><div>Local learning, schedules, quizzes and progress work fully without signing in.</div></div>'
+      );
+    }
+
+    var account = session.account || {};
+    var device = session.device;
+    var deviceHtml = "";
+    if (device) {
+      var roleText = device.is_primary === true
+        ? "Primary device"
+        : device.is_primary === false
+          ? "Registered (not primary)"
+          : "Registration pending";
+      deviceHtml =
+        '<div class="account-section">' +
+        "<h3>This device</h3>" +
+        '<ul class="info-list">' +
+        "<li><span>Name</span><strong>" + A.escapeHtml(device.name || "Unknown device") + "</strong></li>" +
+        "<li><span>Platform</span><strong>" + A.escapeHtml(device.platform || "") + "</strong></li>" +
+        "<li><span>Device status</span><strong>" + A.escapeHtml(roleText) + "</strong></li>" +
+        "</ul>" +
+        "</div>";
+    }
+
+    return (
+      heading +
+      noticeHtml +
+      '<ul class="info-list">' +
+      "<li><span>Email</span><strong>" + A.escapeHtml(account.email || "Not available") + "</strong></li>" +
+      "<li><span>Display name</span><strong>" + A.escapeHtml(account.display_name || "") + "</strong></li>" +
+      "<li><span>Timezone</span><strong>" + A.escapeHtml(account.timezone || "") + "</strong></li>" +
+      "<li><span>Daily goal</span><strong>" + A.escapeHtml(A.formatMinutes(account.daily_goal_minutes) || (A.formatNumber(account.daily_goal_minutes) + " min")) + "</strong></li>" +
+      "<li><span>Workspace</span><strong>This database is bound to this account</strong></li>" +
+      "</ul>" +
+      deviceHtml +
+      '<form class="settings-form" id="account-profile-form" novalidate>' +
+      '<div class="form-field">' +
+      '<label for="account-display-name">Display name</label>' +
+      '<input class="form-control" type="text" id="account-display-name" name="display_name" maxlength="60" required value="' +
+      A.escapeHtml(account.display_name || "") + '">' +
+      "</div>" +
+      '<div class="form-field" style="margin-top:12px">' +
+      '<label for="account-timezone">Timezone</label>' +
+      '<input class="form-control" type="text" id="account-timezone" name="timezone" maxlength="64" required value="' +
+      A.escapeHtml(account.timezone || "Asia/Kolkata") + '">' +
+      '<p class="form-hint">IANA timezone name, for example Asia/Kolkata. Used for future shared daily and weekly summaries.</p>' +
+      "</div>" +
+      '<div class="form-field" style="margin-top:12px">' +
+      '<label for="account-daily-goal">Daily goal (estimated minutes)</label>' +
+      '<input class="form-control" type="number" id="account-daily-goal" name="daily_goal_minutes" min="1" max="1440" step="1" required value="' +
+      A.escapeHtml(String(account.daily_goal_minutes == null ? 90 : account.daily_goal_minutes)) + '">' +
+      "</div>" +
+      '<div class="form-actions">' +
+      '<button type="submit" class="btn btn-primary" id="account-profile-submit">Save profile</button>' +
+      '<button type="button" class="btn btn-secondary" id="account-signout">Sign out</button>' +
+      "</div>" +
+      '<p class="inline-message" id="account-profile-message" role="status" aria-live="polite" hidden></p>' +
+      "</form>" +
+      '<div class="notice notice--info" style="margin-top:14px"><div>Automatic event sync and the shared dashboard are not enabled in this build yet. Signing in verifies your account and registers this device; local learning stays available offline.</div></div>'
+    );
+  }
+
+  function setAccountInlineMessage(id, text, type) {
+    var element = document.getElementById(id);
+    if (!element) return;
+    element.className = "inline-message " + (type === "error" ? "inline-message--error" : "inline-message--success");
+    element.textContent = text;
+    element.hidden = false;
+  }
+
+  function renderAccountCard() {
+    var card = document.getElementById("account-card");
+    if (!card) return;
+    card.innerHTML = renderAccountInner(state.account);
+    bindAccountSection();
+  }
+
+  async function reloadAccountSession(fallbackMessage) {
+    try {
+      var session = await A.api.get("/api/account/session");
+      state.account = session;
+      if (session.error && (session.error.code === "credential_storage_unavailable" || session.error.code === "session_storage_unavailable" || session.error.code === "auth_not_configured")) {
+        state.accountBlocked = true;
+      }
+      if (fallbackMessage) state.accountNotice = { type: "error", text: fallbackMessage };
+    } catch (error) {
+      if (fallbackMessage) state.accountNotice = { type: "error", text: fallbackMessage };
+    }
+  }
+
+  function bindAccountSection() {
+    var loginForm = document.getElementById("account-login-form");
+    if (loginForm) {
+      loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (state.accountBusy) return;
+        var emailInput = document.getElementById("account-email");
+        var passwordInput = document.getElementById("account-password");
+        var submit = document.getElementById("account-login-submit");
+        var message = document.getElementById("account-login-message");
+        if (message) message.hidden = true;
+        var email = emailInput ? emailInput.value.trim() : "";
+        var password = passwordInput ? passwordInput.value : "";
+        if (!email) {
+          setAccountInlineMessage("account-login-message", "Enter your account email.", "error");
+          if (emailInput) emailInput.focus();
+          return;
+        }
+        if (!password) {
+          setAccountInlineMessage("account-login-message", "Enter your account password.", "error");
+          if (passwordInput) passwordInput.focus();
+          return;
+        }
+        state.accountBusy = true;
+        state.accountNotice = null;
+        if (submit) {
+          submit.disabled = true;
+          submit.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Signing in…</span>';
+        }
+        if (emailInput) emailInput.disabled = true;
+        if (passwordInput) passwordInput.disabled = true;
+        try {
+          var result = await A.api.post("/api/account/login", { email: email, password: password });
+          state.account = result;
+          state.accountEmail = "";
+          state.accountBlocked = false;
+          state.accountNotice = { type: "success", text: "Signed in and this device is registered." };
+          state.accountBusy = false;
+          renderAccountCard();
+          A.showToast("Signed in.", "success");
+        } catch (error) {
+          state.accountBusy = false;
+          var failure = error && error.message ? error.message : "Sign-in failed.";
+          var code = error && error.code ? error.code : "";
+          if (passwordInput) passwordInput.value = "";
+          if (code === "credential_storage_unavailable" || code === "session_storage_unavailable" || code === "auth_not_configured") {
+            state.accountBlocked = true;
+            state.accountEmail = email;
+            state.accountNotice = { type: "error", text: failure };
+            if (!state.account) {
+              state.account = { configured: code !== "auth_not_configured", signed_in: false, account: null, device: null, error: { code: code, message: failure } };
+            }
+            renderAccountCard();
+          } else {
+            setAccountInlineMessage("account-login-message", failure, "error");
+            if (emailInput) emailInput.disabled = false;
+            if (passwordInput) passwordInput.disabled = false;
+            if (submit) {
+              submit.disabled = false;
+              submit.innerHTML = "Sign in";
+            }
+            if (passwordInput) passwordInput.focus();
+          }
+        }
+      });
+    }
+
+    var signoutButton = document.getElementById("account-signout");
+    if (signoutButton) {
+      signoutButton.addEventListener("click", async function () {
+        if (state.accountBusy) return;
+        state.accountBusy = true;
+        state.accountNotice = null;
+        signoutButton.disabled = true;
+        signoutButton.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Signing out…</span>';
+        try {
+          var result = await A.api.post("/api/account/logout");
+          state.account = result;
+          state.accountEmail = "";
+          state.accountBlocked = false;
+          state.accountNotice = result && result.error
+            ? { type: "warning", text: result.error.message }
+            : { type: "success", text: "Signed out. The saved refresh token was removed from secure storage." };
+          state.accountBusy = false;
+          renderAccountCard();
+          A.showToast("Signed out.", "success");
+        } catch (error) {
+          state.accountBusy = false;
+          state.accountNotice = { type: "error", text: error && error.message ? error.message : "Sign-out failed." };
+          renderAccountCard();
+        }
+      });
+    }
+
+    var profileForm = document.getElementById("account-profile-form");
+    if (profileForm) {
+      profileForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (state.accountBusy) return;
+        var nameInput = document.getElementById("account-display-name");
+        var timezoneInput = document.getElementById("account-timezone");
+        var goalInput = document.getElementById("account-daily-goal");
+        var submit = document.getElementById("account-profile-submit");
+        var message = document.getElementById("account-profile-message");
+        if (message) message.hidden = true;
+        var rawGoal = goalInput ? goalInput.value.trim() : "";
+        var goalValue = /^\d+$/.test(rawGoal) ? Number(rawGoal) : rawGoal;
+        var payload = {
+          display_name: nameInput ? nameInput.value.trim() : "",
+          timezone: timezoneInput ? timezoneInput.value.trim() : "",
+          daily_goal_minutes: goalValue
+        };
+        state.accountBusy = true;
+        state.accountNotice = null;
+        if (submit) {
+          submit.disabled = true;
+          submit.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Saving…</span>';
+        }
+        try {
+          var result = await A.api.patch("/api/account/profile", payload);
+          state.account = result;
+          state.accountNotice = { type: "success", text: "Profile saved." };
+          state.accountBusy = false;
+          renderAccountCard();
+          A.showToast("Profile saved.", "success");
+        } catch (error) {
+          state.accountBusy = false;
+          var failure = error && error.message ? error.message : "The profile could not be saved.";
+          var code = error && error.code ? error.code : "";
+          if (code === "sign_in_required" || code === "not_signed_in" || code === "csrf_failed") {
+            if (code === "csrf_failed") A.setCsrfToken(null);
+            await reloadAccountSession(failure);
+            renderAccountCard();
+          } else {
+            setAccountInlineMessage("account-profile-message", failure, "error");
+            if (submit) {
+              submit.disabled = false;
+              submit.innerHTML = "Save profile";
+            }
+          }
+        }
+      });
+    }
   }
 
   function renderPage(programme, startDate, health) {
@@ -230,10 +520,14 @@
       "</section>" +
       "</div>" +
       '<div class="settings-column">' +
+      '<section class="card form-card account-card" id="account-card" aria-labelledby="account-title">' +
+      renderAccountInner(state.account) +
+      "</section>" +
       renderInfoCard(programme, health) +
       "</div>" +
       "</div>";
 
+    bindAccountSection();
     var form = document.getElementById("start-date-form");
     var input = document.getElementById("start-date-input");
     var submit = document.getElementById("start-date-submit");
@@ -320,7 +614,8 @@
       var results = await Promise.allSettled([
         A.api.get("/api/programme"),
         A.api.get("/api/settings/start-date"),
-        A.api.get("/api/health")
+        A.api.get("/api/health"),
+        A.api.get("/api/account/session")
       ]);
       if (results[0].status !== "fulfilled") throw results[0].reason;
 
@@ -330,10 +625,34 @@
         startDate = results[1].value.start_date || null;
       }
       var health = results[2].status === "fulfilled" ? results[2].value : null;
+      var accountSession;
+      if (results[3].status === "fulfilled") {
+        accountSession = results[3].value;
+      } else {
+        var accountError = results[3].reason;
+        accountSession = {
+          configured: false,
+          signed_in: false,
+          account: null,
+          device: null,
+          error: {
+            code: "local_error",
+            message: accountError && accountError.message ? accountError.message : "Account status could not be loaded. Local learning is unaffected."
+          }
+        };
+      }
+      if (accountSession && accountSession.error) {
+        var accountCode = accountSession.error.code || "";
+        if (accountCode === "credential_storage_unavailable" || accountCode === "session_storage_unavailable" || accountCode === "auth_not_configured") {
+          state.accountBlocked = true;
+        }
+      }
 
       state.programme = programme;
       state.startDate = startDate;
       state.health = health;
+      state.account = accountSession;
+      state.accountNotice = null;
       state.saving = false;
       renderPage(programme, startDate, health);
     } catch (error) {

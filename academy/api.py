@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 
 from flask import Blueprint, current_app, jsonify, request
 
-from . import db, learning, outbox, programmes, quiz
+from . import account, db, learning, outbox, programmes, quiz
 from .content import (
     Activity,
     ContentValidationError,
@@ -41,6 +41,42 @@ def handle_api_error(error: ApiError):
         jsonify({"error": {"code": error.code, "message": str(error)}}),
         error.status_code,
     )
+
+
+@api.errorhandler(account.AccountError)
+def handle_account_error(error: account.AccountError):
+    return (
+        jsonify({"error": {"code": error.code, "message": error.message}}),
+        error.status_code,
+    )
+
+
+@api.before_request
+def enforce_account_csrf():
+    if request.method in {"GET", "HEAD", "OPTIONS"}:
+        return None
+    path = request.path
+    protected = (
+        path == "/api/account"
+        or path.startswith("/api/account/")
+        or path == "/api/sync"
+        or path.startswith("/api/sync/")
+    )
+    if protected:
+        if not account.csrf_header_valid():
+            return (
+                jsonify(
+                    {
+                        "error": {
+                            "code": "csrf_failed",
+                            "message": "Refresh this page and try again. The local "
+                            "session security token was missing or out of date.",
+                        }
+                    }
+                ),
+                403,
+            )
+    return None
 
 
 def _get_programme(programme_id: str = DEFAULT_PROGRAMME_ID) -> Programme:
@@ -636,3 +672,45 @@ def get_project(project_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
         if project["id"] == project_id:
             return jsonify(project)
     raise ApiError(404, "project_not_found", f"Unknown project '{project_id}'")
+
+
+# ---------------------------------------------------------------------------
+# Phase 4 account/session endpoints
+# ---------------------------------------------------------------------------
+
+
+@api.get("/account/session")
+def account_session():
+    return jsonify(account.session_response())
+
+
+@api.post("/account/login")
+def account_login():
+    data = _json_object()
+    unknown = sorted(set(data) - {"email", "password"})
+    if unknown:
+        raise ApiError(
+            400, "invalid_request", f"Unknown field(s): {', '.join(unknown)}"
+        )
+    email = data.get("email")
+    password = data.get("password")
+    if (
+        not isinstance(email, str)
+        or not email.strip()
+        or len(email.strip()) > 320
+    ):
+        raise ApiError(400, "invalid_request", "Enter your account email.")
+    if not isinstance(password, str) or not password or len(password) > 1024:
+        raise ApiError(400, "invalid_request", "Enter your account password.")
+    return jsonify(account.login_response(email.strip(), password))
+
+
+@api.post("/account/logout")
+def account_logout():
+    return jsonify(account.logout_response())
+
+
+@api.patch("/account/profile")
+def account_profile():
+    data = _json_object()
+    return jsonify(account.profile_response(data))

@@ -7,7 +7,7 @@ from typing import Any
 
 from flask import Flask
 
-from . import db
+from . import account, db
 from .api import api as api_blueprint
 from .programmes import sync_configured_programmes
 from .web import web as web_blueprint
@@ -26,6 +26,7 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
         app.config.update(config)
 
     db.init_app(app)
+    account.init_app(app)
     sync_configured_programmes(app)
     app.register_blueprint(api_blueprint)
     app.register_blueprint(web_blueprint)

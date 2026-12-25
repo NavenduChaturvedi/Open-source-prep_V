@@ -3995,3 +3995,22 @@ a.milestone-row:hover {
     box-shadow: none;
   }
 }
+
+/* Account & sync (Phase 4) */
+.account-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.account-section h3 {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.account-card .form-field + .form-field {
+  margin-top: 12px;
+}
+.account-card .notice {
+  font-size: 12.5px;
+  line-height: 1.55;
+}
