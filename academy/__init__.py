@@ -7,7 +7,7 @@ from typing import Any
 
 from flask import Flask
 
-from . import account, db
+from . import account, db, sync
 from .api import api as api_blueprint
 from .programmes import sync_configured_programmes
 from .web import web as web_blueprint
@@ -34,5 +34,9 @@ def create_app(config: dict[str, Any] | None = None) -> Flask:
     @app.get("/api/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    # Start the outbound sync worker only after the app, database schema and
+    # configured programmes are fully initialised.
+    sync.init_app(app)
 
     return app

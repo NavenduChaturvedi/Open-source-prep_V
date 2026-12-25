@@ -19,7 +19,7 @@ def test_health_endpoint_returns_ok(tmp_path: Path) -> None:
 def test_app_factory_creates_database(tmp_path: Path) -> None:
     db_path = tmp_path / "nested" / "app.sqlite3"
 
-    create_app({"DATABASE": str(db_path)})
+    create_app({"DATABASE": str(db_path), "SYNC_BACKGROUND": False})
 
     assert db_path.is_file()
     connection = connect(db_path)

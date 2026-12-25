@@ -663,6 +663,7 @@ def test_public_env_loader_ignores_operator_secrets(tmp_path: Path) -> None:
             "CONTENT_DIR": str(pack),
             "ENV_FILE": str(env_file),
             "CREDENTIAL_STORE": store,
+            "SYNC_BACKGROUND": False,
         }
     )
     service = app.extensions["academy_account"]
@@ -693,6 +694,7 @@ def test_public_env_loader_ignores_operator_secrets(tmp_path: Path) -> None:
             "CONTENT_DIR": str(pack),
             "ENV_FILE": str(secret_env),
             "CREDENTIAL_STORE": FakeCredentialStore(),
+            "SYNC_BACKGROUND": False,
         }
     )
     bad_session = bad_app.test_client().get("/api/account/session").get_json()

@@ -6,7 +6,7 @@ The project is deliberately simple: one learner, one Flask process, one SQLite f
 
 ## Current status
 
-**Phase 0, Phase 1, Phase 2, the Phase 3 frontend, the Phase 4 Windows desktop launcher and the shared-platform Supabase foundation (Phases 3–4 of the shared platform proposal) are complete.** The Weeks 1–10 curriculum packs are integrated and validated; Weeks 11–12 remain outlines. Account sign-in, profile settings and initial device registration work locally with the dedicated Supabase project; asynchronous cloud sync and sharing UI are not implemented yet.
+**Phase 0, Phase 1, Phase 2, the Phase 3 frontend, the Phase 4 Windows desktop launcher and the shared-platform foundation (Phases 3–5 of the shared platform proposal) are complete.** The Weeks 1–10 curriculum packs are integrated and validated; Weeks 11–12 remain outlines. Account sign-in, profile settings, initial device registration and outbound asynchronous sync for programmes you explicitly mark shared work with the dedicated Supabase project; partner-sharing UI, backfill, device replacement and the shared dashboard are not implemented yet.
 
 Phase 0 provides:
 
@@ -56,13 +56,15 @@ Phase 4 provides:
 - An idempotent Windows setup script (`setup_windows.ps1`, wrapped by `setup_windows.bat`) that checks Python and Tkinter, creates `.venv` if needed, installs runtime dependencies, runs a non-destructive startup check and creates a custom-icon desktop shortcut
 - Launcher, setup-script, icon and non-destructive installation-check tests
 
-Shared-platform foundation (Phases 3–4 of `docs/SHARED_PLATFORM_ARCHITECTURE.md`) provides:
+Shared-platform foundation (Phases 3–5 of `docs/SHARED_PLATFORM_ARCHITECTURE.md`) provides:
 
 - Supabase PostgreSQL schema, RLS policies, security-definer RPCs and two-user verification for profiles, learning connections, programmes, programme visibility and activity events; the committed Phase 3 migration was applied unchanged to the dedicated project with public signup disabled
 - Optional manual email/password sign-in through the local Flask app; access tokens stay in process memory only and refresh tokens are stored only in Windows Credential Manager via `keyring`, failing closed without a plaintext fallback
 - Account/session endpoints with an HttpOnly, SameSite=Strict local session cookie and `X-CSRF-Token` checks on account and sync mutations; the SQLite workspace binds to the first signed-in cloud user and refuses a different account
 - Profile display name/timezone/daily goal updates and initial primary device registration through the `register_device` RPC, with single-primary enforcement and own-row-only reads in PostgreSQL
-- No service-role/secret key or cloud admin token in app code, configuration, browser storage, SQLite or repository files
+- Asynchronous outbound sync worker (`academy/sync/`) using only the existing deployed Phase 3/4 RPCs and RLS (no new migration): it uploads allowlisted event summaries only for programmes you explicitly mark shared, confirms an active mutually consented connection and server visibility before ingestion, sends the same event IDs on retry for idempotent duplicate handling, retries transient/network/rate-limit failures with bounded exponential backoff and `Retry-After`, and refreshes an expired session once
+- Sync status (`GET /api/sync/status`) and manual Sync Now (`POST /api/sync/now`, CSRF-protected) plus a Settings panel showing pending/blocked/failed/synced counts, last successful sync and current status; pending events are kept across offline periods, failures, restarts, logout and refused account switches, and are marked synced only after server acknowledgement
+- No service-role/secret key or cloud admin token in app code, configuration, browser storage, SQLite or repository files; notes, lesson content and quiz answers are never uploaded
 
 Curriculum packs:
 
@@ -74,7 +76,7 @@ Not yet implemented:
 
 - Curriculum content for Weeks 11–12
 - Activity notes UI/API: the `activity_notes` table exists in the schema, but there are no notes API endpoints yet, so the Phase 3 reader intentionally omits a notes editor
-- Asynchronous cloud sync, programme visibility/sharing controls, mutual partner connections, device replacement, backfill and the shared dashboard (shared-platform Phases 5–8); current account sign-in does not upload or download learning data
+- Programme sharing/connection management UI, backfill, device replacement and the shared dashboard (shared-platform Phases 6–8); current outbound sync uploads only allowlisted event summaries for programmes marked shared and never downloads shared data
 - Non-Windows desktop shortcuts: the automated desktop launcher and setup script target Windows 10/11
 
 ## Tech stack
@@ -254,8 +256,10 @@ The suite covers:
 - Missing `.venv` and missing `app.py` error messages
 - Launcher window state transitions, error display, browser opening, auto-start and cleanup on close
 - Custom icon validity, setup-script coverage and the non-destructive `launcher.py --check` installation check
+- Shared-platform account sign-in/out, CSRF checks, keyring failure handling, workspace binding and device registration flows
+- Outbound sync offline/online recovery, duplicate delivery, backoff/`Retry-After`, expired-session refresh, revoked or partial sharing, private-programme exclusion, stale leases, restart/logout queue preservation, two-user isolation and status/UI hygiene
 
-`tests/test_frontend.py` uses Flask's test client and temporary content packs to exercise the same API flows used by the page scripts. `tests/test_launcher.py` exercises the launcher's process management against fake local HTTP servers and temporary scripts, and includes Tkinter window tests that skip only when no Tk display is available; those tests never start a server on port 5000 or touch `data/academy.sqlite3`. The Markdown renderer tests live in `tests/js/markdown.test.mjs` and use Node's built-in test runner. Pytest invokes that Node suite automatically when `node` is available and skips it otherwise; it can also be run directly:
+`tests/test_frontend.py` uses Flask's test client and temporary content packs to exercise the same API flows used by the page scripts. `tests/test_launcher.py` exercises the launcher's process management against fake local HTTP servers and temporary scripts, and includes Tkinter window tests that skip only when no Tk display is available; those tests never start a server on port 5000 or touch `data/academy.sqlite3`. `tests/test_account.py` and `tests/test_sync.py` use in-memory fake Supabase HTTP transports and fake credential stores, so they never touch the network, Windows Credential Manager or real learner data. The Markdown renderer tests live in `tests/js/markdown.test.mjs` and use Node's built-in test runner. Pytest invokes that Node suite automatically when `node` is available and skips it otherwise; it can also be run directly:
 
 ```powershell
 node --test tests/js/markdown.test.mjs
@@ -284,6 +288,9 @@ All responses are JSON. Request dates use strict `YYYY-MM-DD` format.
 | `GET` | `/api/attempts/<attempt_id>` | Read one stored attempt |
 | `GET` | `/api/projects` | All projects grouped with milestones and progress |
 | `GET` | `/api/projects/<project_id>` | One project with milestones and progress |
+| `PUT` | `/api/programmes/<programme_id>/visibility` | Set the local sharing intent with `{"shared": true|false}`; upload happens only when signed in and a server-confirmed active connection is available |
+| `GET` | `/api/sync/status` | Outbound sync state and pending/blocked/failed/synced counts, last successful sync and safe error summary |
+| `POST` | `/api/sync/now` | CSRF-protected manual sync request; queues a background pass or runs one inline pass when no background worker is running |
 
 ### API behaviour notes
 
@@ -426,8 +433,11 @@ GSoC-Academy/
     migrations.py              Non-destructive local SQLite schema migrations
     account.py                 Account/session, CSRF, sync binding and device registration service
     auth_client.py             Supabase Auth/PostgREST HTTPS client
+    outbox.py                  Local outbox event creation, validation and summary helpers
     secrets.py                 Keyring-only refresh-token storage (fail closed)
     schema.sql                 Version 1 database schema
+    schema_v2.sql / schema_v3.sql  Shared-platform local schema additions
+    sync/                      Phase 5 outbound sync worker, client and `--once` CLI
     templates/                 Jinja page shells and shared layout
     static/
       css/app.css              Design system and page styles
@@ -466,6 +476,8 @@ GSoC-Academy/
     test_launcher.py           Phase 4 launcher, setup-script, icon and install-check tests
     test_account.py            Shared-platform auth, keyring, CSRF, binding and device tests
     test_phase4_migration.py   Phase 4 migration static security checks
+    test_outbox.py             Local outbox, visibility and private-programme exclusion tests
+    test_sync.py               Phase 5 outbound sync, retry, retry-after, restart and UI tests
     js/markdown.test.mjs       Safe Markdown renderer tests (Node test runner)
   data/                        Created at runtime (SQLite database + launcher log); ignored by Git
 ```
@@ -484,9 +496,11 @@ The SQLite database is created at `data/academy.sqlite3`.
 | `activity_progress` | One row per completed activity |
 | `quiz_attempts` | Historical quiz attempts with content version, scoring version, full quiz snapshot, submitted answers and scoring result |
 | `activity_notes` | Reserved for future personal notes; no API or UI is implemented yet |
+| `programmes` | Independent local programme metadata, including `cloud_programme_id` and local `shared` intent |
+| `outbox_events` | Local pending/synced/blocked/failed event queue containing only allowlisted learning-event summaries |
 | `sync_state` | Non-secret local sync metadata, including the bound `cloud_user_id`, cached email/profile/device display name and device id (never tokens) |
 
-Phase 2 uses the existing version 1 schema without changes: `quiz_attempts` already has all required columns. Attempts are insert-only through the application; no endpoint updates or deletes them. The optional idempotency key is stored in `result_json` and checked inside the `BEGIN IMMEDIATE` write transaction that also inserts the attempt and completes the quiz activity. The curriculum itself is never copied into SQLite. The shared-platform local foundation adds version 2 tables through `academy/migrations.py` without changing existing learner data, and account sign-in stores only the non-secret `sync_state` metadata above locally. Schema versioning uses SQLite's `PRAGMA user_version`.
+Phase 2 uses the existing version 1 schema without changes: `quiz_attempts` already has all required columns. Attempts are insert-only through the application; no endpoint updates or deletes them. The optional idempotency key is stored in `result_json` and checked inside the `BEGIN IMMEDIATE` write transaction that also inserts the attempt and completes the quiz activity. The curriculum itself is never copied into SQLite. The shared-platform local foundation migrates existing databases to version 3 through `academy/migrations.py` without changing existing learner data, and account sign-in stores only the non-secret `sync_state` metadata above locally. Schema versioning uses SQLite's `PRAGMA user_version`. Outbox rows are never deleted automatically and are marked `synced` only after the server acknowledges the exact event ID.
 
 ### Backup
 

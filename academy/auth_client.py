@@ -12,6 +12,8 @@ from __future__ import annotations
 import base64
 import json
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -64,7 +66,8 @@ class AuthNetworkError(AuthError):
 class AuthRateLimited(AuthError):
     code = "auth_rate_limited"
 
-    def __init__(self) -> None:
+    def __init__(self, retry_after: float | None = None) -> None:
+        self.retry_after = retry_after
         super().__init__(
             "The cloud account service is temporarily limiting requests. "
             "Wait a moment and try again."
@@ -74,7 +77,8 @@ class AuthRateLimited(AuthError):
 class AuthUpstreamError(AuthError):
     code = "auth_service_unavailable"
 
-    def __init__(self) -> None:
+    def __init__(self, retry_after: float | None = None) -> None:
+        self.retry_after = retry_after
         super().__init__(
             "The cloud account service is temporarily unavailable. "
             "Local learning is unaffected."
@@ -110,10 +114,12 @@ class AuthApiError(AuthError):
         status_code: int,
         api_code: str | None = None,
         api_message: str | None = None,
+        retry_after: float | None = None,
     ) -> None:
         self.status_code = int(status_code)
         self.api_code = api_code if isinstance(api_code, str) else None
         self.api_message = api_message if isinstance(api_message, str) else None
+        self.retry_after = retry_after
         super().__init__("The cloud request could not be completed.")
 
 
@@ -237,6 +243,26 @@ def _response_is_rate_limited(response: httpx.Response) -> bool:
     return response.status_code == 429
 
 
+def _retry_after_seconds(response: httpx.Response) -> float | None:
+    """Parse a bounded Retry-After header without trusting server text."""
+    raw = response.headers.get("Retry-After")
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    value = raw.strip()
+    if value.isdigit():
+        return float(min(int(value), 86400))
+    try:
+        when = parsedate_to_datetime(value)
+    except (TypeError, ValueError, IndexError):
+        return None
+    if when is None:
+        return None
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    delta = (when - datetime.now(timezone.utc)).total_seconds()
+    return float(min(max(delta, 0.0), 86400.0))
+
+
 class SupabaseAuthClient:
     """Minimal Supabase Auth/PostgREST client for Phase 4 account handling."""
 
@@ -337,9 +363,9 @@ class SupabaseAuthClient:
                 raise AuthInvalidGrant()
             raise AuthInvalidGrant()
         if _response_is_rate_limited(response):
-            raise AuthRateLimited()
+            raise AuthRateLimited(_retry_after_seconds(response))
         if 500 <= response.status_code < 600:
-            raise AuthUpstreamError()
+            raise AuthUpstreamError(_retry_after_seconds(response))
         if response.status_code in {301, 302, 303, 307, 308} or not (
             200 <= response.status_code < 300
         ):
@@ -406,9 +432,9 @@ class SupabaseAuthClient:
         if response.status_code in {401, 403, 404}:
             return
         if _response_is_rate_limited(response):
-            raise AuthRateLimited()
+            raise AuthRateLimited(_retry_after_seconds(response))
         if 500 <= response.status_code < 600:
-            raise AuthUpstreamError()
+            raise AuthUpstreamError(_retry_after_seconds(response))
         if response.status_code in {301, 302, 303, 307, 308} or not (
             200 <= response.status_code < 300
         ):
@@ -440,9 +466,9 @@ class SupabaseAuthClient:
         if response.status_code == 403:
             raise AuthForbidden()
         if _response_is_rate_limited(response):
-            raise AuthRateLimited()
+            raise AuthRateLimited(_retry_after_seconds(response))
         if 500 <= response.status_code < 600:
-            raise AuthUpstreamError()
+            raise AuthUpstreamError(_retry_after_seconds(response))
         if response.status_code in {301, 302, 303, 307, 308}:
             raise AuthProtocolError()
         if not (200 <= response.status_code < 300):
@@ -450,6 +476,7 @@ class SupabaseAuthClient:
                 response.status_code,
                 _safe_api_code(response),
                 _safe_api_message(response),
+                _retry_after_seconds(response),
             )
         return self._decode_json(response, allow_empty=True)
 

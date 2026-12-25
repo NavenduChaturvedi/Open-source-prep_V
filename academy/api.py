@@ -13,7 +13,7 @@ from pathlib import Path, PurePosixPath
 
 from flask import Blueprint, current_app, jsonify, request
 
-from . import account, db, learning, outbox, programmes, quiz
+from . import account, db, learning, outbox, programmes, quiz, sync
 from .content import (
     Activity,
     ContentValidationError,
@@ -211,6 +211,19 @@ def _submission_key(data: dict[str, object]) -> str | None:
     return body_key
 
 
+def _wake_cloud_sync(*, manual: bool = False) -> None:
+    """Wake the background sync worker without blocking the local request."""
+    try:
+        service = current_app.extensions.get("academy_sync")
+    except RuntimeError:
+        service = None
+    if service is not None:
+        try:
+            service.wake(manual=manual)
+        except Exception:
+            pass
+
+
 def _activity_payload(
     programme: Programme,
     activity: Activity,
@@ -390,6 +403,8 @@ def update_programme_visibility(programme_id: str):
         )
     except LookupError as exc:
         raise ApiError(404, "programme_not_found", str(exc)) from exc
+    if shared:
+        _wake_cloud_sync()
     return jsonify({"id": programme_id, "shared": shared})
 
 
@@ -562,6 +577,8 @@ def complete_activity(activity_id: str, programme_id: str = DEFAULT_PROGRAMME_ID
         raise ApiError(409, "quiz_submission_required", str(exc)) from exc
     except learning.ActivityNotCompletableError as exc:
         raise ApiError(409, "activity_not_available", str(exc)) from exc
+    if _created:
+        _wake_cloud_sync()
     payload = _activity_payload(
         programme, activity, {activity.id: completed_at}
     )
@@ -583,6 +600,8 @@ def undo_activity(activity_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
         raise ApiError(409, "quiz_submission_required", str(exc)) from exc
     except learning.ActivityNotCompletableError as exc:
         raise ApiError(409, "activity_not_available", str(exc)) from exc
+    if _removed:
+        _wake_cloud_sync()
     return jsonify(_activity_payload(programme, activity, {}))
 
 
@@ -627,6 +646,8 @@ def submit_quiz_attempt(quiz_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
         raise ApiError(400, "invalid_answers", str(exc)) from exc
     except quiz.IdempotencyConflictError as exc:
         raise ApiError(409, "idempotency_conflict", str(exc)) from exc
+    if created:
+        _wake_cloud_sync()
     return jsonify(attempt), 201 if created else 200
 
 
@@ -714,3 +735,27 @@ def account_logout():
 def account_profile():
     data = _json_object()
     return jsonify(account.profile_response(data))
+
+
+# ---------------------------------------------------------------------------
+# Phase 5 outbound sync status and manual trigger
+# ---------------------------------------------------------------------------
+
+
+@api.get("/sync/status")
+def sync_status():
+    return jsonify(sync.get_service().status_payload())
+
+
+@api.post("/sync/now")
+def sync_now():
+    service = sync.get_service()
+    result = service.request_manual_sync()
+    return jsonify(
+        {
+            "accepted": bool(result.get("accepted")),
+            "mode": result.get("mode"),
+            "result": result.get("result"),
+            "status": service.status_payload(),
+        }
+    )

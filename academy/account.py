@@ -65,11 +65,19 @@ SYNC_STATE_PROFILE_JSON = "account_profile_json"
 class AccountError(RuntimeError):
     """User-facing account error with a stable code and HTTP status."""
 
-    def __init__(self, status_code: int, code: str, message: str) -> None:
+    def __init__(
+        self,
+        status_code: int,
+        code: str,
+        message: str,
+        *,
+        retry_after: float | None = None,
+    ) -> None:
         super().__init__(message)
         self.status_code = int(status_code)
         self.code = code
         self.message = message
+        self.retry_after = retry_after
 
 
 class SessionKeyError(RuntimeError):
@@ -569,9 +577,19 @@ class AccountService:
         if isinstance(exc, AuthNetworkError):
             return AccountError(503, "auth_network_error", exc.message)
         if isinstance(exc, AuthRateLimited):
-            return AccountError(429, "auth_rate_limited", exc.message)
+            return AccountError(
+                429,
+                "auth_rate_limited",
+                exc.message,
+                retry_after=getattr(exc, "retry_after", None),
+            )
         if isinstance(exc, AuthUpstreamError):
-            return AccountError(503, "auth_service_unavailable", exc.message)
+            return AccountError(
+                503,
+                "auth_service_unavailable",
+                exc.message,
+                retry_after=getattr(exc, "retry_after", None),
+            )
         if isinstance(exc, AuthUnauthorized):
             return AccountError(
                 401,
@@ -622,10 +640,25 @@ class AccountService:
                     "profile_update_failed",
                     "The profile could not be updated in the cloud workspace.",
                 )
+            if context == "sync":
+                if exc.api_code == "PGRST202" or exc.status_code == 404:
+                    return AccountError(
+                        502,
+                        "sync_unavailable",
+                        "The cloud sync endpoint is not available. Ensure the "
+                        "shared-platform migrations are applied, then try again.",
+                    )
+                return AccountError(
+                    502,
+                    "sync_request_failed",
+                    "The cloud sync request could not be completed.",
+                    retry_after=getattr(exc, "retry_after", None),
+                )
             return AccountError(
                 502,
                 "auth_service_unavailable",
                 "The cloud account request could not be completed.",
+                retry_after=getattr(exc, "retry_after", None),
             )
         if isinstance(exc, AuthProtocolError):
             if context == "device":
@@ -639,6 +672,12 @@ class AccountService:
                     502,
                     "profile_update_failed",
                     "The profile could not be updated in the cloud workspace.",
+                )
+            if context == "sync":
+                return AccountError(
+                    502,
+                    "sync_protocol_error",
+                    "The cloud sync service returned an unexpected response.",
                 )
         return AccountError(
             502,
@@ -674,6 +713,10 @@ class AccountService:
                 "Cloud account sign-in is not configured in this workspace.",
             )
         return self._client
+
+    def api_client(self) -> SupabaseAuthClient:
+        """Return the configured Supabase HTTPS client or a safe error."""
+        return self._require_client()
 
     def _credential_error(self, exc: CredentialStorageError) -> AccountError:
         return AccountError(503, "credential_storage_unavailable", str(exc))
@@ -954,13 +997,13 @@ class AccountService:
             )
         return refreshed.access_token
 
-    def _account_api_call(
+    def _call_with_token_retry(
         self,
         user_id: str,
-        operation: Callable[[str], dict[str, Any]],
+        operation: Callable[[str], Any],
         *,
         context: str,
-    ) -> dict[str, Any]:
+    ) -> Any:
         token = self._valid_access_token(user_id)
         try:
             result = operation(token)
@@ -985,7 +1028,9 @@ class AccountService:
                     "Your cloud session has expired. Sign in again to sync.",
                 ) from second_error
             except AuthError as second_api_error:
-                raise self._from_auth_error(second_api_error, context=context) from second_api_error
+                raise self._from_auth_error(
+                    second_api_error, context=context
+                ) from second_api_error
         except AuthError as exc:
             raise self._from_auth_error(exc, context=context) from exc
         with self._lock:
@@ -993,6 +1038,25 @@ class AccountService:
             if state is not None:
                 state.last_error = None
         return result
+
+    def _account_api_call(
+        self,
+        user_id: str,
+        operation: Callable[[str], dict[str, Any]],
+        *,
+        context: str,
+    ) -> dict[str, Any]:
+        return self._call_with_token_retry(
+            user_id, operation, context=context
+        )
+
+    def sync_api_call(
+        self,
+        user_id: str,
+        operation: Callable[[str], Any],
+    ) -> Any:
+        """Run one cloud sync operation with a single coordinated 401 retry."""
+        return self._call_with_token_retry(user_id, operation, context="sync")
 
     # ---------------------------------------------------------------- profile
     def update_profile(self, user_id: str, fields: dict[str, Any]) -> dict[str, Any]:
@@ -1147,6 +1211,18 @@ def session_response() -> dict[str, Any]:
     return _with_csrf(service._state_to_payload(state), csrf_token)
 
 
+def _wake_cloud_sync(*, manual: bool = False) -> None:
+    try:
+        service = current_app.extensions.get("academy_sync")
+    except RuntimeError:
+        service = None
+    if service is not None:
+        try:
+            service.wake(manual=manual)
+        except Exception:
+            pass
+
+
 def login_response(email: str, password: str) -> dict[str, Any]:
     service = _service()
     payload = service.login(email, password)
@@ -1154,6 +1230,7 @@ def login_response(email: str, password: str) -> dict[str, Any]:
     session[SESSION_USER_KEY] = payload["account"]["user_id"]
     session.permanent = True
     csrf_token = rotate_csrf_token()
+    _wake_cloud_sync(manual=True)
     return _with_csrf(payload, csrf_token)
 
 

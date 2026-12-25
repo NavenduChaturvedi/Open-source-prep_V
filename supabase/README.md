@@ -1,4 +1,4 @@
-# Supabase cloud foundation (Phases 3–4)
+# Supabase cloud foundation (Phases 3–5)
 
 ## Files
 
@@ -55,6 +55,16 @@
   - `academy/account.py`, `academy/auth_client.py`, `academy/secrets.py`
   - `tests/test_account.py` (mocked Auth/PostgREST plus fake credential store)
   - `tests/test_phase4_migration.py` (static migration security checks)
+- Application-side Phase 5 files and tests (no new SQL migration):
+  - `academy/sync/worker.py`, `academy/sync/client.py`,
+    `academy/sync/__main__.py` — single-worker outbound sync, retry/backoff,
+    auth retry, status and the `python -m academy.sync --once` helper
+  - `academy/account.py` and `academy/auth_client.py` — bounded `Retry-After`
+    parsing and coordinated sync API calls with one refresh/401 retry
+  - `academy/api.py` and `academy/static/js/settings.js` — sync status and
+    CSRF-protected manual Sync Now endpoints plus the Settings sync panel
+  - `tests/test_sync.py` — fake Supabase HTTP transport and fake credential
+    store coverage for retries, idempotency, permissions, isolation and UI
 
 ## Status
 
@@ -87,6 +97,18 @@
     device ID return validation errors without changing existing rows;
   - a revoked device is refused, a new device becomes primary after the previous
     primary was revoked, and each user has at most one active primary.
+- **Phase 5 outbound sync is implemented and app-side verified; no new
+  migration was required or applied.** It uses the already-deployed Phase 3/4
+  contract only: owner-scoped PostgREST rows in `public.programmes`,
+  `set_programme_visibility`, `ingest_activity_events` and the existing
+  authenticated reads/RPCs. The 17 Phase 5 tests cover offline→online
+  recovery, duplicate delivery and stale-lease resend with the same event ID,
+  transient/429/5xx retry with bounded exponential backoff and `Retry-After`,
+  one-refresh 401 handling, revoked/incomplete-consent blocking, private
+  programme exclusion, allowlisted quiz summary upload, concurrent local
+  writes during HTTP, restart/logout queue preservation, two-user isolation,
+  CSRF/status/manual endpoints, background worker startup and UI hygiene. The
+  full pytest suite passed (`218 passed`) plus 11 Node Markdown tests.
 - **Post-cleanup remote state is clean:** `auth.users = 0`, `public.devices = 0`,
   and all Phase 3 tables (`profiles`, `learning_connections`, `programmes`,
   `programme_visibility`, `activity_events`) are empty. `disable_signup` remains
@@ -157,6 +179,18 @@ proactive refresh and single-flight concurrent refresh, vault failure blocking
 new access tokens, 401 retry, logout vault clearing, and migration static
 checks. The existing baseline suite, frontend tests, launcher tests and Node
 Markdown tests remain passing.
+
+Phase 5 sync tests (`tests/test_sync.py`) cover status/manual endpoints and
+CSRF, default test-disabled config, offline retry/backoff, `Retry-After`
+(429/5xx), duplicate and timeout-after-accept resend with the same event ID,
+stale lease reclaim, one-refresh 401 handling and invalid-grant queue
+preservation, revoked connection/partial consent/visibility rejection,
+private programme exclusion and re-sharing, ingest status mapping and HTTP 400
+isolation, allowlisted quiz summaries without private content, concurrent
+local writes during HTTP, restart/logout rehydration, two-user isolation and
+wrong-account refusal, background worker wake/sync and Settings UI/storage
+hygiene. No test makes a real network call or touches the real Credential
+Manager.
 
 ## Migration order and rules
 
@@ -389,7 +423,37 @@ Then verify and clean up:
   in the repository or workspace;
 - leave unrelated remote tables/data untouched.
 
-## Phase 4 app check before Phase 5 sync work
+## Phase 5 outbound sync behaviour
+
+- Runtime config: `SYNC_ENABLED` defaults to `true` outside `TESTING` and
+  `false` under `TESTING`; `SYNC_BACKGROUND` defaults to enabled outside tests
+  so normal runs use the daemon worker. Tests set `SYNC_ENABLED=True` and
+  `SYNC_BACKGROUND=False` and call `run_once()` directly unless exercising the
+  thread. Optional knobs: `SYNC_BATCH_SIZE`, `SYNC_LEASE_SECONDS`,
+  `SYNC_BACKOFF_BASE_SECONDS`, `SYNC_BACKOFF_CAP_SECONDS`,
+  `SYNC_BLOCKED_RETRY_SECONDS`, `SYNC_POLL_SECONDS`, `SYNC_JITTER`,
+  `SYNC_CLOCK` and `SYNC_RANDOM`.
+- Status mapping: `accepted`/`duplicate` → `synced`; `not_shared` or no
+  active mutually consented connection → `blocked`; `invalid`/`conflict`/
+  `not_owner` and per-event HTTP 400 rejection → `failed`; transient network,
+  429/5xx and permission/auth errors stay `pending` with backoff and a safe
+  `last_error` code. `Retry-After` (seconds or HTTP date, capped at 86400s) is
+  honoured. A 401 triggers one coordinated refresh/retry.
+- Privacy boundary: only events for programmes with local `shared = 1` are
+  claimed; the worker aborts before upload if local sharing is turned off or
+  the server does not confirm active consent/visibility. Event envelopes are
+  built from the exact deployed allowlist (no `schema_version`, `device_id` or
+  `device_seq`; no notes, lesson content, quiz answers or snapshots). Local
+  rows are never deleted; they are marked `synced` only after acknowledgement.
+- Endpoints/UI: `GET /api/sync/status` returns safe counts, state, last
+  success/error and next attempt metadata (never tokens or URLs);
+  `POST /api/sync/now` is CSRF-protected. Settings shows status, pending,
+  blocked/failed counts and last successful sync with a manual Sync Now button.
+- Manual check: `python -m academy.sync --once` runs one pass using the normal
+  local runtime configuration. Never run it against real learner data for
+  tests; automated coverage uses the static fake transport in `tests/test_sync.py`.
+
+## Phase 4 credential-manager app check
 
 1. Under the Windows account that runs the app, confirm
    `keyring.get_keyring()` resolves to a usable Windows Credential Manager

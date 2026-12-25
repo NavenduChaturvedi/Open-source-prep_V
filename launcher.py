@@ -369,7 +369,14 @@ def run_installation_check() -> int:
         from academy import create_app
 
         with tempfile.TemporaryDirectory(prefix="gsoc-academy-check-") as tmp:
-            app = create_app({"DATABASE": str(Path(tmp) / "smoke.sqlite3")})
+            app = create_app(
+                {
+                    "DATABASE": str(Path(tmp) / "smoke.sqlite3"),
+                    # The installation check runs in-process; do not leave a
+                    # background sync thread alive after the temp DB is removed.
+                    "SYNC_BACKGROUND": False,
+                }
+            )
             server = make_server(HOST, 0, app, threaded=True)
             port = server.server_port
             thread = threading.Thread(

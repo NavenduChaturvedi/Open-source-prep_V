@@ -14,7 +14,10 @@
     accountNotice: null,
     accountBlocked: false,
     accountEmail: "",
-    accountBusy: false
+    accountBusy: false,
+    sync: null,
+    syncBusy: false,
+    syncNotice: null
   };
 
   function plural(count, singular, pluralWord) {
@@ -200,7 +203,7 @@
       "<li><span>API health</span><strong>" + (apiHealthy ? "OK" : "Unavailable") + "</strong></li>" +
       "<li><span>Storage</span><strong>Local SQLite on this device</strong></li>" +
       "</ul>" +
-      '<div class="notice notice--info local-note">This workspace is local-first: learning, schedules, notes and progress stay in local files and SQLite. Optional account sign-in keeps tokens only in process memory and Windows Credential Manager; automatic cloud sync is not enabled in this build yet.</div>' +
+      '<div class="notice notice--info local-note">This workspace is local-first: learning, schedules, notes and progress stay in local files and SQLite. Optional account sign-in keeps tokens only in process memory and Windows Credential Manager. Only allowlisted events for programmes you explicitly mark as shared are uploaded by background sync.</div>' +
       "</section>"
     );
   }
@@ -217,6 +220,70 @@
     return (
       '<div class="notice notice--' + kind + '" data-account-notice role="' + (kind === "error" ? "alert" : "status") + '" style="margin-top:12px">' +
       "<div>" + A.escapeHtml(notice.text) + "</div></div>"
+    );
+  }
+
+  function syncStatusLabel(status) {
+    var labels = {
+      idle: "Up to date",
+      pending: "Pending upload",
+      syncing: "Syncing…",
+      offline: "Offline — will retry",
+      auth_required: "Sign in required",
+      permission_required: "Permission required",
+      blocked: "Sharing not active",
+      error: "Needs attention",
+      disabled: "Automatic sync disabled"
+    };
+    return labels[status] || "Unknown";
+  }
+
+  function renderSyncSection() {
+    var sync = state.sync;
+    var heading = '<div class="account-section" id="sync-section"><h3>Sync status</h3>';
+    if (!sync) {
+      return heading + '<p class="form-hint">Sync status is not available yet.</p></div>';
+    }
+    var pendingCount = Number(sync.pending || 0);
+    var blockedCount = Number(sync.blocked || 0);
+    var failedCount = Number(sync.failed || 0);
+    var lastSync = sync.last_sync_at ? A.formatDateTime(sync.last_sync_at) : "Never";
+    var errorCode = sync.last_error && sync.last_error.code ? " (" + sync.last_error.code + ")" : "";
+    var errorText = sync.last_error && sync.last_error.message
+      ? '<div class="notice notice--warning" role="status" style="margin-top:10px"><div>' +
+        A.escapeHtml(sync.last_error.message) + A.escapeHtml(errorCode) + "</div></div>"
+      : "";
+    var noticeHtml = "";
+    if (state.syncNotice) {
+      var kind = state.syncNotice.type === "error" ? "error" : state.syncNotice.type === "success" ? "success" : "warning";
+      noticeHtml =
+        '<div class="notice notice--' + kind + '" role="' + (kind === "error" ? "alert" : "status") + '" style="margin-top:10px"><div>' +
+        A.escapeHtml(state.syncNotice.text) + "</div></div>";
+    }
+    var disabledAttr = state.syncBusy || !sync.enabled ? " disabled" : "";
+    var buttonLabel = state.syncBusy
+      ? '<span class="spinner" aria-hidden="true"></span><span>Syncing…</span>'
+      : "Sync now";
+    return (
+      heading +
+      '<ul class="info-list">' +
+      "<li><span>Status</span><strong>" + A.escapeHtml(syncStatusLabel(sync.state)) + "</strong></li>" +
+      "<li><span>Pending events</span><strong>" + A.formatNumber(pendingCount) + "</strong></li>" +
+      (blockedCount > 0
+        ? "<li><span>Blocked events</span><strong>" + A.formatNumber(blockedCount) + "</strong></li>"
+        : "") +
+      (failedCount > 0
+        ? "<li><span>Failed events</span><strong>" + A.formatNumber(failedCount) + "</strong></li>"
+        : "") +
+      "<li><span>Last successful sync</span><strong>" + A.escapeHtml(lastSync) + "</strong></li>" +
+      "</ul>" +
+      errorText +
+      noticeHtml +
+      '<div class="form-actions" style="margin-top:12px">' +
+      '<button type="button" class="btn btn-secondary" id="sync-now"' + disabledAttr + ">" + buttonLabel + "</button>" +
+      "</div>" +
+      '<p class="form-hint" style="margin-top:8px">Only events for programmes marked shared are uploaded. Pending events stay on this device until the cloud confirms receipt.</p>' +
+      "</div>"
     );
   }
 
@@ -313,7 +380,8 @@
       "</div>" +
       '<p class="inline-message" id="account-profile-message" role="status" aria-live="polite" hidden></p>' +
       "</form>" +
-      '<div class="notice notice--info" style="margin-top:14px"><div>Automatic event sync and the shared dashboard are not enabled in this build yet. Signing in verifies your account and registers this device; local learning stays available offline.</div></div>'
+      renderSyncSection() +
+      '<div class="notice notice--info" style="margin-top:14px"><div>Events for programmes you explicitly mark as shared sync outbound to an active connected partner when online. Notes, lesson content and quiz answers never leave this device. The shared dashboard is not enabled yet.</div></div>'
     );
   }
 
@@ -330,6 +398,29 @@
     if (!card) return;
     card.innerHTML = renderAccountInner(state.account);
     bindAccountSection();
+  }
+
+  async function reloadSyncStatus() {
+    try {
+      var syncData = await A.api.get("/api/sync/status");
+      state.sync = syncData;
+    } catch (_error) {
+      // Keep the last known status; local learning is unaffected.
+    }
+  }
+
+  function scheduleSyncRefresh() {
+    var attempts = 0;
+    function poll() {
+      if (attempts >= 3) return;
+      attempts += 1;
+      window.setTimeout(async function () {
+        await reloadSyncStatus();
+        renderAccountCard();
+        if (state.sync && state.sync.running) poll();
+      }, 1200);
+    }
+    poll();
   }
 
   async function reloadAccountSession(fallbackMessage) {
@@ -382,6 +473,7 @@
           state.accountEmail = "";
           state.accountBlocked = false;
           state.accountNotice = { type: "success", text: "Signed in and this device is registered." };
+          await reloadSyncStatus();
           state.accountBusy = false;
           renderAccountCard();
           A.showToast("Signed in.", "success");
@@ -425,6 +517,9 @@
           state.account = result;
           state.accountEmail = "";
           state.accountBlocked = false;
+          state.sync = null;
+          state.syncNotice = null;
+          state.syncBusy = false;
           state.accountNotice = result && result.error
             ? { type: "warning", text: result.error.message }
             : { type: "success", text: "Signed out. The saved refresh token was removed from secure storage." };
@@ -434,6 +529,45 @@
         } catch (error) {
           state.accountBusy = false;
           state.accountNotice = { type: "error", text: error && error.message ? error.message : "Sign-out failed." };
+          renderAccountCard();
+        }
+      });
+    }
+
+    var syncButton = document.getElementById("sync-now");
+    if (syncButton) {
+      syncButton.addEventListener("click", async function () {
+        if (state.syncBusy) return;
+        state.syncBusy = true;
+        state.syncNotice = null;
+        renderAccountCard();
+        try {
+          var result = await A.api.post("/api/sync/now");
+          state.sync = result.status || state.sync;
+          state.syncBusy = false;
+          if (result.accepted) {
+            state.syncNotice = {
+              type: "success",
+              text: result.mode === "queued"
+                ? "Sync requested. Pending events will upload when the cloud workspace is reachable."
+                : "Sync pass completed. Check the counts above for the result."
+            };
+            A.showToast("Sync requested.", "success");
+            if (result.mode === "queued") scheduleSyncRefresh();
+          } else {
+            state.syncNotice = {
+              type: "warning",
+              text: "Automatic sync is disabled in this workspace."
+            };
+          }
+          renderAccountCard();
+        } catch (error) {
+          state.syncBusy = false;
+          await reloadSyncStatus();
+          state.syncNotice = {
+            type: "error",
+            text: error && error.message ? error.message : "Sync could not be requested."
+          };
           renderAccountCard();
         }
       });
@@ -615,7 +749,8 @@
         A.api.get("/api/programme"),
         A.api.get("/api/settings/start-date"),
         A.api.get("/api/health"),
-        A.api.get("/api/account/session")
+        A.api.get("/api/account/session"),
+        A.api.get("/api/sync/status")
       ]);
       if (results[0].status !== "fulfilled") throw results[0].reason;
 
@@ -625,6 +760,7 @@
         startDate = results[1].value.start_date || null;
       }
       var health = results[2].status === "fulfilled" ? results[2].value : null;
+      var syncStatus = results[4].status === "fulfilled" ? results[4].value : null;
       var accountSession;
       if (results[3].status === "fulfilled") {
         accountSession = results[3].value;
@@ -653,6 +789,9 @@
       state.health = health;
       state.account = accountSession;
       state.accountNotice = null;
+      state.sync = syncStatus;
+      state.syncNotice = null;
+      state.syncBusy = false;
       state.saving = false;
       renderPage(programme, startDate, health);
     } catch (error) {
