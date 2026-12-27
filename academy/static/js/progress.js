@@ -368,6 +368,15 @@
   async function loadProgress() {
     A.setLoading(root, "Loading your progress…");
     try {
+      var resourceList = await A.api.get("/api/programmes");
+      if (!resourceList.programmes || !resourceList.programmes.length) {
+        root.innerHTML = A.emptyStateHtml({
+          icon: "chart",
+          title: "No progress to show",
+          message: "No personal curriculum is assigned yet."
+        });
+        return;
+      }
       var topResults = await Promise.allSettled([
         A.api.get("/api/programme"),
         A.api.get("/api/projects")

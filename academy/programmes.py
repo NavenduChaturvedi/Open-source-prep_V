@@ -194,6 +194,16 @@ def _refresh_metadata(
 def load_registered_programme(app: Flask, programme_id: str) -> Programme:
     """Load a registered programme from its local content directory."""
     if programme_id == DEFAULT_PROGRAMME_ID:
+        connection = connect(app.config["DATABASE"])
+        try:
+            owned = connection.execute(
+                "SELECT 1 FROM programmes WHERE id = ?",
+                (DEFAULT_PROGRAMME_ID,),
+            ).fetchone()
+        finally:
+            connection.close()
+        if owned is None:
+            raise ProgrammeNotFoundError("No curriculum is assigned to this account.")
         cached = app.extensions.get("academy_programme")
         if cached is not None:
             return cached

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Question Banks - GSoC Academy{% endblock %}
+{% block breadcrumb %}Question Banks{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">Your private resources</p><h1>Question Banks</h1></div>
+</section>
+<div id="question-banks-root"></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/question_banks.js') }}" defer></script>
+{% endblock %}

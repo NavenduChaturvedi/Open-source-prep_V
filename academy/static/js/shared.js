@@ -80,12 +80,16 @@
   async function load() {
     if (stateEl.hidden === false && dashboardEl.hidden === true) stateEl.innerHTML = "Loading shared activity…";
     try {
-      var payload = await A.request("/api/shared/dashboard");
+      var payload = await A.api.get("/api/shared/dashboard");
       render(payload);
     } catch (error) {
       stateEl.hidden = false;
       dashboardEl.hidden = true;
-      stateEl.innerHTML = '<div class="notice notice-warning"><strong>Shared activity unavailable</strong><p>' + escape(error.message || "Try again when the cloud connection is available.") + '</p></div>';
+      if (error.status === 401) {
+        stateEl.innerHTML = '<div class="empty-state"><h2>Sign in to view shared activity</h2><p>Use Settings to sign in to the connected learner account.</p></div>';
+      } else {
+        stateEl.innerHTML = '<div class="notice notice-warning"><strong>Shared activity unavailable</strong><p>' + escape(error.message || "Try again when the cloud connection is available.") + '</p></div>';
+      }
     }
   }
 

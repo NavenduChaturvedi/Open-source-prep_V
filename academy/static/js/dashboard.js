@@ -474,9 +474,32 @@
     root.innerHTML = stats + '<div class="dashboard-grid">' + mainColumn + sideColumn + "</div>";
   }
 
+  function renderResourceDashboard(programmes, banks) {
+    var bankCards = (banks || []).map(function (bank) {
+      return '<article class="resource-card"><p class="eyebrow">Question bank</p><h2>' + A.escapeHtml(bank.title) + '</h2><p>' + A.formatNumber(bank.question_count) + ' questions</p><a class="button button-primary" href="/question-banks/' + encodeURIComponent(bank.id) + '">Browse bank</a></article>';
+    }).join("");
+    root.innerHTML = '<section class="page-heading"><div><p class="eyebrow">Your learning resources</p><h1>My dashboard</h1><p class="page-subtitle">Private question-bank resources assigned to this workspace.</p></div></section>' +
+      (bankCards ? '<div class="resource-grid">' + bankCards + '</div>' : A.emptyStateHtml({ icon: "book", title: "No resources assigned", message: "No learning resources are registered for this account yet." }));
+  }
+
   async function loadDashboard() {
     A.setLoading(root, "Loading your dashboard…");
     try {
+      var resources = await Promise.allSettled([
+        A.api.get("/api/programmes"),
+        A.api.get("/api/question-banks")
+      ]);
+      var ownedProgrammes = resources[0].status === "fulfilled"
+        ? (resources[0].value.programmes || [])
+        : [];
+      var banks = resources[1].status === "fulfilled"
+        ? (resources[1].value.question_banks || [])
+        : [];
+      if (!ownedProgrammes.length) {
+        renderResourceDashboard(ownedProgrammes, banks);
+        return;
+      }
+
       var results = await Promise.allSettled([
         A.api.get("/api/programme"),
         A.api.get("/api/projects")

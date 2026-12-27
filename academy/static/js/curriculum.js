@@ -69,17 +69,27 @@
   }
 
   async function loadCurriculum() {
-    A.setLoading(root, "Loading the 12-week roadmap…");
+    A.setLoading(root, "Loading your curriculum…");
     if (summary) summary.innerHTML = "";
     try {
+      var programmes = await A.api.get("/api/programmes");
+      if (!programmes.programmes || !programmes.programmes.length) {
+        root.innerHTML = A.emptyStateHtml({
+          icon: "book",
+          title: "No curriculum assigned",
+          message: "This account has no personal curriculum yet. Your question-bank resources remain available."
+        });
+        if (summary) summary.innerHTML = "";
+        return;
+      }
       var programme = await A.api.get("/api/programme");
       var weeks = Array.isArray(programme.weeks) ? programme.weeks : [];
       renderSummary(programme, weeks);
       if (!weeks.length) {
         root.innerHTML = A.emptyStateHtml({
           icon: "book",
-          title: "No weeks found",
-          message: "The curriculum pack did not return any weeks."
+          title: "No curriculum assigned",
+          message: "This account has no personal curriculum yet. Your question-bank resources remain available."
         });
         return;
       }

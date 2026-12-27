@@ -462,6 +462,31 @@ def test_question_bank_import_does_not_affect_programmes_or_api(
     json.dumps(before)  # keeps payload JSON-serialisable
 
 
+def test_question_bank_api_lists_and_filters_576_records(tmp_path: Path) -> None:
+    bank_file = _write_jsonl(tmp_path / "api.jsonl", _all_records())
+    db_path = tmp_path / "api.sqlite3"
+    init_db(db_path)
+    connection = connect(db_path)
+    try:
+        import_question_bank(connection, bank_file)
+    finally:
+        connection.close()
+
+    app = create_app({"DATABASE": str(db_path), "TESTING": True})
+    client = app.test_client()
+    listing = client.get("/api/question-banks")
+    assert listing.status_code == 200
+    assert listing.get_json()["count"] >= 1
+
+    detail = client.get("/api/question-banks/demo-bank")
+    assert detail.status_code == 200
+    assert detail.get_json()["question_count"] == 6
+
+    filtered = client.get("/api/question-banks/demo-bank?type=mcq")
+    assert filtered.status_code == 200
+    assert all(q["type"] == "mcq" for q in filtered.get_json()["questions"])
+
+
 def test_supplied_question_bank_files_if_available(tmp_path: Path) -> None:
     """Validate and import the three supplied real datasets when present."""
     project_root = Path(__file__).resolve().parent.parent
