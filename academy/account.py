@@ -42,6 +42,7 @@ from .auth_client import (
 from .ids import uuid7
 from .secrets import (
     CredentialStorageError,
+    InMemoryCredentialStore,
     KeyringStore,
     keyring_service_name,
 )
@@ -383,10 +384,17 @@ class AccountService:
             service_name = app.config.get("KEYRING_SERVICE")
             if not service_name:
                 service_name = keyring_service_name(base_url or str(url or ""))
-            self._vault = KeyringStore(
-                str(service_name),
-                keyring_module=app.config.get("KEYRING_MODULE"),
-            )
+            try:
+                self._vault = KeyringStore(
+                    str(service_name),
+                    keyring_module=app.config.get("KEYRING_MODULE"),
+                )
+                self._vault.check_available()
+            except CredentialStorageError:
+                # OS credential store unavailable (e.g. Linux/cloud hosting).
+                # Fall back to in-memory store so sign-in still works; tokens
+                # are lost on server restart but the browser never sees them.
+                self._vault = InMemoryCredentialStore()
 
     # ------------------------------------------------------------- DB helpers
     def _connect(self):

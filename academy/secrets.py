@@ -131,3 +131,38 @@ class KeyringStore:
             if isinstance(exc, PasswordDeleteError):
                 return
             raise CredentialStorageError() from exc
+
+
+class InMemoryCredentialStore:
+    """In-memory refresh-token store for cloud/Linux deployments.
+
+    Tokens live only in process memory and are lost when the server restarts.
+    This is acceptable for cloud hosting where the OS keyring is unavailable;
+    the browser never receives refresh tokens, and all access tokens are
+    short-lived.  Use this only when the OS credential store is not available.
+    """
+
+    def __init__(self) -> None:
+        self._tokens: dict[str, str] = {}
+
+    def check_available(self) -> None:
+        """Always available in memory."""
+        return None
+
+    def set_refresh_token(self, user_id: str, token: str) -> None:
+        if not isinstance(user_id, str) or not user_id.strip():
+            raise CredentialStorageError()
+        if not isinstance(token, str) or not token.strip():
+            raise CredentialStorageError()
+        self._tokens[user_id.strip()] = token.strip()
+
+    def get_refresh_token(self, user_id: str) -> str | None:
+        if not isinstance(user_id, str) or not user_id.strip():
+            raise CredentialStorageError()
+        return self._tokens.get(user_id.strip())
+
+    def delete_refresh_token(self, user_id: str) -> None:
+        if not isinstance(user_id, str) or not user_id.strip():
+            raise CredentialStorageError()
+        self._tokens.pop(user_id.strip(), None)
+
