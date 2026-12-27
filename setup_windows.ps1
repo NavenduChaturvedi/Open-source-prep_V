@@ -211,5 +211,6 @@ if (-not (Test-Path -LiteralPath $shortcutPath)) {
 Write-Host ""
 Write-Host "Setup complete." -ForegroundColor Green
 Write-Host "Desktop shortcut: $shortcutPath"
-Write-Host "Double-click 'GSoC Academy' to start the local server and open the academy in your browser."
-Write-Host "The launcher uses only 127.0.0.1 and stops its own server when you close the launcher window."
+Write-Host "Double-click 'GSoC Academy' to open the deployed app in your browser."
+Write-Host "The launcher opens https://open-source-prepv-production.up.railway.app"
+Write-Host "and does not start a local server."
