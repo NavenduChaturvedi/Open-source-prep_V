@@ -113,7 +113,7 @@
 
     var response;
     try {
-      response = await fetch(scopedApiPath(path), Object.assign({}, opts, { headers: headers, body: body }));
+      response = await fetch(scopedApiPath(path), Object.assign({}, opts, { credentials: "same-origin", headers: headers, body: body }));
     } catch (cause) {
       throw new ApiError(
         "Unable to reach the local server. Make sure the app is still running and try again.",
@@ -585,7 +585,12 @@
     try {
       var data = await request("/api/programmes");
       var programmes = data && Array.isArray(data.programmes) ? data.programmes : [];
-      if (!programmes.length) return;
+      if (!programmes.length) {
+        var label = select.closest(".programme-switcher");
+        if (label) label.hidden = true;
+        select.innerHTML = "";
+        return;
+      }
       select.innerHTML = "";
       programmes.forEach(function (programme) {
         var option = document.createElement("option");
@@ -598,7 +603,7 @@
         return programme.id === active;
       });
       if (!known) {
-        active = DEFAULT_PROGRAMME_ID;
+        active = programmes[0].id;
         setActiveProgrammeId(active);
       }
       select.value = active;
@@ -607,7 +612,9 @@
         global.location.reload();
       });
     } catch (_error) {
-      select.value = DEFAULT_PROGRAMME_ID;
+      var label = select.closest(".programme-switcher");
+      if (label) label.hidden = true;
+      select.innerHTML = "";
     }
   }
 

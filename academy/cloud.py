@@ -1,0 +1,328 @@
+"""Cloud-backed content and progress adapter for the original Flask frontend.
+
+Signed-in requests use the user's Supabase JWT and PostgREST/RPC endpoints.
+Runtime data is never fetched from or persisted to SQLite.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+from typing import Any
+
+from flask import session
+
+from . import account
+from .auth_client import AuthApiError, AuthProtocolError
+
+
+def signed_in_user_id() -> str | None:
+    user_id = session.get(account.SESSION_USER_KEY)
+    return user_id if isinstance(user_id, str) and user_id else None
+
+
+def cloud_call(user_id: str, operation):
+    """Execute a PostgREST operation with signed-in token refresh/401 retry."""
+    return account.get_service().sync_api_call(user_id, operation)
+
+
+def list_programmes(user_id: str) -> list[dict[str, Any]]:
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        rows = client.api_request(
+            token,
+            "GET",
+            "/rest/v1/programmes",
+            params={
+                "select": "id,client_key,title,description,total_days,total_activities,days_per_week,daily_minutes,projects",
+                "order": "created_at.asc",
+            },
+        )
+        if not isinstance(rows, list):
+            raise AuthProtocolError()
+        return rows
+
+    return cloud_call(user_id, operation)
+
+
+def get_cloud_programme(user_id: str, programme_id: str) -> dict[str, Any] | None:
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        rows = client.api_request(
+            token,
+            "GET",
+            "/rest/v1/programmes",
+            params={
+                "select": "id,client_key,title,description,total_days,total_activities,days_per_week,daily_minutes,projects",
+                "id": f"eq.{programme_id}",
+            },
+        )
+        if not isinstance(rows, list):
+            raise AuthProtocolError()
+        return rows[0] if rows else None
+
+    return cloud_call(user_id, operation)
+
+
+def find_default_cloud_programme(user_id: str) -> dict[str, Any] | None:
+    rows = list_programmes(user_id)
+    if not rows:
+        return None
+    for row in rows:
+        if row.get("client_key") == "gsoc-academy":
+            return row
+    return rows[0]
+
+
+def list_curriculum(user_id: str, programme_id: str) -> dict[str, Any] | None:
+    """Fetch one cloud programme, weeks, and activities in one adapter result."""
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        programme = client.api_request(
+            token,
+            "GET",
+            "/rest/v1/programmes",
+            params={
+                "select": "id,client_key,title,description,total_days,total_activities,days_per_week,daily_minutes,projects",
+                "id": f"eq.{programme_id}",
+            },
+        )
+        if not isinstance(programme, list) or not programme:
+            return None
+        weeks = client.api_request(
+            token,
+            "GET",
+            "/rest/v1/programme_weeks",
+            params={
+                "select": "id,week_number,title,theme,objectives,status",
+                "programme_id": f"eq.{programme_id}",
+                "order": "week_number.asc",
+            },
+        )
+        activities = client.api_request(
+            token,
+            "GET",
+            "/rest/v1/activities",
+            params={
+                "select": "id,week_id,activity_key,day_number,title,activity_type,estimated_minutes,body_markdown,references_json,day_title,day_goal",
+                "programme_id": f"eq.{programme_id}",
+                "order": "day_number.asc",
+            },
+        )
+        progress = client.api_request(
+            token,
+            "GET",
+            "/rest/v1/activity_progress",
+            params={
+                "select": "activity_id,completed,completed_at",
+                "completed": "eq.true",
+            },
+        )
+        quizzes = client.api_request(
+            token,
+            "GET",
+            "/rest/v1/curriculum_quizzes",
+            params={
+                "select": "id,activity_id,quiz_key,title,pass_percentage,content_version",
+                "programme_id": f"eq.{programme_id}",
+            },
+        )
+        if not all(isinstance(value, list) for value in (weeks, activities, progress, quizzes)):
+            raise AuthProtocolError()
+        return {
+            "programme": programme[0],
+            "weeks": weeks,
+            "activities": activities,
+            "progress": progress,
+            "quizzes": quizzes,
+        }
+
+    return cloud_call(user_id, operation)
+
+
+def read_start_date(user_id: str, programme_id: str) -> date | None:
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        value = client.api_request(
+            token,
+            "POST",
+            "/rest/v1/rpc/get_learner_start_date",
+            json_body={"p_programme_id": programme_id},
+        )
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            raise AuthProtocolError()
+        try:
+            return date.fromisoformat(value)
+        except ValueError as exc:
+            raise AuthProtocolError() from exc
+
+    try:
+        return cloud_call(user_id, operation)
+    except AuthApiError:
+        # Pre-migration projects do not yet have the RPC. Signed-out/local mode
+        # remains authoritative until the migration is applied.
+        return None
+
+
+def set_start_date(user_id: str, programme_id: str, value: date) -> date:
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        result = client.api_request(
+            token,
+            "POST",
+            "/rest/v1/rpc/set_learner_start_date",
+            json_body={"p_programme_id": programme_id, "p_start_date": value.isoformat()},
+        )
+        if not isinstance(result, str):
+            raise AuthProtocolError()
+        return date.fromisoformat(result)
+
+    return cloud_call(user_id, operation)
+
+
+def list_question_banks(user_id: str) -> list[dict[str, Any]]:
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        result = client.api_request(
+            token,
+            "POST",
+            "/rest/v1/rpc/list_question_banks",
+            json_body={},
+        )
+        if isinstance(result, list):
+            return result
+        if isinstance(result, dict):
+            return [result]
+        raise AuthProtocolError()
+
+    return cloud_call(user_id, operation)
+
+
+def get_question_bank(user_id: str, bank_id: str) -> dict[str, Any]:
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        result = client.api_request(
+            token,
+            "POST",
+            "/rest/v1/rpc/get_question_bank",
+            json_body={"p_bank_id": bank_id},
+        )
+        if not isinstance(result, dict):
+            raise AuthProtocolError()
+        return result
+
+    return cloud_call(user_id, operation)
+
+
+def check_question_bank_answer(user_id: str, bank_id: str, question_id: str, response: Any) -> dict[str, Any]:
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        result = client.api_request(
+            token,
+            "POST",
+            "/rest/v1/rpc/check_question_bank_answer",
+            json_body={
+                "p_bank_id": bank_id,
+                "p_question_key": question_id,
+                "p_response": response,
+            },
+        )
+        if not isinstance(result, dict):
+            raise AuthProtocolError()
+        return result
+
+    return cloud_call(user_id, operation)
+
+
+def get_quiz(user_id: str, quiz_id: str) -> dict[str, Any]:
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        result = client.api_request(
+            token,
+            "POST",
+            "/rest/v1/rpc/get_curriculum_quiz",
+            json_body={"p_quiz_id": quiz_id},
+        )
+        if not isinstance(result, dict):
+            raise AuthProtocolError()
+        return result
+
+    return cloud_call(user_id, operation)
+
+
+def submit_quiz_attempt(user_id: str, quiz_id: str, answers: dict[str, Any], submission_key: str | None) -> dict[str, Any]:
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        result = client.api_request(
+            token,
+            "POST",
+            "/rest/v1/rpc/submit_curriculum_quiz_attempt",
+            json_body={
+                "p_quiz_id": quiz_id,
+                "p_answers": answers,
+                "p_submission_key": submission_key,
+            },
+        )
+        if not isinstance(result, dict):
+            raise AuthProtocolError()
+        return result
+
+    return cloud_call(user_id, operation)
+
+
+def list_quiz_attempts(user_id: str, quiz_id: str) -> list[dict[str, Any]]:
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        result = client.api_request(
+            token,
+            "POST",
+            "/rest/v1/rpc/list_curriculum_quiz_attempts",
+            json_body={"p_quiz_id": quiz_id},
+        )
+        if not isinstance(result, list):
+            raise AuthProtocolError()
+        return result
+
+    return cloud_call(user_id, operation)
+
+
+def upsert_activity_progress(
+    user_id: str, activity_id: str, completed: bool, completed_at: str | None
+) -> dict[str, Any]:
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        result = client.api_request(
+            token,
+            "POST",
+            "/rest/v1/activity_progress",
+            params={"on_conflict": "owner_id,activity_id"},
+            json_body={
+                "owner_id": user_id,
+                "activity_id": activity_id,
+                "completed": completed,
+                "completed_at": completed_at,
+                "updated_at": completed_at,
+            },
+            prefer="resolution=merge-duplicates,return=representation",
+        )
+        if isinstance(result, list):
+            return result[0] if result else {}
+        if isinstance(result, dict):
+            return result
+        raise AuthProtocolError()
+
+    return cloud_call(user_id, operation)
+

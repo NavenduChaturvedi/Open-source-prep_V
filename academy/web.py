@@ -6,9 +6,19 @@ reads and writes all learner state through the existing JSON API.
 
 from __future__ import annotations
 
-from flask import Blueprint, render_template
+from flask import Blueprint, redirect, render_template, session, url_for
+
+from .account import SESSION_USER_KEY
 
 web = Blueprint("web", __name__)
+
+
+@web.before_request
+def require_signed_in():
+    """The unauthenticated app is intentionally only a sign-in surface."""
+    user_id = session.get(SESSION_USER_KEY)
+    if not isinstance(user_id, str) or not user_id:
+        return render_template("signin.html", active_page=None, page_id="signin")
 
 
 @web.get("/")
@@ -56,6 +66,17 @@ def quiz_page(quiz_id: str):
 @web.get("/progress")
 def progress_page():
     return render_template("progress.html", active_page="progress", page_id="progress")
+
+
+@web.get("/question-banks")
+def question_banks_page():
+    return render_template("question_banks.html", active_page="question-banks", page_id="question-banks")
+
+
+@web.get("/question-banks/<bank_id>")
+@web.get("/question-banks/<bank_id>/week-<int:week>")
+def question_bank_page(bank_id: str, week: int | None = None):
+    return render_template("question_bank.html", active_page="question-banks", page_id="question-bank", bank_id=bank_id)
 
 
 @web.get("/shared")

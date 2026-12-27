@@ -625,6 +625,14 @@
   }
 
   function renderPage(programme, startDate, health) {
+    if (!programme) {
+      root.innerHTML =
+        '<div class="settings-grid"><div class="settings-column">' +
+        '<section class="card form-card" aria-labelledby="no-curriculum-title"><h2 id="no-curriculum-title">No curriculum assigned</h2><p>This workspace has no personal programme or start date yet. Question-bank resources are available separately.</p></section>' +
+        '</div><div class="settings-column"><section class="card form-card account-card" id="account-card" aria-labelledby="account-title">' + renderAccountInner(state.account) + '</section></div></div>';
+      bindAccountSection();
+      return;
+    }
     var readyWeeks = (programme.weeks || []).filter(function (week) { return week.status === "ready"; }).length;
     var totalWeeks = (programme.weeks || []).length;
 
@@ -746,7 +754,7 @@
     A.setLoading(root, "Loading settings…");
     try {
       var results = await Promise.allSettled([
-        A.api.get("/api/programme"),
+        A.api.get("/api/programmes"),
         A.api.get("/api/settings/start-date"),
         A.api.get("/api/health"),
         A.api.get("/api/account/session"),
@@ -754,8 +762,9 @@
       ]);
       if (results[0].status !== "fulfilled") throw results[0].reason;
 
-      var programme = results[0].value;
-      var startDate = programme.start_date || null;
+      var programmes = results[0].value.programmes || [];
+      var programme = programmes.length ? programmes[0] : null;
+      var startDate = null;
       if (results[1].status === "fulfilled") {
         startDate = results[1].value.start_date || null;
       }

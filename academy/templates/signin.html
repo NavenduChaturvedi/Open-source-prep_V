@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in · GSoC Academy{% endblock %}
+
+{% block content %}
+<section class="auth-shell" aria-labelledby="signin-title">
+  <article class="auth-card">
+    <div class="auth-mark" aria-hidden="true">GA</div>
+    <p class="eyebrow">GSoC Academy</p>
+    <h1 id="signin-title">Sign in to your workspace</h1>
+    <p class="auth-copy">Use your Academy account to access your private curriculum, progress and question banks.</p>
+
+    <form id="signin-form" class="auth-form" novalidate>
+      <label for="signin-email">Email</label>
+      <input id="signin-email" name="email" type="email" autocomplete="username" required>
+
+      <label for="signin-password">Password</label>
+      <input id="signin-password" name="password" type="password" autocomplete="current-password" required>
+
+      <div id="signin-error" class="auth-error" role="alert" hidden></div>
+      <button id="signin-submit" type="submit" class="primary-button">Sign in</button>
+    </form>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/signin.js') }}" defer></script>
+{% endblock %}
