@@ -1,81 +1,81 @@
-# Day 1 — From Requirements to a Relational Schema
+# Week 7, Day 1 — Where application data actually lives
 
-**Target time:** 90 minutes
+**Session target:** 90 minutes  
+**Goal:** Relate storage hierarchy to latency, throughput, capacity, cost and durability.
 
-## Learning goals
-- Translate application requirements into entities, attributes and relationships.
-- Choose primary keys, candidate keys and foreign keys deliberately.
-- Use constraints to protect invariants at the database boundary.
-- Recognise when a single table is enough and when relationships deserve separate tables.
+## Learning route
 
-## Lecture (20 min)
-You already know relational theory. Today the challenge is applying it without overdesigning.
+- 10 min — Read the concepts and annotate unfamiliar terms.
+- 20 min — Work through the example by hand before running it.
+- 35 min — Complete the practical task and change at least one variable.
+- 15 min — Debug or inspect the result; capture evidence.
+- 10 min — Write the checkpoint answer in your own words.
 
-### 1. Start from questions the app must answer
-RepoShelf should answer questions such as:
-- Which repositories have at least 500 stars?
-- Which Python repositories were updated recently?
-- Which language has the highest average star count?
-- Which repositories share a topic?
+## Memory is a hierarchy, not one bucket
 
-The questions suggest the data and access patterns. They do not automatically justify a table for every noun.
+A running application uses several storage layers. CPU registers and caches are extremely fast but small and close to the processor. Main memory (DRAM) is larger but slower and volatile: its contents disappear when power is removed. SSDs and HDDs provide persistent storage with much larger capacity but higher access latency. Remote object storage and archival systems can be even farther away and slower to retrieve.
 
-### 2. Keys and constraints
-A primary key identifies a row. A natural key such as `full_name` can also be unique, but a stable internal integer key is convenient for references. Add `NOT NULL`, `UNIQUE`, `CHECK` and foreign-key constraints where they represent real invariants.
+The exact latency and throughput depend on hardware, workload, queueing and software. Avoid memorising one magic number as if every SSD or network behaves identically. The useful model is comparative: registers/cache are tiny and fast; RAM is larger and volatile; local persistent storage is durable but slower; remote and archival storage add network and retrieval costs.
 
-Examples:
-```sql
-CREATE TABLE repositories (
-    id INTEGER PRIMARY KEY,
-    full_name TEXT NOT NULL UNIQUE,
-    description TEXT,
-    language TEXT,
-    stars INTEGER NOT NULL DEFAULT 0 CHECK (stars >= 0),
-    forks INTEGER NOT NULL DEFAULT 0 CHECK (forks >= 0),
-    open_issues INTEGER NOT NULL DEFAULT 0 CHECK (open_issues >= 0),
-    html_url TEXT NOT NULL,
-    updated_at TEXT,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-```
+## Four different performance questions
 
-### 3. Model many-to-many relationships only when needed
-A repository can have many topics and a topic can belong to many repositories. That is many-to-many:
-```sql
-CREATE TABLE topics (
-    id INTEGER PRIMARY KEY,
-    name TEXT NOT NULL UNIQUE
-);
-CREATE TABLE repository_topics (
-    repository_id INTEGER NOT NULL REFERENCES repositories(id) ON DELETE CASCADE,
-    topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
-    PRIMARY KEY (repository_id, topic_id)
-);
-```
-A junction table represents the relationship. The composite primary key prevents duplicate associations.
+- **Latency:** how long does one operation take?
+- **Throughput:** how much work or data can be completed per unit of time?
+- **Capacity/density:** how much data fits?
+- **Durability:** does committed data survive process crashes, OS crashes or power loss under the storage system's stated guarantees?
 
-### 4. Normalisation as a practical tool
-Avoid storing comma-separated topic names in one field if you need to filter, join or count topics. But do not normalise imaginary future requirements. Start with the smallest schema that supports today's use cases.
+A system can have high throughput but poor latency for one request. A database can serve many reads per second while an individual query is slow. A cache can reduce average latency but cannot be the only copy of important data unless its durability model supports that requirement.
 
-## Guided work (40 min)
-1. Write down five RepoShelf questions the app must answer.
-2. Draft the `repositories` table.
-3. Identify at least four constraints and explain the invariant each protects.
-4. Decide whether topics need separate tables in v1. Justify your decision.
-5. Draw a small ER diagram (paper is fine).
+## Why backend engineers care
 
-## Independent exercise (20 min)
-Create `schema.sql`. Enable foreign keys in each SQLite connection with `PRAGMA foreign_keys = ON`. Add a second table only if your design requires it.
+Suppose RepoExplorer fetches repository metadata from GitHub every time a user opens a page. The request pays network latency each time and may hit rate limits. Storing a local snapshot reduces repeated network calls, but now you must decide how stale the snapshot may be and how refreshes work. Caching trades freshness and complexity for speed. Persisting snapshots costs disk space but lets you analyse growth over time.
 
-## Exit check (10 min)
-Answer in your own words:
-1. Why might `full_name` be unique even when the table has an integer primary key?
-2. What bad data does `CHECK (stars >= 0)` prevent?
-3. Why is a many-to-many relationship represented by a junction table?
+A performance budget should identify where time is spent: client network, server processing, database query, disk access, or serialization. “The database is slow” is not a diagnosis. Measure the operation and isolate the bottleneck.
 
-## Evidence
-Commit `schema.sql` and a short `design-decisions.md` explaining the keys, constraints and any deliberate omissions.
+## Practical experiment
 
-## References
-- SQLite CREATE TABLE: https://www.sqlite.org/lang_createtable.html
-- SQLite foreign keys: https://www.sqlite.org/foreignkeys.html
+1. Create a table with 100,000 synthetic repository snapshots.
+2. Measure a query that filters by `repository_id` before adding an index.
+3. Add an index and measure again.
+4. Repeat with a query returning many rows. Notice that an index does not make every query free; reading many records still costs work.
+5. Record query time, rows returned, database size and the query plan.
+
+Use `time.perf_counter()` for elapsed time and run multiple trials. Keep the dataset and query identical between comparisons. Do not claim an improvement based on one noisy measurement.
+
+## Durability is not “it wrote to a variable”
+
+An in-memory object is not persistent. A successful database commit is intended to provide durability according to the database engine and configuration. SQLite's atomic commit documentation explains how a transaction appears all-or-nothing even when physical storage writes happen in stages. This is why transaction and storage guarantees matter to application correctness, not just speed.
+
+**Checkpoint:** explain why cache, RAM, SSD and remote storage are not interchangeable, and distinguish latency from throughput.
+
+## Assigned lecture and learning resources
+
+- [Computer Memory Hierarchy — overview](https://www.geeksforgeeks.org/computer-organization-architecture/memory-hierarchy-design-and-its-characteristics/) — A visual recap of registers, cache, RAM and secondary storage; use as a secondary explainer.
+- [SQLite — Atomic Commit](https://www.sqlite.org/atomiccommit.html) — A deeper look at durable writes and why storage guarantees matter.
+- [Corey Schafer — Python playlist](https://youtube.com/playlist?list=PL-osiE80TeTt2d9bfVyTiXJA-UTHn6WwU) — Supplementary Python context; not a substitute for the storage concepts.
+
+## Evidence to submit
+
+- A working code sample, query, diagram or written analysis appropriate to this lesson.
+- One screenshot or copied terminal/query-plan output showing what was actually tested.
+- A short explanation of one bug, misconception or trade-off discovered.
+
+## Reflection
+
+1. What did you understand before the lesson that you would now explain differently?
+2. What did you test rather than merely assume?
+3. What question remains unanswered?
+
+
+## Practical lab — measure the data path
+
+Treat the storage hierarchy as a performance model, not a memorisation exercise. Use RepoExplorer's snapshot history to identify where time is actually spent.
+
+1. Generate a local dataset of at least 20,000 repository snapshots with deterministic random data.
+2. Measure a lookup against an in-memory Python list, then against a dictionary keyed by `full_name`.
+3. Measure a query against the SQLite database file. Use `time.perf_counter()` and repeat each measurement enough times to avoid drawing conclusions from one run.
+4. Compare cold-ish and repeated reads, but label the results honestly: the operating system may cache file data, so this is not a laboratory-grade disk benchmark.
+5. Record dataset size, machine, query, repetitions and median time.
+6. Explain which layer is likely involved in each operation: Python memory, database page cache, filesystem and persistent storage.
+
+**Deliverable:** a small benchmark script and a table of measured results. No one gets points for repeating that RAM is faster than disk; the goal is to measure and explain an application's actual access path.

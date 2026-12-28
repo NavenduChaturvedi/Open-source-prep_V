@@ -1,66 +1,43 @@
-# Week 6 — HTTP, APIs and GitHub API Explorer
+# Week 6 — SQLAlchemy and REST APIs
+
+**Duration:** 7 sessions × 90 minutes  
+**Project:** RepoExplorer — a SQLAlchemy-backed Flask service and GitHub API client
 
 ## Mission
-Move from local programs to programs that communicate with services over the network. You will learn the HTTP request/response model and build a small, robust client for GitHub's REST API.
+Turn existing relational database knowledge into a working Python backend. You will map tables to SQLAlchemy 2.x models, enforce relationships and transaction boundaries, expose a small Flask API, and build a resilient client for the public GitHub REST API. The focus is implementation, debugging, automated tests and evidence — not relearning introductory DBMS theory.
+
+## Prerequisites
+- DBMS fundamentals: tables, rows, primary and foreign keys, joins, constraints and transactions.
+- Python functions, modules, exceptions, virtual environments and pytest.
+- Willingness to read current SQLAlchemy 2.x documentation; older tutorials are conceptual references only where their syntax differs.
 
 ## Learning outcomes
 By the end of this week, you can:
-1. Explain client/server communication and the roles of HTTP requests and responses.
-2. Distinguish methods, paths, headers, query parameters, status codes and response bodies.
-3. Explain the purpose of common HTTP methods and status-code families.
-4. Read JSON API responses and validate the shape before using them.
-5. Use Python `requests` with timeouts and deliberate error handling.
-6. Implement pagination and avoid assuming the first response contains all results.
-7. Handle API rate limits and optional authentication without leaking credentials.
-8. Test API client behaviour using mocked responses rather than relying on live network calls.
-9. Build and document a useful GitHub repository search CLI.
+1. Explain what SQLAlchemy Core and the ORM each provide, and configure a SQLAlchemy 2.x engine and session.
+2. Map RepoExplorer domain data to models with keys, uniqueness constraints and relationships.
+3. Use session transactions and rollback to keep multi-table operations atomic.
+4. Integrate SQLAlchemy with a Flask application factory and explain why `create_all()` is not a migration strategy.
+5. Design and test REST resources with clear methods, status codes and response contracts.
+6. Build a GitHub API client with timeouts, distinct failure handling, rate-limit awareness and pagination.
+7. Test API behaviour offline with mocked HTTP boundaries and describe the service contract with OpenAPI.
+8. Debug and explain one request from an incoming Flask call through service logic and persistence to the response.
 
-## Project: gh-explorer
-Example interface:
+## Project: RepoExplorer
+Build a small backend that stores repositories and timestamped snapshots of their GitHub metadata.
 
-```powershell
-py -m gh_explorer search "data visualization" --language Python --limit 10
-py -m gh_explorer repo pallets/flask
-py -m gh_explorer search "machine learning" --limit 30
-```
+Core capabilities:
+- persist repositories and snapshots with SQLAlchemy models and relationships;
+- update a repository and append a snapshot inside one tested transaction;
+- expose repository list/detail/refresh routes with stable JSON contracts;
+- fetch public GitHub repository metadata through an isolated client module;
+- validate response shape and map upstream failures to useful local errors;
+- document the API with OpenAPI and test it without live network access.
 
-Expected repository fields:
-- full name;
-- description (with a safe fallback when absent);
-- primary language;
-- stars;
-- open issue count;
-- repository URL;
-- last updated timestamp.
+## Weekly evidence
+- Working SQLAlchemy models, seed/query script and duplicate-repository test.
+- Persistence service with transaction rollback test.
+- Flask application factory, routes and offline test-client tests.
+- GitHub client module, mocked failure tests and documented failure mapping.
+- OpenAPI description and a short vertical-slice trace through the running service.
 
-## Acceptance criteria
-- Uses GitHub REST API endpoints, not HTML scraping.
-- Sets an explicit `Accept` header and a useful `User-Agent`.
-- Uses a finite timeout for every network request.
-- Checks HTTP status and handles network, timeout, and JSON-decoding failures.
-- Validates response shape before indexing fields.
-- Supports a requested result limit and follows pagination as needed.
-- Detects and explains rate-limit responses using response headers.
-- Supports optional token authentication from an environment variable; no hard-coded secrets.
-- Tests client logic with mocked HTTP responses.
-- README explains setup, commands, authentication, rate limits and limitations.
-
-## Suggested layout
-
-```text
-gh-explorer/
-  gh_explorer/
-    __init__.py
-    __main__.py
-    cli.py
-    client.py
-    models.py
-  tests/
-    test_client.py
-    test_cli.py
-  .gitignore
-  requirements.txt
-  README.md
-```
-
-Adapt the existing TaskForge structure if useful, but keep this as a separate small project. Do not overbuild it.
+The daily lessons are the teaching source of truth. Use the Week 6 resource map when a concrete implementation task needs documentation.

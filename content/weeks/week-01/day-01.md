@@ -100,3 +100,46 @@ Answer without looking:
 ## Further study
 - [Getting started with PowerShell](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/01-getting-started)
 - [Running commands in the shell](https://learn.microsoft.com/en-us/powershell/scripting/learn/shell/running-commands)
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+A useful mental model is a restaurant: the **terminal** is the counter where you place an order; the **shell** is the staff member interpreting your words; the **command** is the specific order; and the **program** is the kitchen doing the work. These are related, but they are not interchangeable. Windows Terminal is one terminal application. PowerShell is a shell that can run commands and scripts. `Get-ChildItem` is a PowerShell cmdlet; `python --version` usually launches an external executable. VS Code is an editor that can host a terminal panel—it does not magically turn every terminal into a VS Code command.
+
+PowerShell cmdlets commonly use Verb-Noun names. `Get-Process` asks for process objects; `Stop-Process` requests termination. This naming convention is useful because you can discover families of commands instead of memorising a flat list. Run `Get-Command *Process*` and inspect the results. Then run `Get-Command Get-ChildItem | Format-List *` to see metadata about a command.
+
+PowerShell's pipeline passes .NET objects. That is a major difference from the traditional Unix model, where pipelines commonly pass text streams. The object pipeline means the next command can inspect properties such as `Name`, `Length`, and `LastWriteTime` without parsing columns of printed text.
+
+## Worked example: reason before running
+
+Imagine you are in `C:\Users\Vaishnavi\Projects`. `Get-Location` tells you the current directory. `Get-ChildItem` lists its contents. `Get-Command python` tells you what PowerShell will execute for the name `python`; it does not prove the interpreter works. `python --version` actually attempts to launch it. These are three different diagnostic questions, so use the command that answers the question you have.
+
+## Guided investigation
+
+Run `Get-Help Get-ChildItem -Examples`, `Get-Command Get-ChildItem`, `Get-Alias dir`, and `Get-Member` on a command's output. Explain in your own words what each reveals. Then create `gsoc-cli-lab` and capture a transcript with `Start-Transcript` / `Stop-Transcript`.
+
+## Common mistakes and how to recover
+
+Do not confuse an alias with a separate program. `ls` and `dir` may resolve to PowerShell aliases; in another shell they may be different executables. Do not assume syntax transfers between PowerShell, Command Prompt and Bash. When a command fails, identify which layer failed: shell parsing, command lookup, permissions, or the program itself.
+
+## Why this matters in open-source engineering
+
+Open-source contributors routinely run setup, test, lint and build commands. Being able to discover commands and read help is more valuable than memorising a hundred commands. A contributor guide may say `make test`, `pytest`, or `npm run lint`; your job is to understand what shell you are using and what the command invokes.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[PowerShell for Beginners — Nerd’s lesson](https://www.youtube.com/watch?v=UVUd9_k9C6A)** — Use the opening shell-fundamentals section; practise Get-Command, Get-Help and Get-Alias.
+- **[Microsoft PowerShell Beginners](https://learn.microsoft.com/en-us/shows/mvp-windows-and-devices-for-it/powershell-beginners)** — Authoritative companion for command discovery.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.

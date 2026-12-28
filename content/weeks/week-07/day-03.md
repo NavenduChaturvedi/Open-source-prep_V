@@ -1,76 +1,94 @@
-# Day 3 — Transactions, Integrity and Indexes
+# Week 7, Day 3 — Indexes and query plans — make the database show its work
 
-**Target time:** 90 minutes
+**Session target:** 90 minutes  
+**Goal:** Create useful indexes, understand B-tree and hash concepts, and verify whether a query uses them.
 
-## Learning goals
-- Use transactions to make multi-step imports atomic.
-- Understand commit, rollback and common integrity failures.
-- Choose indexes based on actual query patterns.
-- Inspect query plans without treating every scan as a disaster.
+## Learning route
 
-## Lecture (20 min)
-### 1. Why transactions matter
-Imagine importing 100 repository records. If record 73 is malformed and the first 72 have already been committed, the catalogue is left half-updated. A transaction groups changes into one logical unit:
+- 10 min — Read the concepts and annotate unfamiliar terms.
+- 20 min — Work through the example by hand before running it.
+- 35 min — Complete the practical task and change at least one variable.
+- 15 min — Debug or inspect the result; capture evidence.
+- 10 min — Write the checkpoint answer in your own words.
+
+## An index is an additional structure
+
+Imagine a library catalogue. Without an index, finding a book may require inspecting every entry. An index stores search keys in an organised structure that helps locate matching rows. A database index is not a magical speed switch: it consumes storage, must be updated when rows change, and helps only when its ordering and key structure match the query.
+
+B-tree indexes are common because they support equality and range comparisons and keep keys ordered. Hash indexes are designed around equality lookup and do not naturally support ordered range scans. Real database engines provide additional index types for specialised data. Do not claim all indexes are B-trees or that one index type is best for every workload.
+
+## Single-column and composite indexes
+
+If a common query is `WHERE repository_id = ?`, an index on `repository_id` may help. If the query often filters by both `repository_id` and `fetched_at`, a composite index `(repository_id, fetched_at)` may be more useful. The left-most column matters because a composite index is ordered first by its first key, then by the next key to break ties. An index on `(repository_id, fetched_at)` is not equivalent to one on `(fetched_at, repository_id)`.
+
 ```sql
-BEGIN;
--- insert/update the batch
-COMMIT;
+CREATE INDEX idx_snapshot_repo ON snapshots(repository_id);
+CREATE INDEX idx_snapshot_repo_time
+    ON snapshots(repository_id, fetched_at);
 ```
-If something fails:
-```sql
-ROLLBACK;
-```
-SQLite's Python connection context manager can commit on successful exit and roll back when an exception escapes the block. Understand the exact transaction behaviour of the code you write; do not mix manual commits and context managers carelessly.
 
-### 2. Integrity is a database responsibility too
-Constraints protect data even if a bug exists in the CLI. Catch expected exceptions such as `sqlite3.IntegrityError` at an appropriate boundary, explain the problem, and avoid swallowing all exceptions.
+Do not add every possible index. Each index costs disk space and adds work to inserts, updates and deletes. Start from actual queries, measure them, and add the smallest index that supports a meaningful workload.
 
-### 3. Indexes
-An index can speed up lookups and ordering but costs storage and makes writes more expensive. A unique constraint generally creates an index to enforce uniqueness.
+## Query plans are evidence
 
-Potential candidate:
-```sql
-CREATE INDEX idx_repositories_language_stars
-ON repositories(language, stars DESC);
-```
-Would it help your common query? Maybe. Test with representative data and inspect:
+SQLite's `EXPLAIN QUERY PLAN` gives a high-level description of how SQLite plans to execute a query. You may see `SCAN` for scanning a table or index, and `SEARCH` when a subset is located using a constraint, often with an index. Exact output is for interactive debugging and may change between SQLite versions; do not write application logic that parses it.
+
 ```sql
 EXPLAIN QUERY PLAN
-SELECT full_name, stars
-FROM repositories
-WHERE language = 'Python'
-ORDER BY stars DESC;
+SELECT stars, fetched_at
+FROM snapshots
+WHERE repository_id = 42
+ORDER BY fetched_at DESC
+LIMIT 10;
 ```
-Do not add indexes to every column. A tiny local database may not benefit.
 
-### 4. Upsert and repeatable imports
-A unique `full_name` lets the app avoid duplicate rows. SQLite supports:
-```sql
-INSERT INTO repositories (full_name, stars, html_url)
-VALUES (?, ?, ?)
-ON CONFLICT(full_name) DO UPDATE SET
-    stars = excluded.stars,
-    html_url = excluded.html_url;
-```
-Use upsert only when updating an existing record is the intended product behaviour. Do not overwrite useful values with missing fields from a partial input record.
+Run it before and after creating a suitable index. Record what changed. Also compare query timings, but do not confuse plan shape with a guaranteed runtime improvement for every dataset. On a tiny table, a full scan can be cheaper than using an index.
 
-## Guided work (40 min)
-1. Add constraints to your schema.
-2. Write a function that imports a batch inside one transaction.
-3. Force an invalid row halfway through a test batch and confirm the whole batch rolls back.
-4. Run `EXPLAIN QUERY PLAN` before and after adding one justified index.
-5. Test repeated import of the same record.
+## Common index mistakes
 
-## Independent exercise (20 min)
-Write a short `database-notes.md`: which operations are transactional, which constraints exist, and why you chose (or rejected) each index.
+- Indexing columns that are rarely filtered or joined.
+- Creating duplicate or redundant indexes.
+- Ignoring composite-column order.
+- Expecting an index on `name` to accelerate every expression involving `name`.
+- Ignoring the write cost and storage cost.
+- Optimising without measuring real query patterns.
 
-## Exit check (10 min)
-What is the risk of committing each row separately? Why can an index make writes slower? What should happen if an import fails halfway through?
+## Lab
 
-## Evidence
-Commit the transaction test and query-plan notes.
+Generate at least 100,000 snapshots. Compare a full scan, an indexed equality lookup, and a composite-index query with a date range and ordering. Capture the query plan and timings. Explain why the database chose its plan. Then drop one index and show which query regresses.
 
-## References
-- SQLite transactions: https://www.sqlite.org/lang_transaction.html
-- SQLite query planner: https://www.sqlite.org/queryplanner.html
-- SQLite EXPLAIN QUERY PLAN: https://www.sqlite.org/eqp.html
+**Checkpoint:** explain B-tree vs hash at a high level, composite index left-most ordering, and why you must inspect the query plan.
+
+## Assigned lecture and learning resources
+
+- [SQLite — Query Planning](https://www.sqlite.org/queryplanner.html) — How indexes support searches and multi-column queries.
+- [SQLite — EXPLAIN QUERY PLAN](https://www.sqlite.org/eqp.html) — Inspect SCAN, SEARCH and index usage.
+- [PostgreSQL — Index Types](https://www.postgresql.org/docs/current/indexes-types.html) — B-tree, hash and other index families.
+- [SQLite — CREATE INDEX](https://www.sqlite.org/lang_createindex.html) — Index syntax and uniqueness.
+
+## Evidence to submit
+
+- A working code sample, query, diagram or written analysis appropriate to this lesson.
+- One screenshot or copied terminal/query-plan output showing what was actually tested.
+- A short explanation of one bug, misconception or trade-off discovered.
+
+## Reflection
+
+1. What did you understand before the lesson that you would now explain differently?
+2. What did you test rather than merely assume?
+3. What question remains unanswered?
+
+
+## Practical lab — prove whether an index helps
+
+Use SQLite and the snapshot table. Create enough rows (at least 50,000) that query-plan differences are observable.
+
+1. Run a filter on `repository_id` and inspect it with `EXPLAIN QUERY PLAN`.
+2. Add an index that matches the filter/order pattern you actually use.
+3. Run the exact same query again and inspect the plan. Identify `SCAN`, `SEARCH` and the index name where SQLite reports them.
+4. Compare a single-column index with a composite index for a query filtering by `repository_id` and ordering by `captured_at`.
+5. Try a query whose filter does not match the index's leading columns. Observe why the index may not help.
+6. Measure inserts before and after adding the index. Record the write overhead as well as read benefit.
+7. Keep or remove indexes based on measured workload, not intuition.
+
+**Deliverable:** SQL setup script, before/after query plans, timing notes and a justified index decision. Do not claim that an index guarantees a faster query; explain what the query planner actually chose.

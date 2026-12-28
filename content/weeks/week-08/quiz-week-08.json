@@ -6,548 +6,548 @@
     {
       "id": "w08-q01",
       "type": "single_choice",
-      "prompt": "What is the strongest first step when approaching an unfamiliar repository?",
+      "prompt": "You have just opened a large unfamiliar repository and have 90 minutes to learn its shape. Which first action best follows the Week 8 reconnaissance method?",
       "points": 1,
-      "explanation": "Start with purpose, licence, contribution instructions, setup and maintenance context, then confirm important claims.",
       "options": [
         {
           "id": "a",
-          "text": "Rewrite its architecture"
+          "text": "Open source files alphabetically and read as many as possible before checking any docs."
         },
         {
           "id": "b",
-          "text": "Read project documentation and contribution guidance, then verify key claims"
+          "text": "Pick the oldest open issue and start editing code so you have a patch to show."
         },
         {
           "id": "c",
-          "text": "Open every source file alphabetically"
+          "text": "Read the README, licence, contribution guide, metadata and recent maintenance signals, then record a commit snapshot."
         },
         {
           "id": "d",
-          "text": "Choose the oldest open issue"
+          "text": "Copy the dependency list into a new project and rewrite the architecture."
         }
       ],
-      "answer": "b"
+      "answer": "c",
+      "explanation": "Reconnaissance starts with primary sources describing purpose, policy, setup and maintenance. It records a reproducible snapshot before any code changes; editing begins only after understanding and checks."
     },
     {
       "id": "w08-q02",
       "type": "single_choice",
-      "prompt": "Why are repository stars a weak measure of project health?",
+      "prompt": "Two weeks after your investigation, a teammate opens your notes and sees that a cited module path no longer exists. Which missing information most likely prevents reproducing your observations?",
       "points": 1,
-      "explanation": "Popularity is not the same as active maintenance or a healthy contribution process.",
       "options": [
         {
           "id": "a",
-          "text": "Stars are always fake"
+          "text": "The repository URL, default branch, commit SHA and inspection date that bounded your snapshot."
         },
         {
           "id": "b",
-          "text": "They do not directly show current maintenance, review quality or contributor support"
+          "text": "The number of stars the project had on GitHub."
         },
         {
           "id": "c",
-          "text": "Stars measure test coverage"
+          "text": "Your preferred editor colour theme."
         },
         {
           "id": "d",
-          "text": "Stars are only visible to maintainers"
+          "text": "A screenshot of the repository avatar."
         }
       ],
-      "answer": "b"
+      "answer": "a",
+      "explanation": "Source paths change as the default branch moves. Recording URL, branch, commit SHA and date lets another learner check out the same state or understand which revision your evidence describes."
     },
     {
       "id": "w08-q03",
       "type": "single_choice",
-      "prompt": "Which files are especially useful for understanding how to contribute?",
+      "prompt": "A repository has 15,000 stars but its last release and commits are several years old, CI is disabled and many recent issues have no response. Which conclusion is best supported by the evidence?",
       "points": 1,
-      "explanation": "Contribution and community-health files describe expectations and workflows.",
       "options": [
         {
           "id": "a",
-          "text": "Only image assets"
+          "text": "The project is definitely healthy because stars prove active maintenance."
         },
         {
           "id": "b",
-          "text": "CONTRIBUTING guide, code of conduct, README and CI configuration"
+          "text": "Stars are fake, so the repository must be malicious."
         },
         {
           "id": "c",
-          "text": "Only minified bundles"
+          "text": "The project has perfect test coverage because it has many users."
         },
         {
           "id": "d",
-          "text": "Only the lock file"
+          "text": "Popularity alone is not evidence of current maintenance; recent commits, releases, CI and issue/PR activity need separate verification."
         }
       ],
-      "answer": "b"
+      "answer": "d",
+      "explanation": "Stars measure attention, not current maintenance, response quality or contributor support. Health claims require recent primary-source signals and their limits should be stated."
     },
     {
       "id": "w08-q04",
       "type": "single_choice",
-      "prompt": "What is an entry point?",
+      "prompt": "You want to propose a new feature to HTTPX. The contribution guide says contributions should generally start with a discussion, and the PR template notes a low-level maintenance scope. What is the most appropriate next step?",
       "points": 1,
-      "explanation": "Examples include a CLI main function, web route registration or worker entry.",
       "options": [
         {
           "id": "a",
-          "text": "Any file larger than 500 lines"
+          "text": "Open a pull request immediately so maintainers can see the implementation first."
         },
         {
           "id": "b",
-          "text": "A place execution begins for a particular interface or workflow"
+          "text": "Follow the current guide by exploring a focused discussion/question first and checking whether the feature fits current scope before preparing a PR."
         },
         {
           "id": "c",
-          "text": "The last file alphabetically"
+          "text": "Assume a good-first-issue label guarantees the feature will be merged."
         },
         {
           "id": "d",
-          "text": "A generated cache"
+          "text": "Ignore project policy because a generic GitHub tutorial says all PRs are welcome."
         }
       ],
-      "answer": "b"
+      "answer": "b",
+      "explanation": "Project-specific instructions outrank generic advice. HTTPX asks contributors to start many proposals as discussions and states current scope in its PR template; verify both at study time."
     },
     {
       "id": "w08-q05",
       "type": "single_choice",
-      "prompt": "What makes an architecture map useful?",
+      "prompt": "You inspect an HTTPX checkout and see many modules beginning with an underscore, while `httpx/__init__.py` re-exports names from several of them. What is the most accurate interpretation?",
       "points": 1,
-      "explanation": "A concise map of boundaries and data flow is more useful than a complete file inventory.",
       "options": [
         {
           "id": "a",
-          "text": "It includes every file"
+          "text": "Underscore modules are safe to treat as immutable public API contracts for all users."
         },
         {
           "id": "b",
-          "text": "It shows major components, boundaries and verified relationships"
+          "text": "Nothing in `httpx/__init__.py` is intended for users."
         },
         {
           "id": "c",
-          "text": "It uses as many boxes as possible"
+          "text": "The package distinguishes a curated public surface from internal implementation modules; exported names are user-facing while underscore modules are internal implementation detail to investigate, not assume as stable contracts."
         },
         {
           "id": "d",
-          "text": "It avoids source references"
+          "text": "Modules with underscores cannot be imported by production code."
         }
       ],
-      "answer": "b"
+      "answer": "c",
+      "explanation": "Python naming conventions plus package exports help separate user-facing API from internal organization. Internal modules can still contain core behaviour; they simply are not the stable public contract."
     },
     {
       "id": "w08-q06",
       "type": "single_choice",
-      "prompt": "How should you verify that one module participates in an execution path?",
+      "prompt": "A learner asks where a top-level `httpx.get('https://example.test')` call enters the library's implementation. In the inspected snapshot, which path is the best starting point?",
       "points": 1,
-      "explanation": "Names are clues, but imports, references, tests and execution confirm the actual path.",
       "options": [
         {
           "id": "a",
-          "text": "Trust its filename"
+          "text": "`httpx/_api.py`, where top-level helpers such as `get()` and `request()` create and use a `Client`."
         },
         {
           "id": "b",
-          "text": "Confirm imports/callers and trace the active path"
+          "text": "`tests/conftest.py`, because test fixtures define all public functions."
         },
         {
           "id": "c",
-          "text": "Assume all functions are called"
+          "text": "`pyproject.toml`, because build metadata contains the request implementation."
         },
         {
           "id": "d",
-          "text": "Check its line count"
+          "text": "`CHANGELOG.md`, because the newest release notes are executed at runtime."
         }
       ],
-      "answer": "b"
+      "answer": "a",
+      "explanation": "Top-level convenience functions are implemented in `httpx/_api.py` and delegate to client classes. Tests, metadata and changelogs provide context but are not the public entry point for that call."
     },
     {
       "id": "w08-q07",
       "type": "single_choice",
-      "prompt": "What should an end-to-end execution trace record?",
+      "prompt": "Your architecture map shows an arrow from the client module to the transport interface. Another learner asks, 'How do you know a particular request actually goes through `MockTransport.handle_request` during this test?' What evidence is strongest?",
       "points": 1,
-      "explanation": "Tracking data and boundaries explains how the behaviour actually works.",
       "options": [
         {
           "id": "a",
-          "text": "Only function names"
+          "text": "The transport file is named `mock.py`, so it must be used."
         },
         {
           "id": "b",
-          "text": "Input, validation, calls, data transformations, I/O and output"
+          "text": "The client module imports many symbols, which implies every path is active."
         },
         {
           "id": "c",
-          "text": "Only directory names"
+          "text": "The architecture diagram was drawn neatly with arrows."
         },
         {
           "id": "d",
-          "text": "Only commit hashes"
+          "text": "A runtime observation from the focused test, such as a debugger pause, breakpoint or handler log showing the call, plus source evidence of the call path."
         }
       ],
-      "answer": "b"
+      "answer": "d",
+      "explanation": "Imports and filenames suggest possibilities, not the active path for a specific test run. Static call-site evidence plus a runtime observation proves the route was executed."
     },
     {
       "id": "w08-q08",
       "type": "single_choice",
-      "prompt": "Why should you choose a narrow behaviour to trace?",
+      "prompt": "HTTPX tests can pass `httpx.MockTransport(handler)` into a `Client` and exercise redirect logic without network sockets. Which architectural idea best explains why this works?",
       "points": 1,
-      "explanation": "A focused trace is achievable and produces reliable evidence.",
       "options": [
         {
           "id": "a",
-          "text": "Large systems have no entry points"
+          "text": "The client bypasses all request building and calls the handler directly."
         },
         {
           "id": "b",
-          "text": "A bounded path can be verified within the available time"
+          "text": "The client depends on a transport interface boundary, so a test transport can satisfy the same contract as a network transport."
         },
         {
           "id": "c",
-          "text": "It avoids reading tests"
+          "text": "MockTransport patches every function in the `httpx` package automatically."
         },
         {
           "id": "d",
-          "text": "It guarantees there are no bugs"
+          "text": "MockTransport turns off Python imports during tests."
         }
       ],
-      "answer": "b"
+      "answer": "b",
+      "explanation": "A transport interface (dependency inversion) separates client orchestration from network I/O. MockTransport implements that interface and returns deterministic responses, so client code still runs."
     },
     {
       "id": "w08-q09",
       "type": "single_choice",
-      "prompt": "Which file commonly declares Python project metadata and dependencies in modern projects?",
+      "prompt": "Which architecture-map entry best meets the Week 8 evidence standard?",
       "points": 1,
-      "explanation": "Modern Python packaging commonly uses pyproject.toml; projects may also have requirements or lock files.",
       "options": [
         {
           "id": "a",
-          "text": "pyproject.toml"
+          "text": "A box per file in the repository with no labels or sources."
         },
         {
           "id": "b",
-          "text": "robots.txt"
+          "text": "'Client handles everything' with no collaborators or tests."
         },
         {
           "id": "c",
-          "text": "favicon.ico"
+          "text": "'Client orchestration — merges config, builds requests, delegates to transport; evidence: `httpx/_client.py` (`Client.request`, `Client.send`); collaborator: `BaseTransport`; test link: redirect tests; confidence: high for traced path.'"
         },
         {
           "id": "d",
-          "text": "LICENSE only"
+          "text": "A copy of every import statement in the package, unlabelled and unverified."
         }
       ],
-      "answer": "a"
+      "answer": "c",
+      "explanation": "A useful component entry names responsibility, source path/symbol, collaborator, test evidence and confidence. Selective, verifiable relationships beat exhaustive file inventories."
     },
     {
       "id": "w08-q10",
       "type": "single_choice",
-      "prompt": "What is the difference between runtime and development dependencies?",
+      "prompt": "You are tracing `test_redirect_301` through HTTPX. Which trace table row satisfies the lesson's standard for a meaningful step?",
       "points": 1,
-      "explanation": "The distinction helps understand installation and project tooling.",
       "options": [
         {
           "id": "a",
-          "text": "There is no difference"
+          "text": "Step 5 | `Client._send_single_request` | Current `Request` for `/redirect_301` | Selects transport and calls `transport.handle_request(request)` | Raw `301` response returned to redirect handler | Evidence: source call site + debugger/probe observation"
         },
         {
           "id": "b",
-          "text": "Runtime dependencies are needed by the application; development dependencies support tasks like testing and linting"
+          "text": "Step 5 | `client.py` | some data | does stuff | next thing | evidence: it looked important"
         },
         {
           "id": "c",
-          "text": "Development dependencies are always larger"
+          "text": "Step 5 | `_client.py` | unknown | maybe network | maybe response | inferred from filename"
         },
         {
           "id": "d",
-          "text": "Runtime dependencies are only used by CI"
+          "text": "Step 5 | `tests` folder | test name | passes | green | no command recorded"
         }
       ],
-      "answer": "b"
+      "answer": "a",
+      "explanation": "A trace row records file/symbol, input/state, action/transformation, output/next call and evidence. Concrete observed values make the step reproducible and reviewable."
     },
     {
       "id": "w08-q11",
       "type": "single_choice",
-      "prompt": "Where should you look to confirm which checks maintainers actually run?",
+      "prompt": "In an execution trace, a learner writes that `_send_handling_redirects()` built a second request, but they only inferred this because the function name mentions redirects. What should they do?",
       "points": 1,
-      "explanation": "CI automation provides concrete evidence of the project's automated checks.",
       "options": [
         {
           "id": "a",
-          "text": "A random blog post"
+          "text": "Delete the trace step so no uncertainty remains."
         },
         {
           "id": "b",
-          "text": "CI workflow files and project scripts"
+          "text": "Present it as a verified runtime fact because the name is descriptive."
         },
         {
           "id": "c",
-          "text": "The repository avatar"
+          "text": "Replace the trace with a copy of the README."
         },
         {
           "id": "d",
-          "text": "The newest issue title"
+          "text": "Check the source call path and observe the focused run (for example via handler logs or a breakpoint), then label the step observed or inferred accordingly."
         }
       ],
-      "answer": "b"
+      "answer": "d",
+      "explanation": "Names suggest intent but do not prove execution. Static source plus a runtime observation confirms the hop; if still unverified, label it as inferred rather than observed."
     },
     {
       "id": "w08-q12",
       "type": "single_choice",
-      "prompt": "How should investigation notes handle secret configuration?",
+      "prompt": "Which set of details makes a focused test trace reproducible by another learner on the same repository?",
       "points": 1,
-      "explanation": "Notes should reveal configuration structure without exposing credentials.",
       "options": [
         {
           "id": "a",
-          "text": "Copy actual token values"
+          "text": "Only the test function's first word and the learner's operating system."
         },
         {
           "id": "b",
-          "text": "Record variable names and code locations, never secret values"
+          "text": "Exact test node ID, command, repository commit SHA, Python version and relevant environment/setup notes."
         },
         {
           "id": "c",
-          "text": "Commit a local .env file"
+          "text": "A screenshot of the terminal with no text or command."
         },
         {
           "id": "d",
-          "text": "Paste credentials into screenshots"
+          "text": "The number of test files in the project and the current date only."
         }
       ],
-      "answer": "b"
+      "answer": "b",
+      "explanation": "Reproducibility requires the exact test target and command, the source snapshot and interpreter/environment context. Without these, behaviour may differ for reasons unrelated to the code."
     },
     {
       "id": "w08-q13",
       "type": "single_choice",
-      "prompt": "Why start testing with one focused test?",
+      "prompt": "A contributor runs HTTPX with Python 3.9 and sees dependency/install errors, even though the project metadata declares `requires-python = \">=3.10\"`. What is the best first response?",
       "points": 1,
-      "explanation": "A focused test is easier to interpret before running broader checks.",
       "options": [
         {
           "id": "a",
-          "text": "It proves the whole suite passes"
+          "text": "Patch HTTPX source to support Python 3.9 without checking project policy or tests."
         },
         {
           "id": "b",
-          "text": "It gives a faster, more targeted signal about the behaviour under investigation"
+          "text": "Upgrade every package in the environment one by one until errors disappear."
         },
         {
           "id": "c",
-          "text": "It avoids understanding failures"
+          "text": "Treat it as an interpreter/environment mismatch: use a supported Python version in an isolated virtual environment, record the setup and retry."
         },
         {
           "id": "d",
-          "text": "It disables flaky tests"
+          "text": "Disable certificate verification and ignore the metadata."
         }
       ],
-      "answer": "b"
+      "answer": "c",
+      "explanation": "Unsupported interpreters predictably cause failures. Create an isolated environment with a Python version satisfying the declared range and follow the documented setup before diagnosing library defects."
     },
     {
       "id": "w08-q14",
       "type": "single_choice",
-      "prompt": "What is a test fixture commonly used for?",
+      "prompt": "In the inspected HTTPX `pyproject.toml`, which classification is most accurate?",
       "points": 1,
-      "explanation": "Fixtures make setup and data reusable and predictable.",
       "options": [
         {
           "id": "a",
-          "text": "Deploying production"
+          "text": "`pytest`, `ruff` and `mypy` are runtime dependencies required by every HTTPX user."
         },
         {
           "id": "b",
-          "text": "Providing repeatable setup or test data"
+          "text": "`httpcore` and `anyio` are optional documentation-only tools."
         },
         {
           "id": "c",
-          "text": "Replacing the package manager"
+          "text": "The build backend is a runtime request handler."
         },
         {
           "id": "d",
-          "text": "Formatting source files"
+          "text": "`certifi`, `httpcore`, `anyio` and `idna` are declared runtime dependencies, while testing/linting/type-check tooling belongs to development inputs."
         }
       ],
-      "answer": "b"
+      "answer": "d",
+      "explanation": "Runtime dependencies support installed library behaviour. `requirements.txt` and contributor scripts supply development tooling such as pytest, ruff, mypy and coverage. Read metadata rather than guessing."
     },
     {
       "id": "w08-q15",
       "type": "single_choice",
-      "prompt": "What is a risk of excessive mocking?",
+      "prompt": "A learner runs HTTPX's documented test workflow and sees a server fail to bind/start on port 8000. The contribution guide warns the test suite spawns servers on ports 8000 and 8001. What should they investigate first?",
       "points": 1,
-      "explanation": "Over-mocking can make tests detached from actual integration behaviour.",
       "options": [
         {
           "id": "a",
-          "text": "Tests become too slow to run"
+          "text": "Immediately rewrite the test server to use a random port and submit that as a bug fix."
         },
         {
           "id": "b",
-          "text": "Tests can verify mocked assumptions rather than real component behaviour"
+          "text": "Check whether a local process occupies the required port and treat it as an environment/setup issue before attributing a code defect."
         },
         {
           "id": "c",
-          "text": "Mocks always access the network"
+          "text": "Delete the failing tests from the repository."
         },
         {
           "id": "d",
-          "text": "It removes all assertions"
+          "text": "Assume the library cannot handle sockets on Windows or any OS."
         }
       ],
-      "answer": "b"
+      "answer": "b",
+      "explanation": "Port conflicts are environment failures, not automatically product defects. Follow the documented setup, free or verify required ports, rerun, and record the environment evidence."
     },
     {
       "id": "w08-q16",
       "type": "single_choice",
-      "prompt": "What should you do before proposing a fix for a reported bug?",
+      "prompt": "A test replaces `fetch()` itself with a mock that returns a 200 response, then asserts that the mock returned 200. The real helper still has a bug where it ignores `follow_redirects`. What is the main testing problem?",
       "points": 1,
-      "explanation": "Reproduction provides a reliable starting point for diagnosis.",
       "options": [
         {
           "id": "a",
-          "text": "Immediately refactor the module"
+          "text": "The test is too fast and should add sleeps."
         },
         {
           "id": "b",
-          "text": "Try to reproduce it and record expected versus actual behaviour"
+          "text": "The test should run against a production website instead of using any substitute."
         },
         {
           "id": "c",
-          "text": "Delete failing tests"
+          "text": "The mock replaced the production code under test, so the test verifies its own substitution rather than the helper's behaviour; only the external transport boundary should be mocked."
         },
         {
           "id": "d",
-          "text": "Change dependencies at random"
+          "text": "The test needs more assertions about the mock's internal call counter."
         }
       ],
-      "answer": "b"
+      "answer": "c",
+      "explanation": "Mocks should isolate boundaries, not bypass the code whose behaviour is being tested. Using `MockTransport` at the network boundary would exercise the real helper and client flow."
     },
     {
       "id": "w08-q17",
       "type": "single_choice",
-      "prompt": "In debugging, what is the earliest divergence?",
+      "prompt": "A test named `test_get` uses `MockTransport` and only asserts `response.status_code == 200`; a defect causes the server to return the wrong body and wrong `Content-Type` header while status remains 200, and the test stays green. What does this demonstrate?",
       "points": 1,
-      "explanation": "Finding the earliest divergence narrows the search toward the cause.",
       "options": [
         {
           "id": "a",
-          "text": "The final error message only"
+          "text": "A green assertion only proves what it asserts; passing status checks do not cover body or header contracts, so a green suite can still miss a bug."
         },
         {
           "id": "b",
-          "text": "The first point where observed state differs from expected state"
+          "text": "MockTransport always hides body and header bugs, so mocking should never be used."
         },
         {
           "id": "c",
-          "text": "The first line of the README"
+          "text": "The test is guaranteed to have 100% coverage and therefore no gaps."
         },
         {
           "id": "d",
-          "text": "The last commit"
+          "text": "HTTPX should stop returning status codes."
         }
       ],
-      "answer": "b"
+      "answer": "a",
+      "explanation": "Tests prove only their assertions and exercised paths. Coverage or a passing status assertion is not proof of full behavioural correctness; write assertions for the contract that matters."
     },
     {
       "id": "w08-q18",
       "type": "single_choice",
-      "prompt": "What should you do if you cannot reproduce an issue?",
+      "prompt": "A user reports a 'bug': a fresh `httpx.Client()` returns a 302 response instead of following a redirect. Before calling it an HTTPX defect, what is the most disciplined investigation step?",
       "points": 1,
-      "explanation": "An honest non-reproduction report is more useful than unsupported certainty.",
       "options": [
         {
           "id": "a",
-          "text": "Claim it is fixed"
+          "text": "Immediately change the default in the library source and open a PR."
         },
         {
           "id": "b",
-          "text": "Record the attempted steps and missing conditions; avoid claiming certainty"
+          "text": "Ignore the report because redirects are never supported."
         },
         {
           "id": "c",
-          "text": "Invent a likely stack trace"
+          "text": "Ask the user to paste production authorization headers into a public issue."
         },
         {
           "id": "d",
-          "text": "Close the issue without comment"
+          "text": "Check documented defaults and create a minimal reproduction; verify whether `follow_redirects` defaults to false and whether enabling it produces the expected result."
         }
       ],
-      "answer": "b"
+      "answer": "d",
+      "explanation": "Reproduction plus expected-behaviour evidence distinguishes a defect from an expectation mismatch. HTTPX documents `follow_redirects=False` defaults on fresh clients/top-level calls, so enabling it is the first controlled variation."
     },
     {
       "id": "w08-q19",
       "type": "single_choice",
-      "prompt": "Why inspect git status and diff during investigation?",
+      "prompt": "In a controlled debugging lab, a helper accepts `follow_redirects=True` but returns the initial 302 and the mock handler is called only once. Source review shows the helper calls `client.get(url)` without forwarding the flag. What is the earliest divergence?",
       "points": 1,
-      "explanation": "A clean working tree and visible diff help prevent unrelated edits from contaminating the investigation.",
       "options": [
         {
           "id": "a",
-          "text": "To speed up imports"
+          "text": "The final `print(response.status_code)` line."
         },
         {
           "id": "b",
-          "text": "To detect accidental or temporary changes and keep experiments controlled"
+          "text": "The helper dropped the `follow_redirects` argument before calling `client.get()`, so HTTPX used its client default of false; the final 302 is the downstream symptom."
         },
         {
           "id": "c",
-          "text": "To run tests automatically"
+          "text": "The mock handler returned 302 instead of 200 for `/start`."
         },
         {
           "id": "d",
-          "text": "To update dependencies"
+          "text": "The URL scheme is `https`, which disables redirects."
         }
       ],
-      "answer": "b"
+      "answer": "b",
+      "explanation": "Find the first point where expected state differs from observed state. Here the flag is lost at the helper call site; the handler and client are behaving per their default contracts."
     },
     {
       "id": "w08-q20",
       "type": "single_choice",
-      "prompt": "What is the right status of a possible newcomer-sized task at the end of Week 8?",
+      "prompt": "A reproduction using `MockTransport` shows the expected redirect behaviour, but a separate script connecting to `http://127.0.0.1:9/` fails with a connection error. How should you classify and document these two results?",
       "points": 1,
-      "explanation": "Week 8 produces an informed hypothesis; Week 9 covers issue validation and contribution simulation.",
       "options": [
         {
           "id": "a",
-          "text": "Guaranteed accepted contribution"
+          "text": "Both prove a redirect logic defect in HTTPX's client."
         },
         {
           "id": "b",
-          "text": "A hypothesis requiring further validation"
+          "text": "Both are definitely proof of a Python interpreter bug."
         },
         {
           "id": "c",
-          "text": "A promise to maintain the subsystem"
+          "text": "They test different conditions: the mock result isolates client behaviour, while the connection error points to an environment/network reachability failure; record the exception type and controlled variation rather than conflating them."
         },
         {
           "id": "d",
-          "text": "An approved GSoC proposal"
+          "text": "Delete the failing script and omit it from the investigation record."
         }
       ],
-      "answer": "b"
+      "answer": "c",
+      "explanation": "Environment failures can resemble product defects. Tracebacks/exception types and controlled variation separate transport reachability from client redirect logic; keep both results honest and redacted."
     },
     {
       "id": "w08-q21",
       "type": "single_choice",
-      "prompt": "What makes an investigation report trustworthy?",
+      "prompt": "At the end of Week 8, you write three candidate contribution areas in your dossier. What status should those candidates have before Week 9 begins?",
       "points": 1,
-      "explanation": "Evidence and explicit uncertainty make the report verifiable.",
       "options": [
         {
           "id": "a",
-          "text": "Confident tone"
+          "text": "Evidence-backed hypotheses that still require current issue/policy verification and maintainer guidance before any public action."
         },
         {
           "id": "b",
-          "text": "Claims tied to file paths, symbols, commands or test evidence, with assumptions labelled"
+          "text": "Guaranteed accepted contributions because you mapped the architecture."
         },
         {
           "id": "c",
-          "text": "A large number of screenshots"
+          "text": "Approved GSoC proposals with assigned mentors."
         },
         {
           "id": "d",
-          "text": "No mention of uncertainty"
+          "text": "Merged pull requests that need no further testing."
         }
       ],
-      "answer": "b"
+      "answer": "a",
+      "explanation": "Week 8 produces an informed shortlist supported by investigation evidence. Week 9 validates current status, reproduces, tests and follows project policy; no approval, assignment or merge is presumed."
     }
   ]
 }

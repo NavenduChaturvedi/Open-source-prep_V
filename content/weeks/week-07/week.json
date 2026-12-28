@@ -1,22 +1,20 @@
 {
   "week": 7,
-  "title": "Databases, SQL and Python Integration",
-  "theme": "Build RepoShelf, a SQLite-backed repository catalogue that imports, queries and exports GitHub repository data.",
+  "title": "Backend Systems",
+  "theme": "Applied backend engineering: profile data access, benchmark search, inspect query plans, choose data models, test transaction behaviour and secure the service.",
   "objectives": [
-    "Design a small relational schema from application requirements.",
-    "Write joins, aggregation, subqueries and useful filters.",
-    "Explain when constraints, indexes and transactions matter.",
-    "Connect Python to SQLite using the standard library.",
-    "Write safe parameterised queries and handle database errors.",
-    "Import JSON/CSV records idempotently and export query results.",
-    "Test database behaviour and explain your design trade-offs."
+    "Measure storage and lookup behaviour in a working application rather than memorising hierarchy definitions.",
+    "Benchmark alternative lookup strategies and explain their measured costs.",
+    "Use SQLite query plans and indexes to improve real RepoExplorer queries where evidence supports the change.",
+    "Make data-model and caching decisions from concrete application access patterns.",
+    "Test transaction failure, idempotency, security boundaries and backend performance in a capstone."
   ],
   "status": "ready",
   "days": [
     {
       "day": 43,
-      "title": "From Requirements to a Relational Schema",
-      "goal": "Translate application requirements into entities, relationships, keys and constraints.",
+      "title": "Where application data actually lives",
+      "goal": "Relate storage hierarchy to latency, throughput, capacity, cost and durability.",
       "activities": [
         {
           "id": "w07-d01-lesson",
@@ -43,8 +41,8 @@
     },
     {
       "day": 44,
-      "title": "Querying for Answers: Joins, Aggregates and Subqueries",
-      "goal": "Write readable SQL queries using filtering, joins, aggregation and subqueries.",
+      "title": "Searching, Big-O and the cost of finding things",
+      "goal": "Use algorithmic complexity to explain why search strategies behave differently as data grows.",
       "activities": [
         {
           "id": "w07-d02-lesson",
@@ -71,8 +69,8 @@
     },
     {
       "day": 45,
-      "title": "Transactions, Integrity and Indexes",
-      "goal": "Use transactions, constraints and indexes safely and inspect query plans.",
+      "title": "Indexes and query plans — make the database show its work",
+      "goal": "Create useful indexes, understand B-tree and hash concepts, and verify whether a query uses them.",
       "activities": [
         {
           "id": "w07-d03-lesson",
@@ -99,8 +97,8 @@
     },
     {
       "day": 46,
-      "title": "Python and SQLite: A Clean Database Layer",
-      "goal": "Connect Python to SQLite with a clean database layer and parameterised SQL.",
+      "title": "Relational and NoSQL data models",
+      "goal": "Compare data models by access pattern and consistency needs, not by hype.",
       "activities": [
         {
           "id": "w07-d04-lesson",
@@ -127,8 +125,8 @@
     },
     {
       "day": 47,
-      "title": "JSON/CSV Imports, Validation and Export",
-      "goal": "Validate and import JSON/CSV data idempotently and export query results.",
+      "title": "Transactions, consistency, replication and scaling",
+      "goal": "Understand all-or-nothing operations and the trade-offs involved in distributing data.",
       "activities": [
         {
           "id": "w07-d05-lesson",
@@ -155,8 +153,8 @@
     },
     {
       "day": 48,
-      "title": "Testing Database Code",
-      "goal": "Test database constraints, transactions, imports and queries with isolated fixtures.",
+      "title": "Database security and safe transport",
+      "goal": "Protect the boundary between untrusted input, SQL execution and network communication.",
       "activities": [
         {
           "id": "w07-d06-lesson",
@@ -183,8 +181,8 @@
     },
     {
       "day": 49,
-      "title": "RepoShelf Integration and Weekly Assessment",
-      "goal": "Integrate RepoShelf end to end, review the result and complete the weekly assessment.",
+      "title": "Backend Systems capstone — measure, model, protect",
+      "goal": "Bring the week together by designing a data-backed feature and proving its behaviour with evidence.",
       "activities": [
         {
           "id": "w07-d07-lesson",

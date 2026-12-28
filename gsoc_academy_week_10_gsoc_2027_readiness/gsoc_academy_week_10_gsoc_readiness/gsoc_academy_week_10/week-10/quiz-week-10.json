@@ -1,0 +1,397 @@
+{
+  "id": "gsoc-week-10-review",
+  "title": "Week 10 — GSoC 2027 Readiness",
+  "pass_percentage": 70,
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single_choice",
+      "prompt": "The official GSoC 2027 timeline lists contributor applications for March 15–30. What should you do before planning around those dates?",
+      "points": 1,
+      "explanation": "Recheck the official timeline and timezone close to the application window.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assume dates never change"
+        },
+        {
+          "id": "b",
+          "text": "Recheck the official timeline and timezone close to the application window"
+        },
+        {
+          "id": "c",
+          "text": "Use a social media infographic only"
+        },
+        {
+          "id": "d",
+          "text": "Wait for a mentor to message you"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q02",
+      "type": "single_choice",
+      "prompt": "A learner has completed this academy. Does that guarantee GSoC eligibility or selection?",
+      "points": 1,
+      "explanation": "No. Eligibility must be checked against official rules, and selection is competitive.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, completion guarantees selection"
+        },
+        {
+          "id": "b",
+          "text": "No. Eligibility must be checked against official rules, and selection is competitive"
+        },
+        {
+          "id": "c",
+          "text": "Only if all quizzes are passed"
+        },
+        {
+          "id": "d",
+          "text": "Yes, if the learner has a GitHub account"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q03",
+      "type": "single_choice",
+      "prompt": "Which is the strongest readiness evidence?",
+      "points": 1,
+      "explanation": "A reproducible contribution with tests, a clear explanation and verifiable repository history.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A list of technologies copied from a CV"
+        },
+        {
+          "id": "b",
+          "text": "A high GitHub follower count"
+        },
+        {
+          "id": "c",
+          "text": "A reproducible contribution with tests, a clear explanation and verifiable repository history"
+        },
+        {
+          "id": "d",
+          "text": "A claim of being an expert"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q04",
+      "type": "single_choice",
+      "prompt": "The 2027 accepted organisation list has not yet been published. How should previous-year participants be labelled?",
+      "points": 1,
+      "explanation": "Historical leads, not confirmed 2027 organisations.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Guaranteed 2027 organisations"
+        },
+        {
+          "id": "b",
+          "text": "Current mentors"
+        },
+        {
+          "id": "c",
+          "text": "Confirmed participants"
+        },
+        {
+          "id": "d",
+          "text": "Historical leads, not confirmed 2027 organisations"
+        }
+      ],
+      "answer": "d"
+    },
+    {
+      "id": "q05",
+      "type": "single_choice",
+      "prompt": "A project idea says “improve performance”. What is the best first step?",
+      "points": 1,
+      "explanation": "Identify the affected workload, baseline, constraints and measurable success criteria.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Identify the affected workload, baseline, constraints and measurable success criteria"
+        },
+        {
+          "id": "b",
+          "text": "Promise a 50% speedup"
+        },
+        {
+          "id": "c",
+          "text": "Rewrite the entire subsystem"
+        },
+        {
+          "id": "d",
+          "text": "Choose a database without inspecting the code"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q06",
+      "type": "single_choice",
+      "prompt": "Which message is most useful to a maintainer?",
+      "points": 1,
+      "explanation": "A concise question that explains what docs/code were inspected, what was tried and what remains unclear.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Please mentor me immediately"
+        },
+        {
+          "id": "b",
+          "text": "A concise question that explains what docs/code were inspected, what was tried and what remains unclear"
+        },
+        {
+          "id": "c",
+          "text": "A repeated “any update?” message"
+        },
+        {
+          "id": "d",
+          "text": "A mass-copied introduction sent to many maintainers"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q07",
+      "type": "single_choice",
+      "prompt": "A maintainer has not replied for one day. What is the best response?",
+      "points": 1,
+      "explanation": "Continue useful independent investigation and follow the community response norms before a polite follow-up.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Send several private messages"
+        },
+        {
+          "id": "b",
+          "text": "Tag every maintainer"
+        },
+        {
+          "id": "c",
+          "text": "Continue useful independent investigation and follow the community response norms before a polite follow-up"
+        },
+        {
+          "id": "d",
+          "text": "Assume the project rejected you"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q08",
+      "type": "single_choice",
+      "prompt": "What should a project proposal milestone contain?",
+      "points": 1,
+      "explanation": "A demonstrable outcome, tasks, acceptance evidence, dependencies and risks.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only a calendar date"
+        },
+        {
+          "id": "b",
+          "text": "A vague promise to code"
+        },
+        {
+          "id": "c",
+          "text": "A list of technologies"
+        },
+        {
+          "id": "d",
+          "text": "A demonstrable outcome, tasks, acceptance evidence, dependencies and risks"
+        }
+      ],
+      "answer": "d"
+    },
+    {
+      "id": "q09",
+      "type": "single_choice",
+      "prompt": "Why include non-goals in a proposal?",
+      "points": 1,
+      "explanation": "They make scope boundaries explicit and reduce hidden expectations.",
+      "options": [
+        {
+          "id": "a",
+          "text": "They make scope boundaries explicit and reduce hidden expectations"
+        },
+        {
+          "id": "b",
+          "text": "They make the proposal longer"
+        },
+        {
+          "id": "c",
+          "text": "They replace testing"
+        },
+        {
+          "id": "d",
+          "text": "They guarantee mentor approval"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "The organisation prohibits AI-generated proposal text. What should the learner do?",
+      "points": 1,
+      "explanation": "Follow the policy and write the proposal herself; do not submit generated text as her own.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use generated text but change synonyms"
+        },
+        {
+          "id": "b",
+          "text": "Follow the policy and write the proposal herself; do not submit generated text as her own"
+        },
+        {
+          "id": "c",
+          "text": "Hide AI use"
+        },
+        {
+          "id": "d",
+          "text": "Ask an AI to paraphrase the whole proposal"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q11",
+      "type": "single_choice",
+      "prompt": "Which source should decide official eligibility?",
+      "points": 1,
+      "explanation": "The current official GSoC rules and FAQ.",
+      "options": [
+        {
+          "id": "a",
+          "text": "An old forum answer"
+        },
+        {
+          "id": "b",
+          "text": "A previous participant’s guess"
+        },
+        {
+          "id": "c",
+          "text": "The current official GSoC rules and FAQ"
+        },
+        {
+          "id": "d",
+          "text": "A random blog"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q12",
+      "type": "single_choice",
+      "prompt": "A project is technically exciting but its prerequisites are far beyond current evidence. What should the learner do?",
+      "points": 1,
+      "explanation": "Record the gap honestly, assess whether it can be closed in time, and compare better-fit alternatives.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Apply anyway and pretend expertise"
+        },
+        {
+          "id": "b",
+          "text": "Ignore prerequisites"
+        },
+        {
+          "id": "c",
+          "text": "Choose it only because it is famous"
+        },
+        {
+          "id": "d",
+          "text": "Record the gap honestly, assess whether it can be closed in time, and compare better-fit alternatives"
+        }
+      ],
+      "answer": "d"
+    },
+    {
+      "id": "q13",
+      "type": "single_choice",
+      "prompt": "Why record a repository commit SHA during project analysis?",
+      "points": 1,
+      "explanation": "It pins the exact source state behind technical observations.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It pins the exact source state behind technical observations"
+        },
+        {
+          "id": "b",
+          "text": "It proves maintainers will accept the proposal"
+        },
+        {
+          "id": "c",
+          "text": "It gives permission to use the code"
+        },
+        {
+          "id": "d",
+          "text": "It replaces a project idea page"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q14",
+      "type": "single_choice",
+      "prompt": "What is a responsible fallback if the learner is not selected?",
+      "points": 1,
+      "explanation": "Continue contributing, address feedback, close skill gaps and maintain community relationships.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stop contributing permanently"
+        },
+        {
+          "id": "b",
+          "text": "Continue contributing, address feedback, close skill gaps and maintain community relationships"
+        },
+        {
+          "id": "c",
+          "text": "Claim that selection was guaranteed"
+        },
+        {
+          "id": "d",
+          "text": "Send complaints to maintainers"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q15",
+      "type": "single_choice",
+      "prompt": "Which statement about GSoC is accurate?",
+      "points": 1,
+      "explanation": "It is a mentored open-source programme; it is not a conventional internship or guaranteed job.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is a guaranteed job"
+        },
+        {
+          "id": "b",
+          "text": "It is only for students with no open-source experience"
+        },
+        {
+          "id": "c",
+          "text": "It is a mentored open-source programme; it is not a conventional internship or guaranteed job"
+        },
+        {
+          "id": "d",
+          "text": "It guarantees admission to a university"
+        }
+      ],
+      "answer": "c"
+    }
+  ]
+}

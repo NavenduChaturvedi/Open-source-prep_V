@@ -203,7 +203,7 @@ class AcademyLauncher:
             text=RAILWAY_URL,
             font=("Segoe UI", 9),
             bg=surface,
-            fg=COLORS["muted_strong" if "muted_strong" in COLORS else COLORS["muted"]],
+            fg=COLORS["muted"],
             wraplength=460,
         ).pack(anchor="w", pady=(6, 0))
 

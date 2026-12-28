@@ -92,3 +92,46 @@ Use pipelines and redirection rather than manually typing the output.
 ## Further study
 - [about_Pipelines](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines)
 - [about_Redirection](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection)
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+A pipeline connects commands so the output of one becomes the input of the next. In PowerShell, that output is normally a stream of objects. For example, `Get-Process | Sort-Object CPU -Descending | Select-Object -First 5` asks for processes, orders them by CPU, then selects five. Each stage has one responsibility. This is similar to composing small functions in a program.
+
+`Where-Object` filters objects by a condition; `Sort-Object` orders them; `Select-Object` chooses properties or a subset; `Measure-Object` calculates counts or numeric summaries. PowerShell's formatting cmdlets such as `Format-Table` are primarily for display. Avoid formatting too early if later pipeline stages need the original objects.
+
+Redirection writes output streams to files. `>` replaces a file; `>>` appends. PowerShell distinguishes success output and error output, among other streams. A command can produce useful output and still report errors, so a log should capture the information needed to diagnose the task.
+
+## Worked example: reason before running
+
+To create a report of the ten largest files in a practice directory, retrieve files recursively, sort by `Length` descending, select ten, and export or redirect the result. The important point is that `Length` is a property of file objects. You are not sorting text that happens to look like a table.
+
+## Guided investigation
+
+Build `process-report.txt` with the top five processes by CPU and `file-report.txt` with the largest ten files in your lab. First inspect the objects with `Get-Member`; then filter, sort and select. Repeat one report using `Out-File` and explain how display formatting differs from preserving structured data.
+
+## Common mistakes and how to recover
+
+Do not put `Format-Table` in the middle of a pipeline that expects objects. Do not assume `>` appends; it overwrites. If a report is empty, inspect each stage separately rather than treating the entire pipeline as one mysterious command.
+
+## Why this matters in open-source engineering
+
+Automation is often a pipeline: discover files, filter relevant ones, run checks, collect results and publish a report. Composable commands make investigation repeatable and reduce manual work.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[PowerShell for Beginners — Nerd’s lesson](https://www.youtube.com/watch?v=UVUd9_k9C6A)** — Watch the pipeline and objects sections, approximately 01:33:33–02:42:14. Predict outputs before running commands.
+- **[about_Pipelines reference](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pipelines)** — Verify how objects move through a pipeline.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.

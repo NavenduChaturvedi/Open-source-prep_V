@@ -37,6 +37,7 @@ from .content import (
     Day,
     Programme,
     Week,
+    load_week_resources,
 )
 from .migrations import DEFAULT_PROGRAMME_ID
 
@@ -465,6 +466,19 @@ def _cloud_activity_rows_by_week_day(
     return grouped
 
 
+def _week_resources_markdown(
+    week_number: int, week: dict[str, Any] | None = None
+) -> str | None:
+    if isinstance(week, dict):
+        embedded = week.get("resources_markdown")
+        if isinstance(embedded, str) and embedded.strip():
+            return embedded
+    content_dir = current_app.config.get("CONTENT_DIR")
+    if not content_dir:
+        return None
+    return load_week_resources(content_dir, week_number)
+
+
 def _cloud_organise_weeks(
     programme: dict[str, Any],
     weeks: list[dict[str, Any]],
@@ -507,6 +521,7 @@ def _cloud_organise_weeks(
                 "is_ready": week["status"] == "ready",
                 "day_start": days[0]["day"] if days else first_day,
                 "day_end": days[-1]["day"] if days else first_day + 6,
+                "resources_markdown": _week_resources_markdown(week_number, week),
                 "days": days,
                 "progress": {
                     "completed": completed,
@@ -629,6 +644,7 @@ def _week_payload(
         "objectives": list(week.objectives),
         "status": week.status,
         "is_ready": week.is_ready,
+        "resources_markdown": _week_resources_markdown(week.week),
         "days": days,
         "progress": _progress(all_activities),
     }

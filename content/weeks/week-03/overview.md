@@ -62,3 +62,7 @@ A GitHub account is needed for the full hands-on workflow. Use a professional us
 - GitHub Docs — Contributing to a project: https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project
 - GitHub Docs — Quickstart for pull requests: https://docs.github.com/en/pull-requests/get-started/pull-request-quickstart
 - GitHub Docs — Best practices for repositories: https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories
+
+
+## Video lectures and references
+See [resources.md](resources.md) for curated lectures, timestamps, official documentation and a day-by-day viewing plan.

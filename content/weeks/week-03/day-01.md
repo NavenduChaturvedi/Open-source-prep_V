@@ -69,3 +69,46 @@ Save `repository-tour.md` with both repository observations.
 ## Further reading
 - GitHub Docs — About repositories: https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories
 - GitHub Hello World: https://docs.github.com/en/get-started/using-github/hello-world
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+A GitHub repository is more than a folder of source files. It is a project workspace containing code, history, branches, releases, issues, pull requests, discussions, automation and governance information. The Code tab helps you inspect files and branches; Issues captures bugs and proposals; Pull requests shows proposed changes; Actions often shows automated checks; Releases and tags identify published versions.
+
+A repository's default branch is the branch GitHub presents by default, often `main`. A commit is a recorded snapshot; a release is a project-defined distribution milestone, sometimes with downloadable artifacts and release notes. Stars are a discovery/interest signal, not proof of code quality, security or mentorship. Recent activity is useful context, but a quiet repository may be stable or maintained on a different cadence.
+
+A contributor should learn to navigate before editing. Inspect the root files, directory structure, recent commits, open issues, merged PRs and project documentation. This first reconnaissance prevents avoidable questions and helps you understand the project's conventions.
+
+## Worked example: reason before running
+
+Choose a small active repository. Locate its default branch, latest release, latest commit, issue tracker, pull-request list and Actions tab. Find one recently merged PR and compare its title, description, changed files and review discussion. Write down what you can verify and what remains uncertain.
+
+## Guided investigation
+
+Create a repository inspection report with project purpose, language/stack, default branch, release cadence evidence, recent maintainer activity, issue/PR links, and likely entry points. Do not infer health from stars alone. Cite exact pages or commit dates in your report.
+
+## Common mistakes and how to recover
+
+Do not treat public visibility as permission to reuse code without checking the license. Do not assume every issue is open for work. Do not judge maintainers from one unanswered issue; look for patterns and project policy.
+
+## Why this matters in open-source engineering
+
+GSoC applicants need to evaluate organisations and projects as engineering communities, not just lists of attractive ideas. Repository literacy is the first step in deciding whether a project is a sensible learning environment.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[Contributing to Open Source — James Pearce / freeCodeCamp](https://www.youtube.com/watch?v=mklEhT_RLos)** — Start around 00:14:10 for repositories, issues and pull requests.
+- **[GitHub Skills — Introduction to GitHub](https://github.com/skills/introduction-to-github)** — Complete the guided repository workflow.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.

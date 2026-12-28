@@ -18,3 +18,7 @@ The Markdown materials are standalone. The JSON metadata follows the conceptual 
 
 ## Teaching note
 Use a practice repository for the end-to-end PR simulation. Do not create trivial or noisy PRs against real open-source projects just to practise the interface.
+
+
+## Learning resources
+See [week resources](week-03/resources.md) for curated lectures and documentation.

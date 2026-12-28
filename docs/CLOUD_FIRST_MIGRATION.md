@@ -33,6 +33,9 @@
   authenticated users, learner-owned `learner_programme_settings` (start date),
   relaxed cross-owner FKs on progress/attempt tables, shared question-bank
   list/detail/check RPCs, and curriculum quiz get/submit/list RPCs.
+- `20261230000001_cloud_first_shared_programme_read.sql` — authenticated read
+  policy on `programmes` so signed-in learners can discover the shared
+  curriculum whose weeks, activities and quizzes are already shared-readable.
 
 ## Ownership
 

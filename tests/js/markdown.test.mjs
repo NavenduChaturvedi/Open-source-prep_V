@@ -84,6 +84,58 @@ test("renders valid links safely and strips dangerous URL schemes", () => {
   assert.doesNotMatch(html, /<script/i);
 });
 
+test("renders emphasis around links and code spans", () => {
+  const html = render(
+    "**[Git & GitHub Crash Course](https://www.youtube.com/watch?v=mAFoROnOfHs)** and *[docs](https://example.com/docs)* with `[inline](https://example.com/code)`."
+  );
+
+  assert.match(
+    html,
+    /<strong><a href="https:\/\/www\.youtube\.com\/watch\?v=mAFoROnOfHs" target="_blank" rel="noopener noreferrer">Git &amp; GitHub Crash Course<\/a><\/strong>/
+  );
+  assert.match(
+    html,
+    /<em><a href="https:\/\/example\.com\/docs" target="_blank" rel="noopener noreferrer">docs<\/a><\/em>/
+  );
+  assert.match(html, /<code>\[inline\]\(https:\/\/example\.com\/code\)<\/code>/);
+  assert.doesNotMatch(html, /\*\*<a /);
+  assert.doesNotMatch(html, /<\/a>\*\*/);
+});
+
+test("renders all Weeks 4-9 lessons and resources with safe unchanged links", () => {
+  const files = [];
+  for (let week = 4; week <= 9; week += 1) {
+    const prefix = `content/weeks/week-${String(week).padStart(2, "0")}`;
+    for (let day = 1; day <= 7; day += 1) {
+      files.push(`${prefix}/day-${String(day).padStart(2, "0")}.md`);
+    }
+    files.push(`${prefix}/resources.md`);
+  }
+
+  for (const file of files) {
+    const markdown = fs.readFileSync(path.resolve(here, "../..", file), "utf8");
+    const html = render(markdown);
+    const urls = [...markdown.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)].map(
+      (match) => match[1]
+    );
+    assert.ok(urls.length > 0, `${file} has resource links`);
+    assert.doesNotMatch(html, /\]\(https?:/, `${file} has unrendered links`);
+    assert.doesNotMatch(html, /\*\*<a /, `${file} has broken bold links`);
+
+    const anchors = [
+      ...html.matchAll(
+        /<a href="([^"]+)" target="_blank" rel="noopener noreferrer">/g
+      ),
+    ].map((match) => match[1].replaceAll("&amp;", "&"));
+    for (const url of urls) {
+      assert.ok(
+        anchors.includes(url),
+        `${file} preserves ${url} as a safe external link`
+      );
+    }
+  }
+});
+
 test("supports autolinks and keeps mailto or http(s) only", () => {
   const html = render(
     "Visit <https://example.com/path> or <mailto:learner@example.com> but <javascript:alert(1)> must stay text."

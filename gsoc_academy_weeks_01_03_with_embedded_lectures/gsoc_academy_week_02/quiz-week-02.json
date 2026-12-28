@@ -1,0 +1,281 @@
+{
+  "week": 2,
+  "title": "Week 2 — Git fundamentals",
+  "passing_score": 16,
+  "total_questions": 21,
+  "questions": [
+    {
+      "id": "q01",
+      "type": "multiple_choice",
+      "question": "Which statement best distinguishes Git from GitHub?",
+      "options": [
+        "Git is a hosting website; GitHub is a command-line tool",
+        "Git is a version-control system; GitHub is a hosting and collaboration platform",
+        "They are two names for the same product",
+        "Git only works when GitHub is online"
+      ],
+      "correct_answer": 1,
+      "explanation": "Git manages version history; GitHub hosts repositories and adds collaboration features."
+    },
+    {
+      "id": "q02",
+      "type": "multiple_choice",
+      "question": "What is the staging area for?",
+      "options": [
+        "Storing remote backups",
+        "Selecting changes for the next commit",
+        "Installing Git plugins",
+        "Deleting old commits"
+      ],
+      "correct_answer": 1,
+      "explanation": "The index/staging area lets you choose exactly what enters the next commit."
+    },
+    {
+      "id": "q03",
+      "type": "multiple_choice",
+      "question": "Which command shows unstaged changes to tracked files?",
+      "options": [
+        "git diff",
+        "git log",
+        "git remote -v",
+        "git branch"
+      ],
+      "correct_answer": 0,
+      "explanation": "Plain git diff compares the working tree with the index."
+    },
+    {
+      "id": "q04",
+      "type": "multiple_choice",
+      "question": "Which command reviews the staged content before committing?",
+      "options": [
+        "git diff --staged",
+        "git status --branch",
+        "git fetch",
+        "git show --name-only"
+      ],
+      "correct_answer": 0,
+      "explanation": "This displays the changes currently selected for the next commit."
+    },
+    {
+      "id": "q05",
+      "type": "multiple_choice",
+      "question": "Does `git commit` normally include every modified file automatically?",
+      "options": [
+        "Yes, always",
+        "No, it records staged content",
+        "Only on main",
+        "Only when online"
+      ],
+      "correct_answer": 1,
+      "explanation": "You stage content first; commit records what is in the index."
+    },
+    {
+      "id": "q06",
+      "type": "multiple_choice",
+      "question": "What does `git init` do?",
+      "options": [
+        "Downloads a remote project",
+        "Initialises a repository in a directory",
+        "Uploads all files to GitHub",
+        "Creates a pull request"
+      ],
+      "correct_answer": 1,
+      "explanation": "git init creates the local repository metadata in .git."
+    },
+    {
+      "id": "q07",
+      "type": "multiple_choice",
+      "question": "What does `.gitignore` do for an untracked file matching a rule?",
+      "options": [
+        "Deletes it",
+        "Encrypts it",
+        "Tells Git to ignore it",
+        "Commits it automatically"
+      ],
+      "correct_answer": 2,
+      "explanation": "Ignore rules affect untracked files; they do not automatically untrack committed files."
+    },
+    {
+      "id": "q08",
+      "type": "multiple_choice",
+      "question": "Which command inspects a particular commit?",
+      "options": [
+        "git show <commit>",
+        "git switch <commit>",
+        "git remote <commit>",
+        "git add <commit>"
+      ],
+      "correct_answer": 0,
+      "explanation": "git show displays a commit and its associated changes."
+    },
+    {
+      "id": "q09",
+      "type": "multiple_choice",
+      "question": "A Git branch is best understood as:",
+      "options": [
+        "A complete duplicate of the working directory",
+        "A movable reference to a commit",
+        "A remote server",
+        "A compressed ZIP file"
+      ],
+      "correct_answer": 1,
+      "explanation": "A branch name points to a commit and advances as new commits are made on it."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "What does `git switch -c feature/x` do?",
+      "options": [
+        "Deletes feature/x",
+        "Creates and switches to feature/x",
+        "Merges feature/x into main",
+        "Pushes feature/x to origin"
+      ],
+      "correct_answer": 1,
+      "explanation": "The -c option creates the branch and checks it out."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "What is the purpose of a feature branch?",
+      "options": [
+        "To isolate work from the stable line until it is ready",
+        "To replace the remote repository",
+        "To store passwords",
+        "To prevent commits"
+      ],
+      "correct_answer": 0,
+      "explanation": "Branches allow focused parallel work without immediately changing main."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "What do conflict markers indicate?",
+      "options": [
+        "Git has encrypted the file",
+        "Git could not automatically combine overlapping changes",
+        "The file is ignored",
+        "The remote is offline"
+      ],
+      "correct_answer": 1,
+      "explanation": "A human must decide the intended combined content and remove the markers."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "After manually resolving a merge conflict, what should you do next?",
+      "options": [
+        "Delete the .git folder",
+        "Inspect the result, stage the resolved file, and complete the merge",
+        "Run git reset --hard immediately",
+        "Push without checking"
+      ],
+      "correct_answer": 1,
+      "explanation": "Review the resolution, stage it, then complete the merge commit if required."
+    },
+    {
+      "id": "q14",
+      "type": "multiple_choice",
+      "question": "Which command abandons an in-progress merge?",
+      "options": [
+        "git merge --abort",
+        "git revert --all",
+        "git remote remove origin",
+        "git branch -D main"
+      ],
+      "correct_answer": 0,
+      "explanation": "merge --abort returns to the state before the merge began."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "Which command discards unstaged edits to a tracked file?",
+      "options": [
+        "git restore file.txt",
+        "git restore --staged file.txt",
+        "git fetch file.txt",
+        "git log file.txt"
+      ],
+      "correct_answer": 0,
+      "explanation": "Plain git restore restores the working-tree file from the index; the edits are discarded."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "Which command unstages a file while preserving its working-tree edits?",
+      "options": [
+        "git restore --staged file.txt",
+        "git restore file.txt",
+        "git clean -fd",
+        "git reset --hard"
+      ],
+      "correct_answer": 0,
+      "explanation": "The --staged form updates the index but leaves the working-tree edits intact."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "Why is `git revert` commonly safer for undoing a shared commit?",
+      "options": [
+        "It deletes all history",
+        "It creates a new commit that reverses the earlier change",
+        "It silently rewrites everyone else's branch",
+        "It removes the remote"
+      ],
+      "correct_answer": 1,
+      "explanation": "Revert preserves shared history by adding a compensating commit."
+    },
+    {
+      "id": "q18",
+      "type": "multiple_choice",
+      "question": "What is the main danger of `git reset --hard`?",
+      "options": [
+        "It changes the Git username",
+        "It can overwrite the index and working tree, destroying uncommitted work",
+        "It downloads too many files",
+        "It creates a merge conflict every time"
+      ],
+      "correct_answer": 1,
+      "explanation": "Hard reset can discard uncommitted changes and move the current branch pointer."
+    },
+    {
+      "id": "q19",
+      "type": "multiple_choice",
+      "question": "What does `git fetch origin` do?",
+      "options": [
+        "Downloads remote updates without automatically merging them",
+        "Deletes the local branch",
+        "Uploads local commits",
+        "Creates a GitHub account"
+      ],
+      "correct_answer": 0,
+      "explanation": "Fetch updates remote-tracking references; integration is a separate step."
+    },
+    {
+      "id": "q20",
+      "type": "multiple_choice",
+      "question": "What does `git pull` generally do?",
+      "options": [
+        "Fetches and integrates remote changes",
+        "Only displays history",
+        "Deletes local changes unconditionally",
+        "Creates a new remote"
+      ],
+      "correct_answer": 0,
+      "explanation": "Pull is generally fetch plus integration, commonly merge depending on configuration."
+    },
+    {
+      "id": "q21",
+      "type": "multiple_choice",
+      "question": "Why should you never commit an access token?",
+      "options": [
+        "Git cannot store text",
+        "It can remain in repository history and expose account access",
+        "It makes branches slower",
+        "GitHub automatically encrypts every commit"
+      ],
+      "correct_answer": 1,
+      "explanation": "Removing a secret in a later commit does not erase it from earlier history; revoke/rotate exposed credentials."
+    }
+  ]
+}

@@ -78,3 +78,46 @@ Save `project-health-checklist.md` and link the files you inspected.
 - GitHub Docs — Repository best practices: https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories
 - GitHub Docs — Licensing a repository: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository
 - Choose a License: https://choosealicense.com/
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+A README is the front door: it should explain what the project does, who it is for, how to install/use it and where to find more information. A good README is not necessarily exhaustive; it routes readers to the right documentation. Test setup instructions rather than assuming they work.
+
+A license answers a legal question: what permissions and conditions apply to using, modifying and distributing the project? Copyright exists automatically in many jurisdictions. A public repository without an explicit license is not automatically “free to use” or open source in the OSI sense. Do not copy code from an unlicensed repository into your project without permission. Read the actual license text and any third-party notices.
+
+`CONTRIBUTING` explains how to propose changes, run checks and communicate. `CODE_OF_CONDUCT` sets community behaviour expectations. `SECURITY` explains responsible vulnerability reporting. Issue and PR templates help contributors provide reproducible information. These files are project governance, not decorative paperwork.
+
+## Worked example: reason before running
+
+A README says “Run tests with `pytest`.” Follow the setup steps in a clean environment if practical. If the command fails because dependencies are missing, check whether the README documents installation first. Record the exact step and error. That evidence is much more useful than opening an issue saying “instructions don't work.”
+
+## Guided investigation
+
+Inspect five files in a candidate repository: README, LICENSE, CONTRIBUTING, CODE_OF_CONDUCT and SECURITY. For each, write the question it answers and one concrete instruction or rule it contains. If a file is absent, record “not found”; do not assume the project has no policy elsewhere.
+
+## Common mistakes and how to recover
+
+Do not interpret “MIT” or “Apache-2.0” from memory when a specific repository has additional notices. Do not copy source from an unlicensed repository. Do not report security vulnerabilities in public issues if the project provides a private disclosure channel.
+
+## Why this matters in open-source engineering
+
+A project with clear setup and contribution guidance reduces onboarding friction. Missing documentation can be a contribution opportunity, but first verify the gap and respect the project's preferred process.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[Contributing to Open Source — James Pearce / freeCodeCamp](https://www.youtube.com/watch?v=mklEhT_RLos)** — Use the repository discussion around 00:14:10 as context; inspect real README, LICENSE and contribution files.
+- **[Choose a License](https://choosealicense.com/)** — Compare common open-source licenses and their implications.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.

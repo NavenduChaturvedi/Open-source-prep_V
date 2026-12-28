@@ -104,3 +104,46 @@ Then write a command that lists all `.md` files under the lab recursively.
 ## Further study
 - [PowerShell documentation](https://learn.microsoft.com/en-us/powershell/)
 - Use `Get-Help <command> -Examples` for any command practised today.
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+A filesystem is a tree. Directories are nodes that can contain files and other directories. A **path** identifies an item in that tree; it does not itself perform an action. `C:\Users\Vaishnavi\Projects\demo\README.md` is an absolute path because it starts at the drive root. `..\README.md` is relative because it is interpreted from the current working directory.
+
+The current working directory (CWD) is process state. If your terminal is in `C:\\Projects\app`, then `src\main.py` means `C:\\Projects\app\src\main.py`. If you move to `C:\\Projects`, that same relative path refers somewhere else. This is why scripts sometimes work when launched from one folder but fail from another: they rely on an assumed CWD. Robust applications often derive paths from the script or configuration location instead of assuming where the user launched them.
+
+PowerShell separates operations into cmdlets: `Get-Item` inspects an item, `Get-Content` reads its contents, `Copy-Item` duplicates it, and `Move-Item` changes its location. A file's metadata and its bytes are different things. A 2 KB text file has metadata such as name and modified time, while its content is the actual text.
+
+## Worked example: reason before running
+
+From the lab root, `Get-Content .\docs\setup\environment.txt` reads the file. `Get-Item` returns information about that file, not its text. `Copy-Item` creates another file; `Move-Item` relocates the original. `Set-Content` replaces existing contents, while `Add-Content` appends. This distinction matters: using `Set-Content` when you meant to append can silently erase earlier notes.
+
+## Guided investigation
+
+Create `project-skeleton\{src,tests,docs,data}` and add `README.md`, `src\main.py`, and `docs\setup.md`. From both the project root and its parent directory, list the Python files using paths that make sense from each location. Use `Resolve-Path` to prove what each relative path resolves to. Preview a deletion with `-WhatIf` before executing any destructive command.
+
+## Common mistakes and how to recover
+
+A common mistake is assuming `.` means the script's folder. In a shell, `.` means the current working directory. Another mistake is using broad wildcards with `Remove-Item`. First list the exact targets, then preview with `-WhatIf`, then remove only what you intended. `-Recurse` can affect an entire subtree; never add it casually.
+
+## Why this matters in open-source engineering
+
+Repositories depend on predictable layout: source code, tests, docs, configuration and data should have understandable locations. Contributors must be able to navigate unfamiliar trees quickly and distinguish generated files from source files.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[PowerShell for Beginners — Nerd’s lesson](https://www.youtube.com/watch?v=UVUd9_k9C6A)** — Use the filesystem demonstrations; reproduce each command in your own lab folder.
+- **[PowerShell file-system management reference](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/)** — Look up Get-ChildItem, New-Item, Copy-Item, Move-Item and Get-Content.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.

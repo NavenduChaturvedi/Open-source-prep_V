@@ -74,3 +74,7 @@ Vaishnavi already has DSA and DBMS experience, so do not spend time teaching gen
 - GitHub Docs — About Git: https://docs.github.com/en/get-started/using-git/about-git
 - GitHub Docs — Getting started with Git: https://docs.github.com/en/get-started/learning-to-code/getting-started-with-git
 - GitHub's beginner video: https://www.youtube.com/watch?v=r8jQ9hVA2qs
+
+
+## Video lectures and references
+See [resources.md](resources.md) for curated lectures, timestamps, official documentation and a day-by-day viewing plan.

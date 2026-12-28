@@ -77,3 +77,46 @@ Save the PR description and mock review.
 - GitHub Docs — Pull request quickstart: https://docs.github.com/en/pull-requests/get-started/pull-request-quickstart
 - GitHub Docs — About pull requests: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests
 - GitHub Docs — Reviewing proposed changes: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+A pull request (PR) proposes merging changes from a head branch into a base branch. It is a conversation and review surface around a diff. A PR may contain multiple commits and can be updated as you push more commits to the same source branch. The base repository/branch is where the change is intended to land; the head repository/branch contains the proposed work.
+
+A reviewer-friendly PR description answers: what problem is being solved, why this approach, what changed, how it was tested, and what limitations remain? Link the relevant issue when appropriate. Keep the scope narrow. A 3-line change with a clear reason is often easier to review than a 40-file change mixing refactors, formatting and features.
+
+Review comments should be specific and actionable. Explain the behaviour or risk, ask a genuine question when uncertain, and suggest a path forward. CI checks can run tests, linting, type checks and builds. Green checks are evidence that configured checks passed; they do not prove the change is correct or complete.
+
+## Worked example: reason before running
+
+Example: a PR changes how empty CSV rows are handled. A useful description states the previous behaviour, the new expected behaviour, the implementation summary, the test added for an empty row, the command used to run tests and any compatibility concern. A reviewer can now evaluate both intent and evidence.
+
+## Guided investigation
+
+Open a merged PR in a mature project. Read its description, base/head, changed-files tab, review comments and checks. Then write a mock PR description for your practice repository and review it against the project's template. Include test evidence, not “works on my machine.”
+
+## Common mistakes and how to recover
+
+Do not open a PR against the wrong base branch or your own default branch by accident. Do not treat review feedback as a personal attack. Do not claim tests passed if you did not run them. Do not mark a conversation resolved unless the requested change or explanation is actually addressed.
+
+## Why this matters in open-source engineering
+
+GSoC mentors assess how contributors communicate and respond to review, not just whether code compiles. A thoughtful PR is a demonstration of engineering judgement.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[Contributing to Open Source — James Pearce / freeCodeCamp](https://www.youtube.com/watch?v=mklEhT_RLos)** — Watch contribution, commit and maintainer-feedback sections around 01:58:08–02:16:59.
+- **[About pull requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests)** — Study the PR purpose, review and merge lifecycle.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.

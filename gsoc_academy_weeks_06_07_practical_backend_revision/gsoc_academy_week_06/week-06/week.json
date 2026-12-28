@@ -1,0 +1,118 @@
+{
+  "week": 6,
+  "title": "SQLAlchemy and REST APIs",
+  "theme": "Build a database-backed service. Relational database and SQL fundamentals are assumed; the focus is application integration, API contracts and engineering practice.",
+  "objectives": [
+    "Use SQLAlchemy 2.x to integrate an existing relational database into a Python application.",
+    "Implement tested persistence services with clear session and transaction boundaries.",
+    "Design and test REST endpoints with stable request and response contracts.",
+    "Build RepoExplorer as a resilient GitHub API client and expose a documented local Flask API."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 36,
+      "title": "From SQL tables to Python objects",
+      "goal": "Understand SQLAlchemy as a database toolkit and ORM, not magic that makes SQL disappear.",
+      "activities": [
+        {
+          "id": "w06-d01-lesson",
+          "type": "lesson",
+          "title": "From SQL tables to Python objects",
+          "minutes": 90,
+          "file": "day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 37,
+      "title": "Designing models, keys and relationships",
+      "goal": "Map a small application domain into tables with constraints and relationships.",
+      "activities": [
+        {
+          "id": "w06-d02-lesson",
+          "type": "lesson",
+          "title": "Designing models, keys and relationships",
+          "minutes": 90,
+          "file": "day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 38,
+      "title": "Sessions, CRUD and transaction boundaries",
+      "goal": "Perform queries and writes safely, and understand when changes become durable.",
+      "activities": [
+        {
+          "id": "w06-d03-lesson",
+          "type": "lesson",
+          "title": "Sessions, CRUD and transaction boundaries",
+          "minutes": 90,
+          "file": "day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 39,
+      "title": "Putting SQLAlchemy inside Flask",
+      "goal": "Connect the ORM to a Flask application without hiding lifecycle and schema-management concerns.",
+      "activities": [
+        {
+          "id": "w06-d04-lesson",
+          "type": "lesson",
+          "title": "Putting SQLAlchemy inside Flask",
+          "minutes": 90,
+          "file": "day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 40,
+      "title": "REST is a contract, not a URL naming trick",
+      "goal": "Design resources and HTTP behaviour so a client can use the API predictably.",
+      "activities": [
+        {
+          "id": "w06-d05-lesson",
+          "type": "lesson",
+          "title": "REST is a contract, not a URL naming trick",
+          "minutes": 90,
+          "file": "day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 41,
+      "title": "RepoExplorer I — consume the GitHub API",
+      "goal": "Build a reliable Python client for a real public API and trace every part of the request/response cycle.",
+      "activities": [
+        {
+          "id": "w06-d06-lesson",
+          "type": "lesson",
+          "title": "RepoExplorer I — consume the GitHub API",
+          "minutes": 90,
+          "file": "day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 42,
+      "title": "RepoExplorer II — design and test an API contract",
+      "goal": "Turn the external API client into a small documented service with stable responses.",
+      "activities": [
+        {
+          "id": "w06-d07-lesson",
+          "type": "lesson",
+          "title": "RepoExplorer II — design and test an API contract",
+          "minutes": 90,
+          "file": "day-07.md"
+        }
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Basic SQL: SELECT, INSERT, UPDATE, DELETE, joins, primary/foreign keys and constraints.",
+    "Basic relational modelling and database terminology.",
+    "Python functions, classes, exceptions, virtual environments and Flask fundamentals."
+  ],
+  "teaching_policy": "Do not reteach introductory DBMS concepts. Briefly refresh only when needed to explain an implementation decision; spend lesson time building, testing, debugging and reviewing working code."
+}

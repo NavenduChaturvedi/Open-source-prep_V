@@ -1,553 +1,553 @@
 {
   "id": "gsoc-week-09-review",
-  "title": "Week 9 — From Issue to Contribution",
+  "title": "Week 9 — From Issue to Open-Source Contribution",
   "pass_percentage": 70,
   "questions": [
     {
       "id": "w09-q01",
       "type": "single_choice",
-      "prompt": "What should you verify before starting work on an issue?",
+      "prompt": "You find an open HTTPX issue labelled `good first issue`, but three pull requests already link to it and a maintainer commented that a design decision is still pending. What is the best triage decision?",
       "points": 1,
-      "explanation": "Issue suitability depends on current status, scope, evidence and maintainer workflow.",
       "options": [
         {
           "id": "a",
-          "text": "Only that it has a newcomer label"
+          "text": "Start a fourth competing pull request immediately; the label proves the task is available."
         },
         {
           "id": "b",
-          "text": "That it is relevant, not duplicated/in progress, appropriately scoped and consistent with project rules"
+          "text": "Defer or wait: the label is only a discovery hint, and linked work plus a pending design decision mean the task is not clearly available or settled."
         },
         {
           "id": "c",
-          "text": "That it has the most comments"
+          "text": "Open a new duplicate issue asking maintainers to choose your favourite PR."
         },
         {
           "id": "d",
-          "text": "That no tests exist"
+          "text": "Ignore the conversation, copy one linked PR, and claim the issue is assigned to you."
         }
       ],
-      "answer": "b"
+      "answer": "b",
+      "explanation": "A label does not guarantee availability, simplicity or alignment. Always inspect comments, linked PRs and design status before claiming or starting work; deferring or asking a focused question is often the responsible choice."
     },
     {
       "id": "w09-q02",
       "type": "single_choice",
-      "prompt": "Why search closed issues as well as open ones?",
+      "prompt": "HTTPX's contributor guide asks contributors to begin many proposals as a discussion, and its PR template states that feature work is focused elsewhere. You have an idea for a new high-level API. What should you do next?",
       "points": 1,
-      "explanation": "Searching closed reports helps detect duplicates and prior decisions.",
       "options": [
         {
           "id": "a",
-          "text": "Closed issues are always irrelevant"
+          "text": "Open a pull request immediately so maintainers can review working code before discussing scope."
         },
         {
           "id": "b",
-          "text": "A similar report may already have been fixed or discussed"
+          "text": "Assume the idea is approved because it is useful to you."
         },
         {
           "id": "c",
-          "text": "GitHub requires it"
+          "text": "Re-read the current contribution policy and, if still relevant, prepare a concise discussion question about fit and scope before writing a PR."
         },
         {
           "id": "d",
-          "text": "Closed issues contain source code"
+          "text": "Ignore the project's own guidance because generic open-source tutorials say all PRs are welcome."
         }
       ],
-      "answer": "b"
+      "answer": "c",
+      "explanation": "Project-specific policy outranks generic advice. HTTPX's guide and template can change, so verify current wording and use the requested discussion-first route rather than opening an unrequested feature PR."
     },
     {
       "id": "w09-q03",
       "type": "single_choice",
-      "prompt": "What does a good first issue label guarantee?",
+      "prompt": "While searching for candidates, you find a 2021 issue that looks like the bug you want to fix, but it has no recent comments and the module has changed since then. What is the strongest next step?",
       "points": 1,
-      "explanation": "Labels do not replace checking status, context or contribution rules.",
       "options": [
         {
           "id": "a",
-          "text": "That maintainers will merge your PR"
+          "text": "Treat the issue as current work without checking current code or history because the title matches."
         },
         {
           "id": "b",
-          "text": "Nothing by itself; it is only a discovery hint"
+          "text": "Ignore all older issues because open-source projects never revisit old reports."
         },
         {
           "id": "c",
-          "text": "That no one is assigned"
+          "text": "Comment publicly that maintainers abandoned the project."
         },
         {
           "id": "d",
-          "text": "That no tests are needed"
+          "text": "Check whether the behaviour still reproduces on the current commit, inspect current tests/docs, and search closed issues, PRs and discussions for prior decisions or a fix."
         }
       ],
-      "answer": "b"
+      "answer": "d",
+      "explanation": "Old issues may be fixed, obsolete or deliberately resolved differently. Verify against current source/tests and search related open/closed work before treating a report as actionable."
     },
     {
       "id": "w09-q04",
       "type": "single_choice",
-      "prompt": "Which item is essential in a useful bug reproduction?",
+      "prompt": "Which evidence set best supports a `proceed` decision in an issue triage memo?",
       "points": 1,
-      "explanation": "A reproduction must allow someone else to observe the same behaviour.",
       "options": [
         {
           "id": "a",
-          "text": "A long opinion about the code"
+          "text": "The issue has many reactions and no comments."
         },
         {
           "id": "b",
-          "text": "Exact steps, input, expected result and actual result"
+          "text": "You reproduced the behaviour on the current commit with a minimal script, expected behaviour is supported by docs or tests, scope is narrow, no duplicate or active PR exists, and current policy permits working on it."
         },
         {
           "id": "c",
-          "text": "A proposed rewrite"
+          "text": "The issue title contains the word 'bug' and the reporter sounds confident."
         },
         {
           "id": "d",
-          "text": "A list of unrelated files"
+          "text": "The task touches many modules and requires a protocol redesign, which makes it ambitious."
         }
       ],
-      "answer": "b"
+      "answer": "b",
+      "explanation": "Triage weighs clarity, reproducibility, bounded scope, risk and maintainer alignment. Popularity or confidence alone is weak evidence, and broad redesigns are usually poor first contributions."
     },
     {
       "id": "w09-q05",
       "type": "single_choice",
-      "prompt": "Why record the commit and runtime versions?",
+      "prompt": "You follow an issue's reproduction steps several times but cannot reproduce the reported failure on the current commit. What is the most disciplined response?",
       "points": 1,
-      "explanation": "Version context makes a reproduction more reliable.",
       "options": [
         {
           "id": "a",
-          "text": "To make the report longer"
+          "text": "Document your environment, commit, exact commands and observed results, then ask the reporter or maintainers a focused question about versions or missing conditions."
         },
         {
           "id": "b",
-          "text": "The behaviour may depend on source version or environment"
+          "text": "Invent a plausible failure and start changing code anyway."
         },
         {
           "id": "c",
-          "text": "To avoid writing tests"
+          "text": "Close the issue without explanation and move to another repository."
         },
         {
           "id": "d",
-          "text": "GitHub requires a commit hash in every issue"
+          "text": "Modify the reproduction until it fails, then report it as the original bug."
         }
       ],
-      "answer": "b"
+      "answer": "a",
+      "explanation": "Non-reproduction is evidence too. Record what you tried and the environment context; ask one specific question instead of guessing or silently redefining the issue."
     },
     {
       "id": "w09-q06",
       "type": "single_choice",
-      "prompt": "What should you do if you cannot reproduce an issue?",
+      "prompt": "Which characteristic best describes a minimal reproduction of a redirect-flag bug in a helper using HTTPX?",
       "points": 1,
-      "explanation": "Non-reproduction is useful evidence when reported accurately.",
       "options": [
         {
           "id": "a",
-          "text": "Claim it is fixed"
+          "text": "It requires a production website, live credentials and many application layers."
         },
         {
           "id": "b",
-          "text": "Record exact attempts and limitations without claiming certainty"
+          "text": "It removes unrelated code and configuration while still showing the same mismatch deterministically, with a documented command and environment."
         },
         {
           "id": "c",
-          "text": "Invent missing steps"
+          "text": "It contains every helper the project has so reviewers can see the whole system."
         },
         {
           "id": "d",
-          "text": "Immediately change code"
+          "text": "It hides the input and only reports that something failed."
         }
       ],
-      "answer": "b"
+      "answer": "b",
+      "explanation": "A minimal reproduction preserves the failure using the smallest deterministic setup, ideally with a mock transport or local server, and records exact conditions so another person can repeat it."
     },
     {
       "id": "w09-q07",
       "type": "single_choice",
-      "prompt": "What is the purpose of minimising a reproduction?",
+      "prompt": "An issue reporter says a fresh `httpx.Client()` should follow redirects by default, but HTTPX documentation says `follow_redirects` defaults to `False`. What should you do before implementing a change?",
       "points": 1,
-      "explanation": "A minimal reproduction makes diagnosis easier without changing the observed behaviour.",
       "options": [
         {
           "id": "a",
-          "text": "Remove all evidence"
+          "text": "Change the HTTPX default immediately because the reporter expects it."
         },
         {
           "id": "b",
-          "text": "Remove irrelevant variables while preserving the failure"
+          "text": "Declare the reporter wrong and ignore the issue without explanation."
         },
         {
           "id": "c",
-          "text": "Make it harder to run"
+          "text": "Quote the documented default and existing tests, describe the observed behaviour, and ask a focused question about whether the desired behaviour is an intentional API change or a wrapper expectation."
         },
         {
           "id": "d",
-          "text": "Avoid recording versions"
+          "text": "Delete any tests that assert the documented default so the change looks correct."
         }
       ],
-      "answer": "b"
+      "answer": "c",
+      "explanation": "Expected behaviour must be supported by evidence. When a report conflicts with documented contracts, surface the conflict and ask before changing a public default or breaking compatibility."
     },
     {
       "id": "w09-q08",
       "type": "single_choice",
-      "prompt": "What should you do with secrets in logs or reproduction steps?",
+      "prompt": "In the controlled local simulation, `fetch(url, follow_redirects=True, transport=transport)` returns a 302 response, and a handler log shows only `/start` was requested. Source review finds `fetch()` calls `client.get(url)` without the flag. What is the earliest divergence?",
       "points": 1,
-      "explanation": "Never expose credentials or personal data in public issue material.",
       "options": [
         {
           "id": "a",
-          "text": "Publish them so maintainers can test"
+          "text": "The final printed status code, because it shows 302 instead of 200."
         },
         {
           "id": "b",
-          "text": "Redact them and use safe placeholders"
+          "text": "The mock transport's 302 response, because mock transports never follow redirects."
         },
         {
           "id": "c",
-          "text": "Commit them to a test fixture"
+          "text": "The URL scheme, because HTTPS disables redirect handling."
         },
         {
           "id": "d",
-          "text": "Send them in a screenshot"
+          "text": "The helper's `client.get()` call, which drops the received `follow_redirects=True` argument before HTTPX sees it; HTTPX then uses the client's default of `False` and the final 302 is the downstream symptom."
         }
       ],
-      "answer": "b"
+      "answer": "d",
+      "explanation": "Tracing should identify the first point where state differs from the contract. The helper loses the flag at its call site; HTTPX behaves according to its documented default afterward."
     },
     {
       "id": "w09-q09",
       "type": "single_choice",
-      "prompt": "What is a regression test intended to do?",
+      "prompt": "Which acceptance criterion for the redirect-helper simulation is observable and testable?",
       "points": 1,
-      "explanation": "The test captures the behaviour that was previously broken.",
       "options": [
         {
           "id": "a",
-          "text": "Measure code style"
+          "text": "Redirects should work better and the code should feel cleaner."
         },
         {
           "id": "b",
-          "text": "Protect against a previously observed defect returning"
+          "text": "Maintainers should be happy with the implementation."
         },
         {
           "id": "c",
-          "text": "Replace documentation"
+          "text": "Given a mock transport returning 302 from `/start` to `/target` and 200 at `/target`, when `fetch('/start', follow_redirects=True)` runs, then the final status is 200, URL path is `/target`, history contains the 302, and body is `done`."
         },
         {
           "id": "d",
-          "text": "Benchmark every function"
+          "text": "The code should use at least one extra helper function."
         }
       ],
-      "answer": "b"
+      "answer": "c",
+      "explanation": "Observable acceptance criteria define concrete inputs and measurable outcomes supported by the contract. Vague quality wishes or implementation prescriptions cannot be verified or tested."
     },
     {
       "id": "w09-q10",
       "type": "single_choice",
-      "prompt": "In a red-green workflow, what should happen before implementing the fix?",
+      "prompt": "You write a new regression test for the helper's ignored flag, but it passes on the unmodified buggy baseline. What does this most likely mean?",
       "points": 1,
-      "explanation": "A meaningful pre-fix failure shows that the test actually exercises the defect.",
       "options": [
         {
           "id": "a",
-          "text": "The new test should fail for the expected reason"
+          "text": "The test is not yet proving the defect: it may exercise the wrong layer, use an input that misses the bug, or assert too weakly, so it must fail for the intended reason before the fix."
         },
         {
           "id": "b",
-          "text": "The whole suite should be deleted"
+          "text": "The baseline has already been fixed even though source review shows the bug."
         },
         {
           "id": "c",
-          "text": "The PR should be merged"
+          "text": "Passing before the fix is the ideal outcome for a regression test."
         },
         {
           "id": "d",
-          "text": "The test should be skipped"
+          "text": "The test needs more mocks that replace the helper itself."
         }
       ],
-      "answer": "a"
+      "answer": "a",
+      "explanation": "A meaningful regression test fails on the buggy baseline with the intended behavioural mismatch and passes after the fix. A green baseline test should trigger investigation, not celebration."
     },
     {
       "id": "w09-q11",
       "type": "single_choice",
-      "prompt": "Which assertion is generally preferable?",
+      "prompt": "A learner writes a test that replaces `fetch()` with a fake function returning a 200 response, then asserts that the fake returned 200. The real `fetch()` still ignores `follow_redirects`. What is the main problem?",
       "points": 1,
-      "explanation": "Behaviour-focused tests are less brittle and protect the contract.",
       "options": [
         {
           "id": "a",
-          "text": "Assert a private helper is called exactly twice without a contract reason"
+          "text": "The test runs too quickly and needs an artificial sleep."
         },
         {
           "id": "b",
-          "text": "Assert the observable result promised by the feature"
+          "text": "Mocks should never be used in tests, even for network I/O."
         },
         {
           "id": "c",
-          "text": "Assert the source file has a certain number of lines"
+          "text": "The mock replaced the production code under test, so the test verifies its own substitute; only an external boundary such as the transport should be substituted."
         },
         {
           "id": "d",
-          "text": "Assert a local variable name"
+          "text": "The test needs to call a real production website instead of using any deterministic substitute."
         }
       ],
-      "answer": "b"
+      "answer": "c",
+      "explanation": "Test doubles should isolate boundaries without bypassing the logic being tested. Using `httpx.MockTransport` at the network boundary exercises the real helper and client redirect path."
     },
     {
       "id": "w09-q12",
       "type": "single_choice",
-      "prompt": "Why should regression tests be deterministic?",
+      "prompt": "During debugging, someone changes `assert response.status_code == 200` to `assert response.status_code in (200, 302)` so the buggy baseline turns green. Which concept does this illustrate?",
       "points": 1,
-      "explanation": "Deterministic tests provide trustworthy signals.",
       "options": [
         {
           "id": "a",
-          "text": "So they run only once"
+          "text": "Good parametrization of a contract."
         },
         {
           "id": "b",
-          "text": "So failures reliably indicate behaviour rather than random/environmental variation"
+          "text": "A false positive from weakened assertions: the test now accepts the buggy behaviour and no longer protects the contract."
         },
         {
           "id": "c",
-          "text": "So they require live network access"
+          "text": "Healthy test isolation."
         },
         {
           "id": "d",
-          "text": "So they never use fixtures"
+          "text": "A necessary compatibility fallback for redirects."
         }
       ],
-      "answer": "b"
+      "answer": "b",
+      "explanation": "Assertions must encode the observable contract. Weakening them to accommodate a bug hides the defect; fix the implementation instead and keep the companion opt-out test meaningful."
     },
     {
       "id": "w09-q13",
       "type": "single_choice",
-      "prompt": "What is the best approach to a small bug fix?",
+      "prompt": "Which change is the smallest correct fix for the controlled helper whose `fetch(..., follow_redirects=True)` ignores its flag?",
       "points": 1,
-      "explanation": "A focused change is easier to reason about and review.",
       "options": [
         {
           "id": "a",
-          "text": "Rewrite the entire module"
+          "text": "Change HTTPX's global default so every fresh client follows redirects."
         },
         {
           "id": "b",
-          "text": "Make the smallest correct change supported by reproduction and tests"
+          "text": "Rewrite all of `httpx/_client.py` to simplify redirect handling."
         },
         {
           "id": "c",
-          "text": "Upgrade all dependencies"
+          "text": "Make the helper always return a fabricated 200 response without making a request."
         },
         {
           "id": "d",
-          "text": "Reformat the whole repository"
+          "text": "Forward `follow_redirects=follow_redirects` in the helper's `client.get()` call (or configure the same flag on that one-request client) and keep the companion opt-out test passing."
         }
       ],
-      "answer": "b"
+      "answer": "d",
+      "explanation": "Fix the root cause at the point where the argument is lost, with minimal scope. Changing global defaults, rewriting unrelated modules or faking results either over-scopes or hides the defect."
     },
     {
       "id": "w09-q14",
       "type": "single_choice",
-      "prompt": "What is scope creep in a contribution?",
+      "prompt": "After fixing the helper to follow redirects, why should you also run the test where `follow_redirects=False` still returns the 302 response?",
       "points": 1,
-      "explanation": "Unrelated refactoring and cleanup make review harder and increase risk.",
       "options": [
         {
           "id": "a",
-          "text": "A test failure"
+          "text": "To prove the helper preserved its opt-out contract and did not force redirects for every caller."
         },
         {
           "id": "b",
-          "text": "Adding unrelated changes beyond the task's necessary scope"
+          "text": "To increase the test count without testing any behaviour."
         },
         {
           "id": "c",
-          "text": "Using a feature branch"
+          "text": "Because redirects must always be disabled in tests."
         },
         {
           "id": "d",
-          "text": "Writing a PR description"
+          "text": "Because HTTPX does not support `follow_redirects=True`."
         }
       ],
-      "answer": "b"
+      "answer": "a",
+      "explanation": "A focused fix can still regress related behaviour. Companion tests protect the contract across both enable and opt-out paths and are part of maintainer-style validation."
     },
     {
       "id": "w09-q15",
       "type": "single_choice",
-      "prompt": "Which command checks whitespace errors in a Git diff?",
+      "prompt": "Your focused regression test passes, but the full HTTPX check cannot run because local processes occupy ports 8000 and 8001. How should the validation table record this?",
       "points": 1,
-      "explanation": "git diff --check detects whitespace errors such as trailing whitespace and conflict markers.",
       "options": [
         {
           "id": "a",
-          "text": "git diff --check"
+          "text": "Mark the full suite as passed because the focused test passed."
         },
         {
           "id": "b",
-          "text": "git status --branch --delete"
+          "text": "Omit the blocked check from the report so the PR looks stronger."
         },
         {
           "id": "c",
-          "text": "git log --format=csv"
+          "text": "Record the exact command, label the broader check blocked/skipped with the port-conflict reason and output, and list the focused/related checks that did run."
         },
         {
           "id": "d",
-          "text": "git remote --check"
+          "text": "Rewrite the test server to a random port without discussing scope and include it in the fix."
         }
       ],
-      "answer": "a"
+      "answer": "c",
+      "explanation": "Validation must be honest and layered. Never overstate check scope: distinguish pass, fail, skipped and blocked, and explain environment limitations with evidence."
     },
     {
       "id": "w09-q16",
       "type": "single_choice",
-      "prompt": "How should you describe test results in a PR?",
+      "prompt": "All focused tests pass, but during diff review you notice an auto-formatter changed unrelated files and a generated cache file is staged. What should you do?",
       "points": 1,
-      "explanation": "Accurate validation evidence helps reviewers assess risk.",
       "options": [
         {
           "id": "a",
-          "text": "Say everything passes even if only one test ran"
+          "text": "Keep them because tests pass and the formatter is authoritative."
         },
         {
           "id": "b",
-          "text": "List exact commands and results, distinguishing focused and broader checks"
+          "text": "Remove unrelated formatting and generated clutter from the patch, then rerun affected checks and inspect the final diff again."
         },
         {
           "id": "c",
-          "text": "Omit failures"
+          "text": "Commit everything and describe it as a refactor in the PR body."
         },
         {
           "id": "d",
-          "text": "Only write 'tested locally'"
+          "text": "Delete the tests so the diff looks smaller."
         }
       ],
-      "answer": "b"
+      "answer": "b",
+      "explanation": "Diff review is a separate validation task. Green tests do not justify scope creep or generated artifacts; keep the patch focused, clean, and re-validated after edits."
     },
     {
       "id": "w09-q17",
       "type": "single_choice",
-      "prompt": "What should a useful PR description explain?",
+      "prompt": "A related test fails after your change, and you believe it was already failing before your work. What is the best evidence to claim it is pre-existing?",
       "points": 1,
-      "explanation": "The description is a handoff that makes the change understandable and verifiable.",
       "options": [
         {
           "id": "a",
-          "text": "Only the contributor's biography"
+          "text": "Your intuition that the test looks unrelated."
         },
         {
           "id": "b",
-          "text": "Problem, motivation, implementation, tests and limitations"
+          "text": "A teammate saying they saw a failure once."
         },
         {
           "id": "c",
-          "text": "Every file in the repository"
+          "text": "Running only your new test and assuming the rest is fine."
         },
         {
           "id": "d",
-          "text": "A guarantee of acceptance"
+          "text": "Reproducing the same failure on the unmodified base commit (or baseline), with exact command, output and environment recorded."
         }
       ],
-      "answer": "b"
+      "answer": "d",
+      "explanation": "Pre-existing failures must be demonstrated, not assumed. Baseline evidence establishes that the failure predates the patch and separates it from change-caused regressions."
     },
     {
       "id": "w09-q18",
       "type": "single_choice",
-      "prompt": "When should you use a closing keyword such as Closes #123?",
+      "prompt": "Which PR description statement best meets the evidence standard from Week 9?",
       "points": 1,
-      "explanation": "Closing keywords can automatically close linked issues when merged, so use them accurately.",
       "options": [
         {
           "id": "a",
-          "text": "For any issue vaguely related to the change"
+          "text": "“Fixed the bug, all tests pass, please merge.”"
         },
         {
           "id": "b",
-          "text": "When the PR actually resolves that issue and project conventions allow it"
+          "text": "“Focused redirect regression tests pass (`pytest ... -q`, 2 passed). The full suite was blocked locally because ports 8000/8001 were occupied; I will rerun if required. The patch only forwards `follow_redirects` in the helper.”"
         },
         {
           "id": "c",
-          "text": "To claim an issue before asking"
+          "text": "“This PR solves every redirect problem in HTTPX and is definitely safe.”"
         },
         {
           "id": "d",
-          "text": "Never"
+          "text": "“Maintainers approved this design in a private conversation.”"
         }
       ],
-      "answer": "b"
+      "answer": "b",
+      "explanation": "A reviewable PR body states exact scope, evidence and limitations honestly. It avoids overclaiming test coverage, inventing approvals or making unverifiable safety guarantees."
     },
     {
       "id": "w09-q19",
       "type": "single_choice",
-      "prompt": "How should you respond to a review comment you disagree with?",
+      "prompt": "When is it appropriate to write `Closes #123` in a pull request description?",
       "points": 1,
-      "explanation": "Review is collaboration; respectful, evidence-based discussion is productive.",
       "options": [
         {
           "id": "a",
-          "text": "Attack the reviewer"
+          "text": "For any vaguely related issue so the PR gets more attention."
         },
         {
           "id": "b",
-          "text": "Explain your reasoning with evidence and ask a focused question if needed"
+          "text": "When you want maintainers to merge faster, even if the issue is unrelated."
         },
         {
           "id": "c",
-          "text": "Ignore every comment"
+          "text": "Only when the PR genuinely and fully resolves that verified issue and the project's conventions support the closing reference."
         },
         {
           "id": "d",
-          "text": "Force-push unrelated changes"
+          "text": "Whenever you have read the issue title, without checking status or scope."
         }
       ],
-      "answer": "b"
+      "answer": "c",
+      "explanation": "Closing keywords have real automation effects and signal scope. Reference only verified related work, use closing keywords accurately, and never invent issue links or relationships."
     },
     {
       "id": "w09-q20",
       "type": "single_choice",
-      "prompt": "Is a merged public PR required to complete this week's learning outcome?",
+      "prompt": "A simulated reviewer comments only: “This needs to be safer.” What is the most constructive response?",
       "points": 1,
-      "explanation": "The goal is to learn a responsible process, not to force a contribution where it is inappropriate.",
       "options": [
         {
           "id": "a",
-          "text": "Yes, regardless of project rules"
+          "text": "Guess what they mean and rewrite the entire helper with unrelated changes."
         },
         {
           "id": "b",
-          "text": "No; a disciplined simulation or justified decision not to proceed can meet the learning goal"
+          "text": "Ignore the comment because it contains no specific code location."
         },
         {
           "id": "c",
-          "text": "Only if it changes more than 100 lines"
+          "text": "Mark the conversation resolved without changing or asking anything."
         },
         {
           "id": "d",
-          "text": "Only if the issue has a bounty"
+          "text": "Ask a focused clarifying question naming candidate concerns (for example redirect-loop handling or credential stripping across domains) and the evidence or scope clarification needed before changing code."
         }
       ],
-      "answer": "b"
+      "answer": "d",
+      "explanation": "Vague feedback should be clarified rather than guessed at. Ask what outcome the reviewer expects, propose concrete interpretations, and only change code once the concern and scope are understood."
     },
     {
       "id": "w09-q21",
       "type": "single_choice",
-      "prompt": "What is the best reason to reject or defer an issue?",
+      "prompt": "You complete the controlled local contribution simulation without pushing to GitHub or opening a PR. Which final dossier status is accurate?",
       "points": 1,
-      "explanation": "Walking away from an unsuitable task is part of good triage.",
       "options": [
         {
           "id": "a",
-          "text": "It looks too small"
+          "text": "“Merged upstream after maintainer approval.”"
         },
         {
           "id": "b",
-          "text": "It is unclear, already handled, out of scope, not reproducible or conflicts with maintainer workflow"
+          "text": "“Draft PR open on GitHub awaiting review.”"
         },
         {
           "id": "c",
-          "text": "It has no screenshots"
+          "text": "“LOCAL SIMULATION — NOT SUBMITTED” with labelled evidence, simulated/peer review comments if used, exact validation results and no fabricated maintainer feedback."
         },
         {
           "id": "d",
-          "text": "It is written in plain English"
+          "text": "“Issue claimed and assigned to me by HTTPX maintainers.”"
         }
       ],
-      "answer": "b"
+      "answer": "c",
+      "explanation": "A dossier must tell the truth about real versus simulated activity. Local simulation is a valid learning deliverable when clearly labelled; never claim a public PR, approval, assignment or merge that did not happen."
     }
   ]
 }

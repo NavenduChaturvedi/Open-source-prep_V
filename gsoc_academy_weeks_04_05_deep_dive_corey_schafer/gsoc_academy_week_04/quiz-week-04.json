@@ -1,0 +1,281 @@
+{
+  "week": 4,
+  "title": "Week 4 — Practical Python refresh",
+  "passing_score": 16,
+  "total_questions": 21,
+  "questions": [
+    {
+      "id": "q01",
+      "type": "multiple_choice",
+      "question": "Which built-in collection is best suited to unique membership values?",
+      "options": [
+        "list",
+        "set",
+        "tuple",
+        "str"
+      ],
+      "correct_answer": 1,
+      "explanation": "A set stores unique hashable values and supports efficient membership checks on average."
+    },
+    {
+      "id": "q02",
+      "type": "multiple_choice",
+      "question": "Why can a list not be used as a dictionary key?",
+      "options": [
+        "Lists are too large",
+        "Lists are mutable and unhashable",
+        "Dictionaries accept only strings",
+        "Lists cannot contain integers"
+      ],
+      "correct_answer": 1,
+      "explanation": "Dictionary keys must be hashable; mutable lists are not hashable."
+    },
+    {
+      "id": "q03",
+      "type": "multiple_choice",
+      "question": "What happens after `b = a` when `a` is a list and `b.append(4)` is called?",
+      "options": [
+        "Only b changes",
+        "Both names refer to the modified same list",
+        "Python automatically copies a",
+        "The list becomes immutable"
+      ],
+      "correct_answer": 1,
+      "explanation": "Assignment binds another name to the same list object; it does not copy it."
+    },
+    {
+      "id": "q04",
+      "type": "multiple_choice",
+      "question": "Which statement about tuples is correct?",
+      "options": [
+        "They are mutable sequences",
+        "They are immutable sequences",
+        "They can only store numbers",
+        "They are always hashable regardless of contents"
+      ],
+      "correct_answer": 1,
+      "explanation": "Tuples are immutable, though a tuple containing unhashable elements is itself unhashable."
+    },
+    {
+      "id": "q05",
+      "type": "multiple_choice",
+      "question": "What does a function return if execution reaches the end without a return statement?",
+      "options": [
+        "0",
+        "False",
+        "None",
+        "An empty list"
+      ],
+      "correct_answer": 2,
+      "explanation": "Python functions return None implicitly when no return value is provided."
+    },
+    {
+      "id": "q06",
+      "type": "multiple_choice",
+      "question": "Why are mutable default arguments usually a bad idea?",
+      "options": [
+        "They are forbidden syntax",
+        "The same default object is reused across calls",
+        "They make functions asynchronous",
+        "They cannot be passed to functions"
+      ],
+      "correct_answer": 1,
+      "explanation": "A default list or dictionary is created once and can retain mutations between calls."
+    },
+    {
+      "id": "q07",
+      "type": "multiple_choice",
+      "question": "Which statement correctly compares `sorted(items)` and `items.sort()`?",
+      "options": [
+        "Both always mutate the original",
+        "sorted returns a new list; sort mutates the list",
+        "sort returns a sorted copy",
+        "sorted works only with numbers"
+      ],
+      "correct_answer": 1,
+      "explanation": "sorted creates and returns a new list; list.sort modifies the list in place."
+    },
+    {
+      "id": "q08",
+      "type": "multiple_choice",
+      "question": "What does `enumerate(items, start=1)` provide?",
+      "options": [
+        "Only the items in reverse order",
+        "Index-value pairs starting at index 1",
+        "Unique items",
+        "Sorted items"
+      ],
+      "correct_answer": 1,
+      "explanation": "enumerate yields pairs containing a counter and each item."
+    },
+    {
+      "id": "q09",
+      "type": "multiple_choice",
+      "question": "What happens when `zip(a, b)` receives iterables of different lengths?",
+      "options": [
+        "It raises ValueError",
+        "It repeats the shorter iterable",
+        "It stops when the shortest iterable is exhausted",
+        "It pads with None"
+      ],
+      "correct_answer": 2,
+      "explanation": "By default, zip stops at the shortest input iterable."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "When is a list comprehension appropriate?",
+      "options": [
+        "For every possible loop, regardless of complexity",
+        "For a straightforward transformation or filter",
+        "Only when writing files",
+        "Only for nested loops"
+      ],
+      "correct_answer": 1,
+      "explanation": "Comprehensions are concise for simple transformations; use loops when logic becomes hard to read."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "Which exception is most appropriate when a value has the right type but is outside allowed values?",
+      "options": [
+        "ValueError",
+        "SyntaxError",
+        "ImportError",
+        "KeyboardInterrupt"
+      ],
+      "correct_answer": 0,
+      "explanation": "ValueError indicates an argument has an inappropriate value."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "Why avoid a blanket `except Exception` by default?",
+      "options": [
+        "It is invalid Python",
+        "It can hide unexpected programming errors",
+        "It only catches syntax errors",
+        "It automatically exits the program"
+      ],
+      "correct_answer": 1,
+      "explanation": "Broad catches can mask bugs and make failures harder to diagnose."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "What is the purpose of `if __name__ == \"__main__\":`?",
+      "options": [
+        "To prevent all imports",
+        "To run entry-point code only when the module is executed as the main program",
+        "To install packages",
+        "To declare a class"
+      ],
+      "correct_answer": 1,
+      "explanation": "The condition distinguishes direct execution from importing the module."
+    },
+    {
+      "id": "q14",
+      "type": "multiple_choice",
+      "question": "Which standard-library module is designed for robust command-line parsing?",
+      "options": [
+        "argparse",
+        "pickle",
+        "turtle",
+        "statistics"
+      ],
+      "correct_answer": 0,
+      "explanation": "argparse provides argument parsing, help, type conversion and validation."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "Why separate CLI parsing from business logic?",
+      "options": [
+        "To make the project harder to run",
+        "To keep responsibilities clear and make operations reusable/testable",
+        "Because Python cannot import CLI files",
+        "To avoid using functions"
+      ],
+      "correct_answer": 1,
+      "explanation": "Separating the interface from task operations improves reuse and testability."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "What does `Path.home() / \"data\" / \"tasks.json\"` do?",
+      "options": [
+        "Deletes the home directory",
+        "Builds a path using pathlib components",
+        "Changes the current directory",
+        "Creates the file automatically"
+      ],
+      "correct_answer": 1,
+      "explanation": "Pathlib overloads / to join path components in a platform-aware way."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "Why use a `with` statement when opening a file?",
+      "options": [
+        "It encrypts the file",
+        "It ensures the file is closed when the block exits",
+        "It prevents all I/O errors",
+        "It makes the file read-only"
+      ],
+      "correct_answer": 1,
+      "explanation": "A context manager handles resource cleanup even if an exception occurs."
+    },
+    {
+      "id": "q18",
+      "type": "multiple_choice",
+      "question": "What is the difference between `json.load(file)` and `json.loads(text)`?",
+      "options": [
+        "They are identical aliases",
+        "load reads from a file-like object; loads parses a string",
+        "load writes JSON; loads deletes it",
+        "loads only handles arrays"
+      ],
+      "correct_answer": 1,
+      "explanation": "The final s in loads indicates parsing JSON from a string."
+    },
+    {
+      "id": "q19",
+      "type": "multiple_choice",
+      "question": "Why use Python's `csv` module instead of splitting each line on commas?",
+      "options": [
+        "CSV has quoting and escaping rules that naive splitting mishandles",
+        "The csv module is faster in every case",
+        "CSV files cannot contain commas",
+        "split is not a Python method"
+      ],
+      "correct_answer": 0,
+      "explanation": "Quoted CSV fields can contain commas, quotes, and line breaks."
+    },
+    {
+      "id": "q20",
+      "type": "multiple_choice",
+      "question": "What does `yield` do in a generator function?",
+      "options": [
+        "Immediately exits Python",
+        "Produces a value and suspends the generator's execution state",
+        "Writes a value to JSON",
+        "Converts the function into a class"
+      ],
+      "correct_answer": 1,
+      "explanation": "yield returns a value to the caller while preserving the generator state for resumption."
+    },
+    {
+      "id": "q21",
+      "type": "multiple_choice",
+      "question": "Are Python type hints automatically enforced at runtime?",
+      "options": [
+        "Yes, always",
+        "No; they document types and support tools unless explicit validation is added",
+        "Only for integers",
+        "Only in functions with return statements"
+      ],
+      "correct_answer": 1,
+      "explanation": "Type hints are not runtime validation by default."
+    }
+  ]
+}

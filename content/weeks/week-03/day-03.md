@@ -73,3 +73,46 @@ Save two issue assessments and one unposted clarification comment.
 - GitHub Docs — Contributing to open source: https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source
 - GitHub Docs — About issues: https://docs.github.com/en/issues/tracking-your-work-with-issues/about-issues
 - GitHub Docs — About labels: https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/about-labels
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+An issue can report a bug, request a feature, ask a question, track a task or coordinate a discussion. Labels such as `good first issue`, `help wanted`, `bug` or `documentation` are metadata maintained by the project. They are signals, not guarantees that a task is available, easy or suitable for you.
+
+A useful bug report includes expected behaviour, actual behaviour, reproduction steps, environment/version, logs or screenshots where appropriate, and the smallest reproducible example. A feature request should explain the problem and use case before prescribing an implementation. Good triage asks: is it reproducible? Is it already reported? Is it in scope? Is there a maintainer decision? Is someone already working on it? What is the smallest next question?
+
+Communication is part of engineering. Before asking, search docs, issues, discussions and recent PRs. When you ask, provide context, what you tried, what happened, and a precise question. Be concise but not cryptic.
+
+## Worked example: reason before running
+
+Weak comment: “It doesn't work, please fix.” Strong report: “On version X, running command Y with input Z returns an empty list; I expected two entries. I reproduced this on Windows 11 and Python A.B. Here are the steps and minimal input.” The second report helps another person reproduce and investigate the problem.
+
+## Guided investigation
+
+Find three issues in one project: a bug report, a feature request and a discussion/question. Score each for clarity, reproduction/context, scope, existing activity and suitability. Check linked PRs before deciding an issue is unclaimed. Draft—but do not necessarily post—a focused clarification question.
+
+## Common mistakes and how to recover
+
+Do not comment “I want to work on this” and disappear. Do not ask maintainers to assign an issue unless project policy says that is how work is coordinated. Do not post screenshots containing tokens, private paths or personal information.
+
+## Why this matters in open-source engineering
+
+GSoC work is collaborative and asynchronous. Clear issue communication builds trust and helps maintainers assess whether a proposed contribution is aligned with project needs.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[Contributing to Open Source — James Pearce / freeCodeCamp](https://www.youtube.com/watch?v=mklEhT_RLos)** — Watch approximately 00:48:59–01:09:40 for choosing projects and identifying a first task.
+- **[GitHub Issues documentation](https://docs.github.com/en/issues/tracking-your-work-with-issues/about-issues)** — Learn issue anatomy, labels, assignments and discussion.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.

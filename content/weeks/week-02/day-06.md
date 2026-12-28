@@ -80,3 +80,47 @@ Make a table with scenario, chosen command, what changes, and whether history is
 - Git documentation — restore: https://git-scm.com/docs/git-restore
 - Git documentation — revert: https://git-scm.com/docs/git-revert
 - Git documentation — reset: https://git-scm.com/docs/git-reset
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+Before choosing an undo command, answer two questions: where is the unwanted change (working tree, index or commit history), and has the commit been shared with others? The safest command depends on these facts.
+
+`git restore <file>` restores working-tree content from the index by default. `git restore --staged <file>` removes a file from the staging area while keeping the working-tree edits. `git revert <commit>` creates a new commit that applies the inverse of an earlier commit; it is generally the safe choice for undoing published history. `git reset` moves the current branch reference and can also change the index/working tree depending on mode. `--soft` keeps changes staged, `--mixed` (default) unstages them, and `--hard` discards tracked working-tree changes. Hard reset can destroy work; do not use it casually.
+
+A simple rule: use restore for local file/index changes, revert for a public/shared commit, and learn reset only in a disposable repository until you understand its consequences.
+
+## Worked example: reason before running
+
+You accidentally staged `debug.log`. `git restore --staged debug.log` removes it from the index but leaves the file on disk. You committed an incorrect documentation sentence and already pushed it. `git revert <hash>` creates a new commit that reverses that change without rewriting the shared branch's history.
+
+## Guided investigation
+
+In a throwaway repository, make a file edit, stage it, then unstage it. Make another commit and revert it. Inspect `git log` to see that revert adds history rather than deleting the original commit. Only after that, experiment with `reset --soft` and `reset --mixed`; avoid `--hard` unless the repository contains no work you care about.
+
+## Common mistakes and how to recover
+
+Never run `git reset --hard` as a generic “fix Git” command. Never force-push rewritten history to a shared branch without explicit team agreement. If you are unsure, stop, run `git status`, inspect `git diff`, and make a backup copy before experimenting.
+
+## Why this matters in open-source engineering
+
+Contributors make mistakes. Professional skill is not never making one; it is diagnosing the state and choosing a recovery action that does not erase teammates' work.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[Git & GitHub Crash Course — freeCodeCamp](https://www.youtube.com/watch?v=mAFoROnOfHs)** — Watch 01:00:24–01:12:18 for restore, stash and revert.
+- **[git-restore reference](https://git-scm.com/docs/git-restore)** — Compare working-tree recovery with creating a new commit that reverses an earlier commit.
+- **[git-revert reference](https://git-scm.com/docs/git-revert)** — Use this to understand safe public-history reversal.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.

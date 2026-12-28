@@ -1,22 +1,22 @@
 {
   "week": 10,
-  "title": "GSoC Discovery: Organisations, Projects and Fit",
-  "theme": "Research GSoC organisations and project ideas to build a ranked shortlist and engagement plan.",
+  "title": "GSoC 2027 Discovery and Application Readiness",
+  "theme": "Programme rules, eligibility verification, organisation discovery, project analysis, community engagement and proposal planning",
   "objectives": [
-    "Explain GSoC's purpose, phases, project sizes and selection process.",
-    "Check official eligibility and distinguish it from an organisation's technical expectations.",
-    "Map your actual skills to project requirements without exaggerating.",
-    "Research organisations and project ideas systematically.",
-    "Evaluate codebase accessibility, community health, communication channels and AI policy.",
-    "Ask focused questions through the correct public channels.",
-    "Build a ranked shortlist and a realistic engagement plan."
+    "Explain the GSoC programme model, official 2027 dates and contributor eligibility rules using primary sources.",
+    "Assess technical and community readiness using evidence from Weeks 1–9.",
+    "Discover and evaluate mentoring communities without assuming historical participants will return in 2027.",
+    "Translate a real project idea into requirements, questions, risks and measurable deliverables.",
+    "Communicate respectfully with communities using their published channels and norms.",
+    "Design a feasible proposal outline with milestones, evaluation evidence and contingency plans.",
+    "Produce a GSoC 2027 Readiness Dossier without fabricating achievements or outsourcing authorship."
   ],
   "status": "ready",
   "days": [
     {
       "day": 64,
-      "title": "Understand GSoC 2027: Rules, Timeline and Reality",
-      "goal": "Explain GSoC's rules, 2027 timeline, project sizes, mentor roles and selection process.",
+      "title": "GSoC 2027: programme model, rules and the real timeline",
+      "goal": "Understand what GSoC is, what it is not, the official 2027 dates, and how to verify eligibility without relying on hearsay.",
       "activities": [
         {
           "id": "w10-d01-lesson",
@@ -43,8 +43,8 @@
     },
     {
       "day": 65,
-      "title": "Skills Inventory: What Can You Actually Contribute?",
-      "goal": "Map evidence-backed skills and genuine gaps to likely GSoC project work.",
+      "title": "Readiness audit: map skills to evidence and close the gaps",
+      "goal": "Turn broad confidence or anxiety into an evidence-based skills inventory and a realistic preparation plan.",
       "activities": [
         {
           "id": "w10-d02-lesson",
@@ -71,8 +71,8 @@
     },
     {
       "day": 66,
-      "title": "Find and Research Organisations",
-      "goal": "Research past and current mentoring organisations and build a realistic longlist.",
+      "title": "Organisation discovery: shortlist communities, not logos",
+      "goal": "Research potential mentoring organisations systematically and build a shortlist based on technical fit, community health and realistic project access.",
       "activities": [
         {
           "id": "w10-d03-lesson",
@@ -99,8 +99,8 @@
     },
     {
       "day": 67,
-      "title": "Evaluate Project Ideas: Scope, Prerequisites and Deliverables",
-      "goal": "Evaluate project ideas for scope, prerequisites, deliverables and ambiguity.",
+      "title": "Project idea analysis: turn an idea page into engineering requirements",
+      "goal": "Evaluate a specific project idea, understand its codebase and convert its description into questions, risks and a feasible technical direction.",
       "activities": [
         {
           "id": "w10-d04-lesson",
@@ -127,8 +127,8 @@
     },
     {
       "day": 68,
-      "title": "Community Health, Communication and AI Policies",
-      "goal": "Assess community health, communication channels and project-specific AI policies.",
+      "title": "Community engagement: communicate before you apply",
+      "goal": "Learn how to approach maintainers respectfully, ask high-signal questions and demonstrate genuine participation without spamming communities.",
       "activities": [
         {
           "id": "w10-d05-lesson",
@@ -155,8 +155,8 @@
     },
     {
       "day": 69,
-      "title": "Talk to the Community: Questions, Timing and Contribution Signals",
-      "goal": "Ask focused public questions and plan small, relevant contribution signals.",
+      "title": "Proposal design: scope, milestones, risks and evaluation evidence",
+      "goal": "Design a technically credible project proposal outline that connects a real problem to feasible deliverables, milestones and validation.",
       "activities": [
         {
           "id": "w10-d06-lesson",
@@ -183,8 +183,8 @@
     },
     {
       "day": 70,
-      "title": "Build the Shortlist and Engagement Plan",
-      "goal": "Build a ranked organisation shortlist and a practical engagement plan.",
+      "title": "GSoC readiness dossier and personal application strategy",
+      "goal": "Synthesize the ten-week academy into a practical readiness dossier and a flexible strategy for the 2027 application window.",
       "activities": [
         {
           "id": "w10-d07-lesson",

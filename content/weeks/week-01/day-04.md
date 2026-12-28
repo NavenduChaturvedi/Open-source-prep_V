@@ -95,3 +95,43 @@ Include Python, Git, VS Code and Windows Terminal.
 ## Further study
 - [Use WinGet to install and manage applications](https://learn.microsoft.com/en-us/windows/package-manager/winget/)
 - [WinGet search command](https://learn.microsoft.com/en-us/windows/package-manager/winget/search)
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+A package manager is a tool that discovers, installs, upgrades and sometimes removes software from configured sources. On Windows, WinGet is the Windows Package Manager client. It does not mean every package is automatically safe or compatible. A package has an identity, publisher, version, source and installer behaviour. Treat installation as a trust decision.
+
+Distinguish three layers: the package manager (`winget`), the package identifier (for example, a publisher-qualified ID), and the installed application (the actual files and commands). Searching by display name can return multiple similarly named packages. Verify publisher and package ID before installing. `winget search`, `winget show`, `winget list` and `winget upgrade` answer different questions: discover candidates, inspect a candidate, inspect installed software, and identify available upgrades.
+
+## Worked example: reason before running
+
+For a tool such as Git, first run `winget search Git.Git`, inspect the exact result with `winget show --id Git.Git`, and only then install if the publisher and source are appropriate. After installation, open a new terminal and run `git --version`. Installation success and command discoverability are separate checks.
+
+## Guided investigation
+
+Create a tool inventory containing tool name, purpose, installed version, discovery command and official source. Use `winget list` and `winget upgrade` for inspection; do not upgrade everything blindly during a learning session. Compare one tool's official installer page with its WinGet package metadata.
+
+## Common mistakes and how to recover
+
+Avoid installing packages based only on a search-result name. Watch for similarly named packages, unofficial publishers and outdated versions. Do not run an installer as administrator unless the task genuinely requires it and the source is trusted.
+
+## Why this matters in open-source engineering
+
+Open-source projects often document required runtime and tool versions. A reproducible setup starts with knowing what is installed, where it came from and which version the project expects.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[Windows Package Manager (WinGet) documentation](https://learn.microsoft.com/en-us/windows/package-manager/winget/)** — Follow Search, Show, Install, List, Upgrade and package-source concepts. This is a documentation-led practical lesson.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.

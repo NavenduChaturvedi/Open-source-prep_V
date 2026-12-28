@@ -192,15 +192,16 @@
   function renderInline(raw, options) {
     var text = String(raw == null ? "" : raw);
     var allowLinks = !options || options.allowLinks !== false;
-    var output = "";
     var textBuffer = "";
+    var tokens = [];
+    var tokenPrefix = "\uE000";
+    while (text.indexOf(tokenPrefix) !== -1) tokenPrefix += "\uE000";
     var index = 0;
 
-    function flushText() {
-      if (textBuffer) {
-        output += formatText(escapeHtml(textBuffer));
-        textBuffer = "";
-      }
+    function addToken(html) {
+      var tokenIndex = tokens.length;
+      tokens.push(html);
+      textBuffer += tokenPrefix + String(tokenIndex) + tokenPrefix;
     }
 
     while (index < text.length) {
@@ -212,7 +213,6 @@
         var fence = "`".repeat(tickCount);
         var closing = text.indexOf(fence, index + tickCount);
         if (closing !== -1) {
-          flushText();
           var inlineCode = text.slice(index + tickCount, closing);
           if (
             inlineCode.length >= 2 &&
@@ -222,7 +222,7 @@
           ) {
             inlineCode = inlineCode.slice(1, -1);
           }
-          output += "<code>" + escapeHtml(inlineCode) + "</code>";
+          addToken("<code>" + escapeHtml(inlineCode) + "</code>");
           index = closing + tickCount;
           continue;
         }
@@ -234,23 +234,23 @@
       if (character === "[" && allowLinks) {
         var linkMatch = text.slice(index).match(/^\[([^\]\n]+)\]\(([^)\s]+)(?:\s+"([^"\n]*)")?\)/);
         if (linkMatch) {
-          flushText();
           var labelHtml = renderInline(linkMatch[1], { allowLinks: false });
           var href = safeUrl(linkMatch[2]);
           if (href) {
             var external = /^https?:/i.test(href);
             var title = linkMatch[3] ? ' title="' + escapeHtml(linkMatch[3]) + '"' : "";
-            output +=
+            addToken(
               '<a href="' +
-              escapeHtml(href) +
-              '"' +
-              title +
-              (external ? ' target="_blank" rel="noopener noreferrer"' : "") +
-              ">" +
-              labelHtml +
-              "</a>";
+                escapeHtml(href) +
+                '"' +
+                title +
+                (external ? ' target="_blank" rel="noopener noreferrer"' : "") +
+                ">" +
+                labelHtml +
+                "</a>"
+            );
           } else {
-            output += labelHtml;
+            addToken(labelHtml);
           }
           index += linkMatch[0].length;
           continue;
@@ -260,20 +260,20 @@
       if (character === "<" && allowLinks) {
         var autoMatch = text.slice(index).match(/^<((?:https?:\/\/|mailto:)[^>\s]+)>/i);
         if (autoMatch) {
-          flushText();
           var autoHref = safeUrl(autoMatch[1]);
           if (autoHref) {
             var autoExternal = /^https?:/i.test(autoHref);
-            output +=
+            addToken(
               '<a href="' +
-              escapeHtml(autoHref) +
-              '"' +
-              (autoExternal ? ' target="_blank" rel="noopener noreferrer"' : "") +
-              ">" +
-              escapeHtml(autoMatch[1]) +
-              "</a>";
+                escapeHtml(autoHref) +
+                '"' +
+                (autoExternal ? ' target="_blank" rel="noopener noreferrer"' : "") +
+                ">" +
+                escapeHtml(autoMatch[1]) +
+                "</a>"
+            );
           } else {
-            output += escapeHtml(autoMatch[0]);
+            textBuffer += autoMatch[0];
           }
           index += autoMatch[0].length;
           continue;
@@ -284,8 +284,12 @@
       index += 1;
     }
 
-    flushText();
-    return output;
+    var rendered = formatText(escapeHtml(textBuffer));
+    if (!tokens.length) return rendered;
+    var tokenPattern = new RegExp(tokenPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(\\d+)" + tokenPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+    return rendered.replace(tokenPattern, function (_match, tokenIndex) {
+      return tokens[Number(tokenIndex)];
+    });
   }
 
   /* ---------- Block helpers ---------- */

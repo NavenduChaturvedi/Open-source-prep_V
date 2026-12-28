@@ -1,53 +1,78 @@
-# Day 6 — Testing Database Code
+# Week 7, Day 6 — Database security and safe transport
 
-**Target time:** 90 minutes
+**Session target:** 90 minutes  
+**Goal:** Protect the boundary between untrusted input, SQL execution and network communication.
 
-## Learning goals
-- Test database behaviour rather than implementation details.
-- Use temporary databases and isolated fixtures.
-- Cover constraints, transactions, imports and query edge cases.
-- Keep tests deterministic and independent of the live GitHub API.
+## Learning route
 
-## Lecture (20 min)
-### 1. Every test gets an isolated database
-Use pytest's `tmp_path` fixture to create a database file for a test. Initialise the schema in that file. Never let tests mutate your personal RepoShelf database.
+- 10 min — Read the concepts and annotate unfamiliar terms.
+- 20 min — Work through the example by hand before running it.
+- 35 min — Complete the practical task and change at least one variable.
+- 15 min — Debug or inspect the result; capture evidence.
+- 10 min — Write the checkpoint answer in your own words.
 
-### 2. Test observable behaviour
-Useful tests:
-- initialisation creates expected tables;
-- duplicate `full_name` follows your chosen upsert policy;
-- negative star counts are rejected;
-- a failed batch does not leave partial rows;
-- parameterised filters return the right records;
-- CSV output contains stable headers and correctly escaped values;
-- empty input and optional fields behave correctly.
+## SQL injection is a boundary failure
 
-### 3. Test without network calls
-RepoShelf should import files. It should not need to call GitHub during tests. Week 6's API client can be tested separately with mocks; Week 7 tests should use fixture records.
+SQL injection happens when untrusted input is treated as part of SQL syntax rather than as data. The classic mistake is building a query by concatenating a user-provided value into the SQL string. The attacker can alter the meaning of the query because data and executable SQL have been mixed together.
 
-### 4. Avoid brittle assertions
-Assert returned values and database state, not the exact SQL whitespace or internal helper call sequence. Keep fixtures small but representative.
+The primary defence is parameterized queries: keep SQL structure fixed and bind user values separately. SQLAlchemy expressions normally do this for values. The same principle applies to raw SQL: use bound parameters, not string formatting.
 
-## Guided work (40 min)
-Create pytest tests for:
-1. schema initialisation;
-2. insert and retrieve;
-3. list filtering and ordering;
-4. invalid record rejection;
-5. transaction rollback on a bad record;
-6. duplicate import;
-7. CSV export with commas and quotes.
+```python
+# Unsafe: never construct a query this way
+sql = f"SELECT * FROM repositories WHERE owner = '{owner}'"
 
-## Independent exercise (20 min)
-Run the complete suite from a clean checkout. Fix tests that depend on execution order, network access or an existing local database.
+# Safer SQLAlchemy expression
+stmt = select(Repository).where(Repository.owner == owner)
+```
 
-## Exit check (10 min)
-Why is a temporary database better than reusing your development DB? Which test proves atomic import? Why should tests avoid live API requests?
+Parameter markers represent values, not table names or SQL keywords. If a user can choose a sort column, map their choice to a small allow-list of application-owned column expressions. Do not interpolate arbitrary text into `ORDER BY`.
 
-## Evidence
-Commit tests and paste the test command/result into your project README.
+Input validation still matters for correctness: validate lengths, formats, allowed sort directions and pagination bounds. But validation is not a substitute for parameterization. Escaping by hand is error-prone. Use the database library's parameter binding.
 
-## References
-- pytest fixtures: https://docs.pytest.org/en/stable/how-to/fixtures.html
-- pytest tmp_path: https://docs.pytest.org/en/stable/how-to/tmp_path.html
-- pytest parametrization: https://docs.pytest.org/en/stable/how-to/parametrize.html
+## Least privilege and secret handling
+
+The application database account should have only the permissions it needs. Separate development and production credentials. Never commit secrets or print API tokens in logs. Avoid returning raw database exceptions to clients because they can reveal table names, SQL statements or internal paths. Log enough context for diagnosis without logging passwords, tokens or private user data.
+
+## HTTPS protects data in transit
+
+HTTP is an application protocol. HTTPS is HTTP carried over TLS, which provides encryption in transit and helps authenticate the server through certificate validation. It protects against passive observation and many forms of tampering on the network, but it does not fix SQL injection, weak authorization or a compromised endpoint. Encryption in transit and security at rest are different controls.
+
+A client should validate certificates rather than disabling verification to “fix” a certificate error. In Python Requests, do not set `verify=False` in production code. Certificate warnings are evidence to investigate, not an annoying popup to silence.
+
+## Threat-model exercise
+
+For RepoExplorer, list assets (GitHub token, saved repository metadata, user bookmarks), trust boundaries (CLI input, HTTP request, external API, database), and likely failure modes. For each, propose one control: parameterized query, input validation, least privilege, secret manager/environment variable, TLS verification, safe logging, or access control.
+
+**Checkpoint:** explain why parameterization is stronger than trying to remove “bad characters,” and why HTTPS does not prevent SQL injection.
+
+## Assigned lecture and learning resources
+
+- [OWASP — SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html) — Parameterized queries and safe query construction.
+- [MDN — HTTPS](https://developer.mozilla.org/en-US/docs/Glossary/HTTPS) — TLS-protected HTTP overview.
+- [OWASP — Transport Layer Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html) — Practical TLS configuration principles.
+
+## Evidence to submit
+
+- A working code sample, query, diagram or written analysis appropriate to this lesson.
+- One screenshot or copied terminal/query-plan output showing what was actually tested.
+- A short explanation of one bug, misconception or trade-off discovered.
+
+## Reflection
+
+1. What did you understand before the lesson that you would now explain differently?
+2. What did you test rather than merely assume?
+3. What question remains unanswered?
+
+
+## Practical lab — secure the application's data boundary
+
+Work only against a disposable local database. The goal is to demonstrate safe handling, not to run destructive payloads against real systems.
+
+1. Add a search endpoint that accepts a repository name. Use SQLAlchemy expressions or bound parameters; never concatenate user input into SQL syntax.
+2. Add tests with quotes, wildcard characters, empty input, very long input and unexpected types. Confirm they are treated as data and validation errors, not executable SQL.
+3. Search the code for hard-coded tokens and credentials. Move configuration to environment variables and ensure `.env` is ignored by Git.
+4. Ensure outbound HTTPS certificate verification remains enabled. Do not add `verify=False` as a workaround.
+5. Ensure errors returned to clients do not expose stack traces, SQL statements, file paths or secrets. Keep diagnostic detail in server-side logs.
+6. Add a test proving that invalid input receives a controlled 400 response.
+
+**Deliverable:** secure search route, input-validation tests, configuration checklist and a brief threat-model note naming assets, trust boundaries and mitigations.

@@ -148,6 +148,25 @@
     );
   }
 
+  function renderResourcesAside(week) {
+    var markdown = week && typeof week.resources_markdown === "string"
+      ? week.resources_markdown.trim()
+      : "";
+    var markdownRenderer = window.AcademyMarkdown;
+    var body;
+    if (markdown && markdownRenderer && typeof markdownRenderer.render === "function") {
+      body = '<div class="prose resource-library">' + markdownRenderer.render(markdown) + "</div>";
+    } else {
+      body = "<p>Curated reading links are included inside each daily lesson. Open an activity to read them alongside the session notes.</p>";
+    }
+    return (
+      '<section class="aside-card resources-card" aria-label="Week resources">' +
+      "<h2>Resources &amp; links</h2>" +
+      body +
+      "</section>"
+    );
+  }
+
   function renderWeek(week, projects, projectsError) {
     var isReady = Boolean(week.is_ready);
     var progress = week.progress || { completed: 0, available: 0, total: 0, percent: 0 };
@@ -223,9 +242,7 @@
       '<aside class="week-aside" aria-label="Week resources">' +
       renderQuizAside(week.days || []) +
       renderProjectsAside(week, projects, projectsError) +
-      '<section class="aside-card"><h2>Resources &amp; links</h2>' +
-      "<p>Curated reading links are included inside each daily lesson. Open an activity to read them alongside the session notes.</p>" +
-      "</section>" +
+      renderResourcesAside(week) +
       "</aside>";
 
     root.innerHTML =

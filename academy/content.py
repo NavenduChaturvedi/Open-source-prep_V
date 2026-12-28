@@ -1782,3 +1782,27 @@ def load_programme(content_dir: str | Path) -> Programme:
     if result.errors or result.programme is None:
         raise ContentValidationError(result.errors)
     return result.programme
+
+
+def load_week_resources(
+    content_dir: str | Path, week_number: int
+) -> str | None:
+    """Return a week's optional ``resources.md`` library, if present.
+
+    The file is additive and is not referenced from ``week.json``, so existing
+    content packs remain valid without one.  Missing, empty or unreadable files
+    simply return ``None``.
+    """
+    if not _is_int(week_number) or week_number < 1 or week_number > TOTAL_WEEKS:
+        return None
+    root = Path(content_dir).resolve()
+    path = (
+        root / "weeks" / f"week-{week_number:02d}" / "resources.md"
+    ).resolve()
+    if not path.is_relative_to(root):
+        return None
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return None
+    return text if text.strip() else None

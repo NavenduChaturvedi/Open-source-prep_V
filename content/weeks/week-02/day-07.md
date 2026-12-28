@@ -85,3 +85,46 @@ Provide the output of `git remote -v`, `git branch -vv`, and a successful push (
 - Pro Git, 2.5 Working with Remotes: https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes
 - GitHub Docs — Getting changes from a remote repository: https://docs.github.com/en/get-started/using-git/getting-changes-from-a-remote-repository
 - GitHub Docs — About Git: https://docs.github.com/en/get-started/using-git/about-git
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+A remote is a named reference to another repository, often hosted on GitHub. `origin` is the conventional name for the remote you cloned from, but it is only a name—you can rename it. `git remote -v` shows configured fetch and push URLs.
+
+`git fetch origin` downloads remote objects and updates remote-tracking references such as `origin/main`, but does not merge them into your current branch. `git pull` fetches and then integrates changes (often by merge or rebase depending on configuration). `git push` sends local commits to a remote branch. Knowing the difference matters: fetch is an inspection-friendly first step; pull changes your current branch's history/worktree; push publishes your commits.
+
+A tracking branch connects a local branch to an upstream remote branch so Git knows the default fetch/push relationship. Authentication is separate from Git history. HTTPS credential management or SSH keys allow Git to authenticate with a host; never paste tokens into command lines, commit them, or share them in screenshots.
+
+## Worked example: reason before running
+
+Before pushing, run `git status` and `git log --oneline --decorate --graph -8`. Fetch from origin, then inspect `git log HEAD..origin/main` to see commits present remotely but not locally. Only integrate after understanding whether your branch should merge or rebase. Push a feature branch with `git push -u origin feature/name` to set tracking.
+
+## Guided investigation
+
+Create a GitHub practice repository, clone it, make a local commit, and push. Then edit README on GitHub, fetch locally, inspect the new remote-tracking commit and integrate it. Capture `git remote -v`, `git branch -vv` and the final graph.
+
+## Common mistakes and how to recover
+
+Do not assume `pull` is harmless; it changes your branch. Do not force-push to a shared branch. Keep credentials out of URLs and shell history. If authentication fails, inspect the credential/SSH setup rather than embedding a token in a command.
+
+## Why this matters in open-source engineering
+
+Open-source work normally moves from a local feature branch to a remote fork, then to a pull request against the upstream project. Understanding remotes is the bridge between local Git and collaboration.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[Git & GitHub Crash Course — freeCodeCamp](https://www.youtube.com/watch?v=mAFoROnOfHs)** — Watch 55:50–01:19:57 for push, fetch, pull and pull-request collaboration.
+- **[Pro Git — Working with Remotes](https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes)** — Review remote names, fetch, pull and push.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.

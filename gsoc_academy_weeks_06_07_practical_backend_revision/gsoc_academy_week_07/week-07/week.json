@@ -1,0 +1,119 @@
+{
+  "week": 7,
+  "title": "Backend Systems",
+  "theme": "Applied backend engineering: profile data access, benchmark search, inspect query plans, choose data models, test transaction behaviour and secure the service.",
+  "objectives": [
+    "Measure storage and lookup behaviour in a working application rather than memorising hierarchy definitions.",
+    "Benchmark alternative lookup strategies and explain their measured costs.",
+    "Use SQLite query plans and indexes to improve real RepoExplorer queries where evidence supports the change.",
+    "Make data-model and caching decisions from concrete application access patterns.",
+    "Test transaction failure, idempotency, security boundaries and backend performance in a capstone."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 43,
+      "title": "Where application data actually lives",
+      "goal": "Relate storage hierarchy to latency, throughput, capacity, cost and durability.",
+      "activities": [
+        {
+          "id": "w07-d01-lesson",
+          "type": "lesson",
+          "title": "Where application data actually lives",
+          "minutes": 90,
+          "file": "day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 44,
+      "title": "Searching, Big-O and the cost of finding things",
+      "goal": "Use algorithmic complexity to explain why search strategies behave differently as data grows.",
+      "activities": [
+        {
+          "id": "w07-d02-lesson",
+          "type": "lesson",
+          "title": "Searching, Big-O and the cost of finding things",
+          "minutes": 90,
+          "file": "day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 45,
+      "title": "Indexes and query plans — make the database show its work",
+      "goal": "Create useful indexes, understand B-tree and hash concepts, and verify whether a query uses them.",
+      "activities": [
+        {
+          "id": "w07-d03-lesson",
+          "type": "lesson",
+          "title": "Indexes and query plans — make the database show its work",
+          "minutes": 90,
+          "file": "day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 46,
+      "title": "Relational and NoSQL data models",
+      "goal": "Compare data models by access pattern and consistency needs, not by hype.",
+      "activities": [
+        {
+          "id": "w07-d04-lesson",
+          "type": "lesson",
+          "title": "Relational and NoSQL data models",
+          "minutes": 90,
+          "file": "day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 47,
+      "title": "Transactions, consistency, replication and scaling",
+      "goal": "Understand all-or-nothing operations and the trade-offs involved in distributing data.",
+      "activities": [
+        {
+          "id": "w07-d05-lesson",
+          "type": "lesson",
+          "title": "Transactions, consistency, replication and scaling",
+          "minutes": 90,
+          "file": "day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 48,
+      "title": "Database security and safe transport",
+      "goal": "Protect the boundary between untrusted input, SQL execution and network communication.",
+      "activities": [
+        {
+          "id": "w07-d06-lesson",
+          "type": "lesson",
+          "title": "Database security and safe transport",
+          "minutes": 90,
+          "file": "day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 49,
+      "title": "Backend Systems capstone — measure, model, protect",
+      "goal": "Bring the week together by designing a data-backed feature and proving its behaviour with evidence.",
+      "activities": [
+        {
+          "id": "w07-d07-lesson",
+          "type": "lesson",
+          "title": "Backend Systems capstone — measure, model, protect",
+          "minutes": 90,
+          "file": "day-07.md"
+        }
+      ]
+    }
+  ],
+  "prerequisites": [
+    "SQL querying, joins, keys, constraints, indexes and transactions at DBMS-course level.",
+    "Python data structures, functions, exceptions and basic testing.",
+    "Week 6 RepoExplorer code and its SQLAlchemy persistence layer."
+  ],
+  "teaching_policy": "Treat DBMS concepts as known vocabulary. Keep explanations short and applied. Each day must produce executable code, measurements, tests, query plans or an architecture decision tied to RepoExplorer."
+}

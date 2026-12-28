@@ -115,3 +115,46 @@ The learner is ready for Week 2 when she can:
 
 ## Further study
 Revisit the official references linked throughout Days 1–6. Do not add more tools or tutorials until the core operations feel routine.
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+A development environment is not just a collection of installed applications. It is a repeatable arrangement of directories, tools, versions, environment settings and commands. A contributor should be able to answer: where is the project, which runtime is active, how do I run its tests, and where will generated output go?
+
+A useful workspace separates concerns. `src` holds application code, `tests` holds checks, `docs` holds explanations, `data` holds practice inputs, and `reports` holds generated evidence. Real projects differ, so this is a learning layout rather than a universal law. The important skill is to read the project's existing conventions before imposing your own structure.
+
+Troubleshooting should follow evidence. Record the exact command, current directory, tool version, full error text and the smallest reproduction. Change one thing at a time. If you change five settings at once and the problem disappears, you have not learned which change fixed it.
+
+## Worked example: reason before running
+
+Scenario: `git --version` works in one terminal but not another. Compare the shell type, `$env:PATH`, `Get-Command git` and whether the terminal was opened before or after installation. Scenario: a script cannot find `data/input.csv`. Print `Get-Location`, inspect the expected relative path and use `Resolve-Path` where possible. These are environment/path problems, not necessarily bugs in the script.
+
+## Guided investigation
+
+Create a contributor workspace with `src`, `tests`, `docs`, `data`, `reports` and `scripts`. Produce an environment report containing OS/shell, PowerShell version, Git version, Python version if installed, PATH discovery for Git/Python, and the current working directory. Include commands used, not just copied values.
+
+## Common mistakes and how to recover
+
+Do not install optional tools merely to make the checklist look complete. Do not upload environment reports publicly if they expose usernames, private paths, tokens or other sensitive information. Redact personal paths before sharing evidence.
+
+## Why this matters in open-source engineering
+
+This workspace becomes the staging ground for Weeks 2 and 3. Git will track selected project files; GitHub will host the remote collaboration workflow. Good environment habits reduce friction when the first real issue appears.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[PowerShell for Beginners — Nerd’s lesson](https://www.youtube.com/watch?v=UVUd9_k9C6A)** — Revisit only sections connected to concepts you could not explain during the challenge.
+- **[Bash Scripting Tutorial — freeCodeCamp](https://www.youtube.com/watch?v=tK9Oc6AEnR4)** — Revisit commands, redirection and exit codes if needed.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.

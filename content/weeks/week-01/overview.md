@@ -40,3 +40,7 @@ The daily lesson may vary the split while keeping the session near 90 minutes.
 
 ## Instructor notes
 Use PowerShell as the primary shell. Do not require WSL installation if the learner's device is managed, storage-constrained, or installation permissions are unavailable. The goal is shell literacy, not a forced software setup.
+
+
+## Video lectures and references
+See [resources.md](resources.md) for curated lectures, timestamps, official documentation and a day-by-day viewing plan.

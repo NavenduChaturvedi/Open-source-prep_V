@@ -107,3 +107,46 @@ If the `tree` utility is unavailable, use `find . -maxdepth 3 -print`.
 - [Install WSL](https://learn.microsoft.com/en-us/windows/wsl/install)
 - [Set up a WSL development environment](https://learn.microsoft.com/en-us/windows/wsl/setup/environment)
 - [Basic WSL commands](https://learn.microsoft.com/en-us/windows/wsl/basic-commands)
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+Bash is a shell commonly used on Linux and macOS. WSL (Windows Subsystem for Linux) lets Windows run a Linux environment. A WSL distribution supplies a Linux user space; Bash is one shell you can use inside it. Installing WSL is optional for this week. The objective is to recognise the environment and understand basic commands, not to force a system change on a machine that lacks storage, permission or time.
+
+The same idea can have different syntax. PowerShell uses `Get-ChildItem`; Bash commonly uses `ls`. PowerShell variables look like `$HOME`; Bash uses `$HOME` too, but assignment and expansion rules differ. PowerShell pipeline values are objects; Bash pipelines usually connect text streams. Commands such as `pwd`, `cd`, `mkdir`, `cp`, `mv`, `cat` and `grep` are common in Linux developer instructions.
+
+Linux paths use `/` and have a single root `/`. Windows drives may be mounted in WSL under paths such as `/mnt/c`. Linux filesystems are generally case-sensitive, so `Readme.md` and `README.md` can be different names.
+
+## Worked example: reason before running
+
+In Bash, `pwd` prints the working directory, `ls -la` lists visible and hidden entries, `mkdir -p project/{src,tests,docs}` creates nested folders, and `find . -name '*.py'` searches recursively. In PowerShell, equivalent tasks use different cmdlets and quoting rules. Never paste a Bash command into PowerShell without checking which shell is active.
+
+## Guided investigation
+
+If WSL is already installed, open a Linux distribution and create `~/gsoc-bash-lab/{src,tests,docs}`. Create a README with `printf`, list it with `ls -la`, search with `find`, and inspect it with `cat`. If WSL is not installed or you lack permission, use an online shell or simply annotate the equivalent commands; do not spend the whole session troubleshooting installation.
+
+## Common mistakes and how to recover
+
+Be careful with case sensitivity, path separators, quoting and wildcard expansion. Avoid destructive commands such as `rm -rf` while learning. In Bash, quote paths containing spaces. In both shells, inspect the target before deleting it.
+
+## Why this matters in open-source engineering
+
+Many open-source projects use Linux-based CI runners and document commands for Bash. Being able to read a shell script or reproduce a CI command locally helps you investigate build failures.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[Bash Scripting Tutorial for Beginners — freeCodeCamp](https://www.youtube.com/watch?v=tK9Oc6AEnR4)** — Focus on basic commands (03:24), scripts (06:21), redirection (16:23) and exit codes (41:31).
+- **[Install WSL](https://learn.microsoft.com/en-us/windows/wsl/install)** — Installation is optional; read before enabling WSL.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.

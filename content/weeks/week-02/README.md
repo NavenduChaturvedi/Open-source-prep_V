@@ -15,3 +15,7 @@ This pack follows the same conceptual JSON shape used for the Week 1 handoff. Th
 
 ## Lab safety
 All destructive-command practice is confined to disposable lab repositories. The lesson deliberately explains `reset --hard` without requiring the learner to execute it.
+
+
+## Learning resources
+See [week resources](week-02/resources.md) for curated lectures and documentation.

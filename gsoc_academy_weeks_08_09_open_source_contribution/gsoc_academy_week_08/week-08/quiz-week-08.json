@@ -1,0 +1,319 @@
+{
+  "id": "gsoc-week-08-review",
+  "title": "Week 8 \u2014 Codebase Investigation",
+  "pass_percentage": 70,
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single_choice",
+      "prompt": "Why should an investigation record the repository commit SHA?",
+      "points": 1,
+      "explanation": "A SHA makes source observations reproducible even as the default branch changes.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It makes the README shorter"
+        },
+        {
+          "id": "b",
+          "text": "It identifies the exact source snapshot inspected"
+        },
+        {
+          "id": "c",
+          "text": "It proves the project is actively maintained"
+        },
+        {
+          "id": "d",
+          "text": "It automatically installs dependencies"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q02",
+      "type": "single_choice",
+      "prompt": "Which is the strongest evidence that a project-specific test command is appropriate?",
+      "points": 1,
+      "explanation": "Follow the current repository contribution instructions.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A random blog post"
+        },
+        {
+          "id": "b",
+          "text": "A contributor guide for the current repository"
+        },
+        {
+          "id": "c",
+          "text": "A command remembered from another project"
+        },
+        {
+          "id": "d",
+          "text": "A social media comment"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q03",
+      "type": "single_choice",
+      "prompt": "A high star count proves a repository is healthy.",
+      "points": 1,
+      "explanation": "Stars are popularity signals, not proof of maintenance, responsiveness or quality.",
+      "options": [
+        {
+          "id": "a",
+          "text": "True"
+        },
+        {
+          "id": "b",
+          "text": "False"
+        },
+        {
+          "id": "c",
+          "text": "Only for Python projects"
+        },
+        {
+          "id": "d",
+          "text": "Only when it has many forks"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q04",
+      "type": "single_choice",
+      "prompt": "What is the main purpose of an architecture map?",
+      "points": 1,
+      "explanation": "A useful architecture map models responsibilities and actual dependency paths.",
+      "options": [
+        {
+          "id": "a",
+          "text": "List every file alphabetically"
+        },
+        {
+          "id": "b",
+          "text": "Explain responsibilities and dependencies relevant to a behaviour"
+        },
+        {
+          "id": "c",
+          "text": "Replace the source code"
+        },
+        {
+          "id": "d",
+          "text": "Show only folder names"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q05",
+      "type": "single_choice",
+      "prompt": "What distinguishes an execution trace from a dependency graph?",
+      "points": 1,
+      "explanation": "A runtime trace is one observed route under specific conditions.",
+      "options": [
+        {
+          "id": "a",
+          "text": "There is no difference"
+        },
+        {
+          "id": "b",
+          "text": "A trace records one concrete runtime path; a graph models relationships"
+        },
+        {
+          "id": "c",
+          "text": "A trace lists dependencies alphabetically"
+        },
+        {
+          "id": "d",
+          "text": "A graph contains only test names"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q06",
+      "type": "single_choice",
+      "prompt": "Why are tests useful when learning an unfamiliar codebase?",
+      "points": 1,
+      "explanation": "Tests provide executable evidence of specific behaviours, not complete proof.",
+      "options": [
+        {
+          "id": "a",
+          "text": "They replace reading implementation"
+        },
+        {
+          "id": "b",
+          "text": "They reveal intended behaviour and test seams"
+        },
+        {
+          "id": "c",
+          "text": "They guarantee there are no bugs"
+        },
+        {
+          "id": "d",
+          "text": "They show every possible user workflow"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q07",
+      "type": "single_choice",
+      "prompt": "A test passes before your proposed fix. What should you check?",
+      "points": 1,
+      "explanation": "A regression test should fail on the buggy baseline for the intended reason.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whether the test actually reproduces the defect"
+        },
+        {
+          "id": "b",
+          "text": "Whether the test filename is long"
+        },
+        {
+          "id": "c",
+          "text": "Whether the README has badges"
+        },
+        {
+          "id": "d",
+          "text": "Whether to delete the test"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q08",
+      "type": "single_choice",
+      "prompt": "Which environment detail is essential to record for reproducibility?",
+      "points": 1,
+      "explanation": "Interpreter version and source snapshot are central reproducibility details.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Favourite editor theme"
+        },
+        {
+          "id": "b",
+          "text": "Python version and repository SHA"
+        },
+        {
+          "id": "c",
+          "text": "Laptop wallpaper"
+        },
+        {
+          "id": "d",
+          "text": "GitHub profile picture"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q09",
+      "type": "single_choice",
+      "prompt": "A test suite fails because port 8000 is already occupied. What is the best first interpretation?",
+      "points": 1,
+      "explanation": "Environment failures must be distinguished from product defects using evidence.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The library definitely has a bug"
+        },
+        {
+          "id": "b",
+          "text": "Investigate the documented local test-server requirement and port conflict"
+        },
+        {
+          "id": "c",
+          "text": "Disable all tests"
+        },
+        {
+          "id": "d",
+          "text": "Delete the server fixture"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "What should a useful bug reproduction include?",
+      "points": 1,
+      "explanation": "A reproduction should let another person repeat the same behaviour.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only a screenshot"
+        },
+        {
+          "id": "b",
+          "text": "Minimal steps, environment, expected and actual behaviour"
+        },
+        {
+          "id": "c",
+          "text": "A proposed rewrite"
+        },
+        {
+          "id": "d",
+          "text": "A list of unrelated opinions"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q11",
+      "type": "single_choice",
+      "prompt": "If a live issue is old, what should you do before selecting it?",
+      "points": 1,
+      "explanation": "Old issues may already be fixed, duplicated or superseded.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assume it is unclaimed"
+        },
+        {
+          "id": "b",
+          "text": "Verify current status, related PRs and whether behaviour still exists"
+        },
+        {
+          "id": "c",
+          "text": "Open a PR immediately"
+        },
+        {
+          "id": "d",
+          "text": "Close it yourself"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q12",
+      "type": "single_choice",
+      "prompt": "Which is the best statement in an investigation dossier?",
+      "points": 1,
+      "explanation": "Evidence-linked claims are reviewable; vague judgement is not.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The architecture is clean"
+        },
+        {
+          "id": "b",
+          "text": "I think this is modular"
+        },
+        {
+          "id": "c",
+          "text": "The client delegates to X, supported by file A, symbol B and test C"
+        },
+        {
+          "id": "d",
+          "text": "Everyone knows this works"
+        }
+      ],
+      "answer": "c"
+    }
+  ]
+}

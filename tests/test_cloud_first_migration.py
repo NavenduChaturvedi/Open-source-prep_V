@@ -63,6 +63,23 @@ def test_cloud_first_schema_preserves_separate_attempt_types() -> None:
     assert "mode text not null check (mode in ('practice', 'test'))" in sql
 
 
+def test_signed_in_learners_can_discover_shared_curriculum_programmes() -> None:
+    shared_read = (
+        MIGRATION.parent / "20261230000000_cloud_first_shared_read_and_rpcs.sql"
+    ).read_text(encoding="utf-8").lower()
+    assert "create policy activities_select_shared" in shared_read
+    assert "create policy curriculum_quizzes_select_shared" in shared_read
+    programme_read = (
+        MIGRATION.parent / "20261230000001_cloud_first_shared_programme_read.sql"
+    ).read_text(encoding="utf-8").lower()
+    assert "create policy programmes_select_shared" in programme_read
+    assert "on public.programmes for select" in programme_read
+    assert "to authenticated" in programme_read
+    assert "using (true)" in programme_read
+    assert "revoke all on table public.programmes from public, anon;" in programme_read
+    assert "grant select on table public.programmes to authenticated;" in programme_read
+
+
 def test_question_bank_rpcs_are_owner_checked_and_hide_answer_keys() -> None:
     rpc_sql = (
         MIGRATION.parent / "20261228000000_cloud_first_question_bank_rpcs.sql"

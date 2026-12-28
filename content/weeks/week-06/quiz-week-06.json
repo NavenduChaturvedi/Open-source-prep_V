@@ -1,30 +1,30 @@
 {
   "id": "gsoc-week-06-review",
-  "title": "Week 6 — HTTP, APIs and GitHub API Explorer",
+  "title": "Week 6 — SQLAlchemy and REST APIs",
   "pass_percentage": 70,
   "questions": [
     {
       "id": "q01",
       "type": "single_choice",
-      "prompt": "What does an HTTP client normally send to a server?",
+      "prompt": "Which statement best describes the relationship between SQLAlchemy Core and the ORM?",
       "points": 1,
-      "explanation": "The client initiates a request; the server returns a response.",
+      "explanation": "The ORM is built on Core: Core provides explicit SQL construction, connections and results, while the ORM adds mapped classes and a unit-of-work layer. The ORM does not remove the need to understand tables, keys, constraints or transactions.",
       "options": [
         {
           "id": "a",
-          "text": "A response status code"
+          "text": "The ORM replaces Core and removes the need to understand SQL or relational tables."
         },
         {
           "id": "b",
-          "text": "A request containing a method and target URL"
+          "text": "The ORM is built on Core: Core handles SQL and connections while the ORM adds mapped classes and a unit of work."
         },
         {
           "id": "c",
-          "text": "A database schema"
+          "text": "Core only works with SQLite, while the ORM only works with PostgreSQL."
         },
         {
           "id": "d",
-          "text": "A Python traceback"
+          "text": "Core and the ORM are unrelated packages that cannot share an Engine."
         }
       ],
       "answer": "b"
@@ -32,137 +32,119 @@
     {
       "id": "q02",
       "type": "single_choice",
-      "prompt": "Which HTTP method is normally used to retrieve a resource?",
+      "prompt": "Which SQLAlchemy object is best described as a unit of work that tracks loaded objects, coordinates SQL and manages a transaction boundary?",
       "points": 1,
-      "explanation": "GET is used to retrieve a representation and should not change server state.",
+      "explanation": "A Session is the unit of work. The Engine is the long-lived connection factory and pool manager; models and MetaData describe database structure.",
       "options": [
         {
           "id": "a",
-          "text": "GET"
+          "text": "Engine"
         },
         {
           "id": "b",
-          "text": "POST"
+          "text": "Session"
         },
         {
           "id": "c",
-          "text": "PATCH"
+          "text": "MetaData"
         },
         {
           "id": "d",
-          "text": "DELETE"
+          "text": "ForeignKey"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q03",
+      "type": "true_false",
+      "prompt": "Calling `Base.metadata.create_all(engine)` after adding a new column to an existing model alters the existing table to add that column.",
+      "points": 1,
+      "explanation": "False. `create_all()` creates missing tables; it does not compare every model column with an existing table and migrate it. Existing schemas need a versioned migration or an explicit, disposable reset.",
+      "answer": false
+    },
+    {
+      "id": "q04",
+      "type": "single_choice",
+      "prompt": "In a SQLAlchemy model, what is the difference between `ForeignKey(...)` and `relationship(...)`?",
+      "points": 1,
+      "explanation": "`ForeignKey` is a database-level constraint that protects referential integrity. `relationship()` is the ORM navigation convenience that lets Python code move between related objects.",
+      "options": [
+        {
+          "id": "a",
+          "text": "`ForeignKey` is a database constraint; `relationship` is ORM-level navigation between mapped objects."
+        },
+        {
+          "id": "b",
+          "text": "`relationship` creates the database constraint; `ForeignKey` only changes Python display output."
+        },
+        {
+          "id": "c",
+          "text": "Both create the same SQL and are interchangeable names for one feature."
+        },
+        {
+          "id": "d",
+          "text": "`ForeignKey` only works with SQLite while `relationship` only works with PostgreSQL."
         }
       ],
       "answer": "a"
     },
     {
-      "id": "q03",
-      "type": "single_choice",
-      "prompt": "What does a 404 status usually indicate?",
-      "points": 1,
-      "explanation": "404 Not Found indicates the server cannot find the requested resource.",
-      "options": [
-        {
-          "id": "a",
-          "text": "The server is healthy"
-        },
-        {
-          "id": "b",
-          "text": "The requested resource was not found"
-        },
-        {
-          "id": "c",
-          "text": "The request was created"
-        },
-        {
-          "id": "d",
-          "text": "The client is rate limited"
-        }
-      ],
-      "answer": "b"
-    },
-    {
-      "id": "q04",
-      "type": "true_false",
-      "prompt": "REST and JSON mean the same thing.",
-      "points": 1,
-      "explanation": "REST is an architectural style; JSON is a data format.",
-      "answer": false
-    },
-    {
       "id": "q05",
-      "type": "single_choice",
-      "prompt": "In `/repos/{owner}/{repo}`, what do owner and repo represent?",
+      "type": "true_false",
+      "prompt": "A database UNIQUE constraint on a repository's natural key is still valuable even when application code checks for duplicates before inserting.",
       "points": 1,
-      "explanation": "The path parameters identify the repository resource.",
-      "options": [
-        {
-          "id": "a",
-          "text": "HTTP headers"
-        },
-        {
-          "id": "b",
-          "text": "Path parameters identifying a resource"
-        },
-        {
-          "id": "c",
-          "text": "Response status codes"
-        },
-        {
-          "id": "d",
-          "text": "JSON array indexes"
-        }
-      ],
-      "answer": "b"
+      "explanation": "True. Application checks give useful early errors, but the database constraint is the final guard against duplicates from races, bugs or other writers.",
+      "answer": true
     },
     {
       "id": "q06",
       "type": "single_choice",
-      "prompt": "Which Python type is produced for a JSON object by `response.json()`?",
+      "prompt": "What does `session.flush()` do compared with `session.commit()`?",
       "points": 1,
-      "explanation": "JSON objects map to Python dictionaries.",
+      "explanation": "`flush()` sends pending SQL inside the current transaction without making it durable. `commit()` flushes pending work and commits the transaction, making it durable according to the database's guarantees.",
       "options": [
         {
           "id": "a",
-          "text": "list"
+          "text": "`flush()` commits permanently; `commit()` only closes the session."
         },
         {
           "id": "b",
-          "text": "tuple"
+          "text": "`flush()` sends pending SQL within the current transaction without committing; `commit()` flushes and commits that transaction."
         },
         {
           "id": "c",
-          "text": "dict"
+          "text": "`flush()` deletes pending changes; `commit()` re-adds them."
         },
         {
           "id": "d",
-          "text": "set"
+          "text": "`flush()` opens a new connection; `commit()` creates the database tables."
         }
       ],
-      "answer": "c"
+      "answer": "b"
     },
     {
       "id": "q07",
       "type": "single_choice",
-      "prompt": "Why should an API client set a finite request timeout?",
+      "prompt": "During a repository refresh, updating the repository row succeeds but inserting its snapshot raises an exception. Both operations share one transaction. What should the persistence service do?",
       "points": 1,
-      "explanation": "A timeout bounds waiting and lets the application handle stalled connections.",
+      "explanation": "Roll back so neither uncommitted change persists, then handle or report the failure. A half-written repository update and snapshot would break the logical operation's atomicity.",
       "options": [
         {
           "id": "a",
-          "text": "To force every request to succeed"
+          "text": "Commit the repository update anyway and only log the snapshot error."
         },
         {
           "id": "b",
-          "text": "To prevent waiting indefinitely for a stalled network operation"
+          "text": "Call rollback so neither uncommitted change persists, then handle or report the error."
         },
         {
           "id": "c",
-          "text": "To skip HTTP status checking"
+          "text": "Delete the database file and start over."
         },
         {
           "id": "d",
-          "text": "To bypass rate limits"
+          "text": "Ignore the exception because the ORM will retry later."
         }
       ],
       "answer": "b"
@@ -170,25 +152,25 @@
     {
       "id": "q08",
       "type": "single_choice",
-      "prompt": "What does `response.raise_for_status()` do in Requests?",
+      "prompt": "Why is `db.init_app(app)` typically called inside a Flask application factory instead of binding the extension to a module-level app object?",
       "points": 1,
-      "explanation": "It raises for HTTP error responses, allowing deliberate error handling.",
+      "explanation": "Initializing the extension with the app inside the factory binds it to that app instance and its configuration. This supports isolated tests and multiple configurations without importing a global app.",
       "options": [
         {
           "id": "a",
-          "text": "Converts JSON to a dictionary"
+          "text": "It avoids needing database connections and disables sessions."
         },
         {
           "id": "b",
-          "text": "Raises an HTTPError for unsuccessful HTTP status codes"
+          "text": "It binds the extension to that app instance and config, enabling isolated tests and multiple configurations."
         },
         {
           "id": "c",
-          "text": "Automatically retries forever"
+          "text": "It automatically creates production migrations."
         },
         {
           "id": "d",
-          "text": "Adds authentication"
+          "text": "It makes every Flask route asynchronous."
         }
       ],
       "answer": "b"
@@ -196,184 +178,25 @@
     {
       "id": "q09",
       "type": "multi_choice",
-      "prompt": "Which failures should a robust HTTP client consider?",
+      "prompt": "Which practices are appropriate for configuring the RepoExplorer Flask app and its database?",
       "points": 1,
-      "explanation": "Network, parsing and contract failures all need deliberate handling.",
+      "explanation": "Use a separate test database, load environment-specific credentials from environment variables or a secret manager, and keep secrets out of Git. `db.create_all()` is acceptable for initial local setup or isolated tests, not as a production migration strategy for existing tables.",
       "options": [
         {
           "id": "a",
-          "text": "Connection error"
+          "text": "Use a separate test database so tests cannot damage development data."
         },
         {
           "id": "b",
-          "text": "Timeout"
+          "text": "Read environment-specific database credentials from environment variables or a secret manager."
         },
         {
           "id": "c",
-          "text": "Invalid JSON response"
+          "text": "Keep `.env` files and credentials out of Git."
         },
         {
           "id": "d",
-          "text": "Unexpected response shape"
-        }
-      ],
-      "answer": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ]
-    },
-    {
-      "id": "q10",
-      "type": "true_false",
-      "prompt": "A successful HTTP status guarantees that the response body is valid JSON with every expected field.",
-      "points": 1,
-      "explanation": "HTTP success does not guarantee a valid JSON body or expected response structure.",
-      "answer": false
-    },
-    {
-      "id": "q11",
-      "type": "single_choice",
-      "prompt": "Why should search code use a request library's `params` argument?",
-      "points": 1,
-      "explanation": "The HTTP library handles query parameter encoding correctly.",
-      "options": [
-        {
-          "id": "a",
-          "text": "It automatically grants authentication"
-        },
-        {
-          "id": "b",
-          "text": "It safely encodes query parameters"
-        },
-        {
-          "id": "c",
-          "text": "It disables pagination"
-        },
-        {
-          "id": "d",
-          "text": "It encrypts the response"
-        }
-      ],
-      "answer": "b"
-    },
-    {
-      "id": "q12",
-      "type": "single_choice",
-      "prompt": "What is pagination?",
-      "points": 1,
-      "explanation": "Pagination lets clients retrieve large result sets in bounded chunks.",
-      "options": [
-        {
-          "id": "a",
-          "text": "Encrypting an API response"
-        },
-        {
-          "id": "b",
-          "text": "Splitting a large result set across multiple responses/pages"
-        },
-        {
-          "id": "c",
-          "text": "Changing HTTP methods"
-        },
-        {
-          "id": "d",
-          "text": "Removing duplicate headers"
-        }
-      ],
-      "answer": "b"
-    },
-    {
-      "id": "q13",
-      "type": "true_false",
-      "prompt": "A client should stop fetching pages once it has collected the requested result limit.",
-      "points": 1,
-      "explanation": "Stopping at the requested limit avoids unnecessary requests and respects the user's request.",
-      "answer": true
-    },
-    {
-      "id": "q14",
-      "type": "single_choice",
-      "prompt": "Which response header can indicate when a GitHub rate limit resets?",
-      "points": 1,
-      "explanation": "X-RateLimit-Reset provides the reset time for the relevant rate limit.",
-      "options": [
-        {
-          "id": "a",
-          "text": "Content-Type"
-        },
-        {
-          "id": "b",
-          "text": "X-RateLimit-Reset"
-        },
-        {
-          "id": "c",
-          "text": "User-Agent"
-        },
-        {
-          "id": "d",
-          "text": "Accept"
-        }
-      ],
-      "answer": "b"
-    },
-    {
-      "id": "q15",
-      "type": "true_false",
-      "prompt": "Every HTTP 403 response from GitHub necessarily means the API rate limit is exhausted.",
-      "points": 1,
-      "explanation": "A 403 can have other causes; inspect headers and response details.",
-      "answer": false
-    },
-    {
-      "id": "q16",
-      "type": "single_choice",
-      "prompt": "Where should an optional GitHub token be read from in this project?",
-      "points": 1,
-      "explanation": "An environment variable avoids hard-coding or committing the credential.",
-      "options": [
-        {
-          "id": "a",
-          "text": "A committed Python constant"
-        },
-        {
-          "id": "b",
-          "text": "A public README snippet"
-        },
-        {
-          "id": "c",
-          "text": "An environment variable such as GITHUB_TOKEN"
-        },
-        {
-          "id": "d",
-          "text": "A URL query parameter"
-        }
-      ],
-      "answer": "c"
-    },
-    {
-      "id": "q17",
-      "type": "multi_choice",
-      "prompt": "Which practices help protect an API token?",
-      "points": 1,
-      "explanation": "Never commit, expose or place credentials in URLs; use least privilege.",
-      "options": [
-        {
-          "id": "a",
-          "text": "Do not commit it"
-        },
-        {
-          "id": "b",
-          "text": "Do not log or print it"
-        },
-        {
-          "id": "c",
-          "text": "Use only required permissions"
-        },
-        {
-          "id": "d",
-          "text": "Put it in the request URL"
+          "text": "Rely on `db.create_all()` as the production migration strategy for existing tables."
         }
       ],
       "answer": [
@@ -383,27 +206,221 @@
       ]
     },
     {
-      "id": "q18",
+      "id": "q10",
       "type": "single_choice",
-      "prompt": "What should most unit tests for an API client replace with a mock?",
+      "prompt": "Which route best reflects resource-oriented REST design for retrieving one saved repository?",
       "points": 1,
-      "explanation": "Mock the network boundary while exercising real parsing, validation and error translation.",
+      "explanation": "The resource is identified by a URL path for that repository, and GET retrieves its representation. Action-style query endpoints such as `/api/getRepository` hide the resource model.",
       "options": [
         {
           "id": "a",
-          "text": "The client's parsing and validation logic"
+          "text": "`GET /api/getRepository?owner=octocat&repo=Hello-World`"
         },
         {
           "id": "b",
-          "text": "The external HTTP boundary"
+          "text": "`GET /api/repositories/octocat/Hello-World`"
         },
         {
           "id": "c",
-          "text": "The assertions"
+          "text": "`POST /api/repositories/read`"
         },
         {
           "id": "d",
-          "text": "The Python interpreter"
+          "text": "`GET /api/runQuery?action=fetchRepo`"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "prompt": "Returning `200 OK` with a JSON body such as `{\"error\": \"not found\"}` is an acceptable substitute for a `404` response when a repository does not exist.",
+      "points": 1,
+      "explanation": "False. Status codes are part of the API contract. A missing repository should return 404 rather than a success status with an error object.",
+      "answer": false
+    },
+    {
+      "id": "q12",
+      "type": "single_choice",
+      "prompt": "Which statement about HTTP method semantics is correct?",
+      "points": 1,
+      "explanation": "GET is expected to be safe and not intentionally change server state. PUT is idempotent, while POST is not generally idempotent; DELETE does not require a request body.",
+      "options": [
+        {
+          "id": "a",
+          "text": "GET is expected to be safe and not intentionally change server state."
+        },
+        {
+          "id": "b",
+          "text": "PUT is never idempotent."
+        },
+        {
+          "id": "c",
+          "text": "POST is always idempotent across retries."
+        },
+        {
+          "id": "d",
+          "text": "DELETE must include a request body."
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q13",
+      "type": "single_choice",
+      "prompt": "Why should the RepoExplorer GitHub client set an explicit `timeout` on every Requests call?",
+      "points": 1,
+      "explanation": "A finite timeout bounds waiting for a stalled network operation and lets the client handle timeout as a distinct failure rather than hanging indefinitely.",
+      "options": [
+        {
+          "id": "a",
+          "text": "To guarantee every request returns a repository."
+        },
+        {
+          "id": "b",
+          "text": "To bound waiting for a stalled network operation and handle timeout as a distinct failure."
+        },
+        {
+          "id": "c",
+          "text": "To disable HTTP status checking."
+        },
+        {
+          "id": "d",
+          "text": "To increase the GitHub rate limit automatically."
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q14",
+      "type": "single_choice",
+      "prompt": "GitHub returns HTTP 403 to RepoExplorer. What is the most reliable next step?",
+      "points": 1,
+      "explanation": "Inspect the response body and rate-limit headers such as `X-RateLimit-Remaining`, `X-RateLimit-Reset` and `Retry-After` before deciding whether the cause is a rate limit or insufficient permission. Do not retry immediately in an unbounded loop.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Treat it as proof that the repository does not exist."
+        },
+        {
+          "id": "b",
+          "text": "Inspect the response body and rate-limit headers before deciding whether the cause is a rate limit or a permission problem."
+        },
+        {
+          "id": "c",
+          "text": "Retry immediately forever until a 200 response arrives."
+        },
+        {
+          "id": "d",
+          "text": "Print any GitHub token from the response headers into the logs."
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q15",
+      "type": "multi_choice",
+      "prompt": "Which practices belong in the GitHub client module and its tests?",
+      "points": 1,
+      "explanation": "The client should use explicit timeouts and headers, classify upstream failures distinctly, validate the fields it extracts, and keep HTTP/parsing logic out of Flask routes. Tests should mock the external HTTP boundary rather than depending on live GitHub availability.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set an explicit timeout and send appropriate `Accept` and `User-Agent` headers."
+        },
+        {
+          "id": "b",
+          "text": "Handle 404, 401/403, 429/rate limits, 5xx, timeouts and malformed JSON as distinct failure classes."
+        },
+        {
+          "id": "c",
+          "text": "Validate expected response fields and keep raw HTTP/parsing logic out of Flask routes."
+        },
+        {
+          "id": "d",
+          "text": "Pass the full upstream response through blindly and retry 403 responses forever."
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "single_choice",
+      "prompt": "How should RepoExplorer handle paginated GitHub collection responses?",
+      "points": 1,
+      "explanation": "Follow the `Link` header's `next` relation or the documented pagination mechanism, respect stopping conditions and limits, and do not assume the first response contains every item.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assume the first response always contains all items."
+        },
+        {
+          "id": "b",
+          "text": "Follow the `Link` header's `next` relation or documented pagination mechanism with clear stopping rules."
+        },
+        {
+          "id": "c",
+          "text": "Increment the page parameter forever without checking responses or limits."
+        },
+        {
+          "id": "d",
+          "text": "Scrape the GitHub HTML page to find the next page."
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q17",
+      "type": "single_choice",
+      "prompt": "What should tests for RepoExplorer's GitHub client replace with mocks?",
+      "points": 1,
+      "explanation": "Mock the external HTTP boundary while still exercising real parsing, validation, service and persistence logic. Tests must be deterministic and must not depend on GitHub being online or on a rate-limit quota.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The client's parsing, validation and service logic."
+        },
+        {
+          "id": "b",
+          "text": "The external HTTP boundary, while keeping parsing, validation, service and persistence logic real."
+        },
+        {
+          "id": "c",
+          "text": "The assertions and expected status codes."
+        },
+        {
+          "id": "d",
+          "text": "The Flask application factory and test client."
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q18",
+      "type": "single_choice",
+      "prompt": "What is the main purpose of an OpenAPI document for RepoExplorer?",
+      "points": 1,
+      "explanation": "OpenAPI is a machine-readable description of the API contract: paths, operations, parameters, request/response media types and schemas. It supports documentation, client generation and contract testing, but does not guarantee a good design or generate database migrations.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Make SQLAlchemy generate database migrations automatically."
+        },
+        {
+          "id": "b",
+          "text": "Describe endpoints, parameters, responses and schemas as a machine-readable API contract for docs, clients and tests."
+        },
+        {
+          "id": "c",
+          "text": "Guarantee that the implementation has no bugs."
+        },
+        {
+          "id": "d",
+          "text": "Replace GitHub's API documentation for all external endpoints."
         }
       ],
       "answer": "b"
@@ -411,65 +428,67 @@
     {
       "id": "q19",
       "type": "single_choice",
-      "prompt": "Which pytest fixture can temporarily replace an attribute or function?",
+      "prompt": "GitHub returns 404 for an unknown repository, while a separate GitHub call times out. How should RepoExplorer's local API ideally map these cases?",
       "points": 1,
-      "explanation": "monkeypatch safely replaces attributes/environment values during a test.",
+      "explanation": "Map an upstream 404 to a useful local 404, and map a timeout or upstream 5xx outage to a controlled 502/503-style error. Do not pretend the repository is missing when GitHub is unavailable, and do not leak tracebacks.",
       "options": [
         {
           "id": "a",
-          "text": "tmp_path"
+          "text": "Map both cases to 200 with an empty JSON object."
         },
         {
           "id": "b",
-          "text": "caplog"
+          "text": "Map upstream 404 to a local 404, and a timeout or upstream outage to a controlled 502/503-style error rather than a traceback."
         },
         {
           "id": "c",
-          "text": "monkeypatch"
+          "text": "Map both cases to 500 to hide upstream details."
         },
         {
           "id": "d",
-          "text": "capsys"
+          "text": "Delete the repository's local snapshot history when a timeout occurs."
         }
       ],
-      "answer": "c"
+      "answer": "b"
     },
     {
       "id": "q20",
       "type": "short_answer",
-      "prompt": "Name the Requests method commonly used to raise for unsuccessful HTTP status codes.",
+      "prompt": "Which SQLAlchemy `Session` method sends pending SQL to the database within the current transaction without committing it?",
       "points": 1,
-      "explanation": "`raise_for_status()` raises an HTTPError for unsuccessful status codes.",
+      "explanation": "`flush()` sends pending SQL inside the current transaction but does not commit. `commit()` flushes and makes the transaction durable.",
       "accepted_answers": [
-        "raise_for_status",
-        "response.raise_for_status"
+        "flush",
+        "flush()",
+        "session.flush",
+        "session.flush()"
       ]
     },
     {
       "id": "q21",
       "type": "single_choice",
-      "prompt": "Why should a 403 rate-limit handler inspect response headers?",
+      "prompt": "Which structure keeps RepoExplorer's Flask API testable and its responsibilities clean?",
       "points": 1,
-      "explanation": "Rate-limit headers provide remaining quota and reset information; a 403 alone is ambiguous.",
+      "explanation": "Keep routes thin: validate the request, call a service layer, and return JSON. The service composes the GitHub client, business logic and persistence modules, while tests mock only the external HTTP boundary.",
       "options": [
         {
           "id": "a",
-          "text": "Headers may distinguish rate-limit state and reset timing"
+          "text": "Put GitHub HTTP calls, SQLAlchemy queries, validation and JSON formatting all in each route."
         },
         {
           "id": "b",
-          "text": "Headers contain the Python source code"
+          "text": "Keep routes thin, call a service layer that composes the GitHub client and persistence modules, and mock only external HTTP in tests."
         },
         {
           "id": "c",
-          "text": "A 403 always has no body"
+          "text": "Create a new database connection and GitHub session inside every route."
         },
         {
           "id": "d",
-          "text": "Headers automatically retry the request"
+          "text": "Pass the entire GitHub JSON payload through unchanged with no response schema."
         }
       ],
-      "answer": "a"
+      "answer": "b"
     }
   ]
 }

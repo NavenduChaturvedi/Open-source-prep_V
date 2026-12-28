@@ -89,3 +89,46 @@ Submit the resolved `setting.txt`, the merge commit from `git log`, and a short 
 ## Further reading
 - Pro Git, 3.2 Basic Branching and Merging: https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging
 - GitHub Docs — About merge conflicts: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/about-merge-conflicts
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+When two branches contain work that should come together, Git merges their histories. If one branch has commits not present in the other, Git finds a common ancestor (merge base) and compares the two sides. If edits do not overlap, Git can often combine them automatically. If both sides changed the same lines in incompatible ways, Git pauses with a conflict.
+
+A conflict is not Git declaring one contributor wrong. It means the tool cannot infer the intended final text. Conflict markers show the competing versions: `<<<<<<<`, `=======`, and `>>>>>>>`. You must read the surrounding code and decide what the correct combined result should be. Sometimes the answer is one side; often it is a combination or a redesigned change.
+
+After editing, remove all conflict markers, run relevant tests, stage the resolved file and complete the merge. `git status` tells you which paths remain unmerged. Never blindly choose “ours” or “theirs” without understanding the behaviour.
+
+## Worked example: reason before running
+
+Create a conflict intentionally: on branch A, change a sentence to “The tool prints JSON by default.” On branch B, change the same sentence to “The tool prints a table by default.” Merge one branch into the other. The conflict asks you to decide the actual product behaviour. If both formats should be supported, write a sentence that explains the option rather than choosing a side mechanically.
+
+## Guided investigation
+
+Reproduce the conflict in a disposable repository. Inspect `git status`, open the file, resolve it, search for `<<<<<<<` to ensure no markers remain, run the test or validation command, stage the file and finish the merge. Capture the final diff and explain your decision.
+
+## Common mistakes and how to recover
+
+Do not resolve a conflict by deleting markers and keeping random text. Do not commit while unresolved paths remain. Do not assume the conflict is limited to the visible line; inspect the full function or document section and test the result.
+
+## Why this matters in open-source engineering
+
+PRs frequently encounter conflicts when the base branch moves. A contributor who understands merge conflicts can update their branch without damaging the project's intended behaviour.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[Git & GitHub Crash Course — freeCodeCamp](https://www.youtube.com/watch?v=mAFoROnOfHs)** — Watch 45:50–52:13 for merging and conflict resolution. Predict the resulting file before resolving.
+- **[git-merge reference](https://git-scm.com/docs/git-merge)** — Read about fast-forward and three-way merges.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.

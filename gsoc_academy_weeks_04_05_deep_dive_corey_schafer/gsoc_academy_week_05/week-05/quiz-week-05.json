@@ -1,0 +1,473 @@
+{
+  "id": "gsoc-week-05-review",
+  "title": "Week 5 — Practical Python Engineering",
+  "pass_percentage": 70,
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single_choice",
+      "prompt": "What is the main purpose of a Python virtual environment?",
+      "points": 1,
+      "explanation": "A venv isolates packages and provides environment-specific executables; it is not a container or a separate OS.",
+      "options": [
+        {
+          "id": "a",
+          "text": "To install a separate operating system"
+        },
+        {
+          "id": "b",
+          "text": "To isolate a project's installed packages"
+        },
+        {
+          "id": "c",
+          "text": "To encrypt source code"
+        },
+        {
+          "id": "d",
+          "text": "To make Python code run faster"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q02",
+      "type": "single_choice",
+      "prompt": "Which command most reliably installs pytest into the project's .venv on Windows?",
+      "points": 1,
+      "explanation": "Invoking pip through the exact venv interpreter ensures the package is installed into that environment.",
+      "options": [
+        {
+          "id": "a",
+          "text": "pip install pytest"
+        },
+        {
+          "id": "b",
+          "text": "py -m pip install pytest"
+        },
+        {
+          "id": "c",
+          "text": ".\\.venv\\Scripts\\python.exe -m pip install pytest"
+        },
+        {
+          "id": "d",
+          "text": "python install pytest"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q03",
+      "type": "true_false",
+      "prompt": "Activating a virtual environment is mandatory before using its Python interpreter.",
+      "points": 1,
+      "explanation": "Activation is optional; you can invoke the environment's Python executable directly.",
+      "answer": false
+    },
+    {
+      "id": "q04",
+      "type": "single_choice",
+      "prompt": "What does `python -m taskforge` execute when the package is correctly structured?",
+      "points": 1,
+      "explanation": "The -m switch executes the package as a module, using its __main__.py entry point.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The README file"
+        },
+        {
+          "id": "b",
+          "text": "The package's __main__.py"
+        },
+        {
+          "id": "c",
+          "text": "Every module in the package"
+        },
+        {
+          "id": "d",
+          "text": "The test suite"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q05",
+      "type": "multi_choice",
+      "prompt": "Which files or directories are commonly appropriate to ignore in Git for a local Python project?",
+      "points": 1,
+      "explanation": "Generated environments and caches are machine-local/generated artifacts and generally should not be committed.",
+      "options": [
+        {
+          "id": "a",
+          "text": ".venv/"
+        },
+        {
+          "id": "b",
+          "text": "__pycache__/"
+        },
+        {
+          "id": "c",
+          "text": ".pytest_cache/"
+        },
+        {
+          "id": "d",
+          "text": "A source module required by the application"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "q06",
+      "type": "single_choice",
+      "prompt": "What is the best first step when investigating a bug?",
+      "points": 1,
+      "explanation": "A reliable reproduction gives you evidence and a way to verify the fix.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rewrite the whole module"
+        },
+        {
+          "id": "b",
+          "text": "Reproduce the failure reliably"
+        },
+        {
+          "id": "c",
+          "text": "Upgrade every dependency"
+        },
+        {
+          "id": "d",
+          "text": "Delete the failing test"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q07",
+      "type": "single_choice",
+      "prompt": "When reading a Python traceback, where should you usually start?",
+      "points": 1,
+      "explanation": "The final traceback lines usually identify the exception type and message; then trace relevant frames upward.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The exception type and message near the bottom"
+        },
+        {
+          "id": "b",
+          "text": "The first line of the file"
+        },
+        {
+          "id": "c",
+          "text": "The oldest Git commit"
+        },
+        {
+          "id": "d",
+          "text": "The README"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q08",
+      "type": "true_false",
+      "prompt": "A regression test is intended to prevent a previously fixed bug from returning.",
+      "points": 1,
+      "explanation": "A regression test captures the previously failing behaviour and verifies it remains fixed.",
+      "answer": true
+    },
+    {
+      "id": "q09",
+      "type": "single_choice",
+      "prompt": "Which pdb command executes the next line without stepping into a called function?",
+      "points": 1,
+      "explanation": "`n` means next; `s` steps into a function call.",
+      "options": [
+        {
+          "id": "a",
+          "text": "s"
+        },
+        {
+          "id": "b",
+          "text": "n"
+        },
+        {
+          "id": "c",
+          "text": "q"
+        },
+        {
+          "id": "d",
+          "text": "p"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "Which logging level is most appropriate for a recoverable unexpected condition?",
+      "points": 1,
+      "explanation": "WARNING indicates something unexpected or potentially problematic, while execution can continue.",
+      "options": [
+        {
+          "id": "a",
+          "text": "DEBUG"
+        },
+        {
+          "id": "b",
+          "text": "INFO"
+        },
+        {
+          "id": "c",
+          "text": "WARNING"
+        },
+        {
+          "id": "d",
+          "text": "CRITICAL"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q11",
+      "type": "single_choice",
+      "prompt": "What does `logger.exception()` add when called inside an exception handler?",
+      "points": 1,
+      "explanation": "logger.exception logs at ERROR level and includes exception information/traceback.",
+      "options": [
+        {
+          "id": "a",
+          "text": "A CSV export"
+        },
+        {
+          "id": "b",
+          "text": "The current exception traceback"
+        },
+        {
+          "id": "c",
+          "text": "A virtual environment"
+        },
+        {
+          "id": "d",
+          "text": "A pytest fixture"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "prompt": "Diagnostic logs should normally include the full contents of every user's task record.",
+      "points": 1,
+      "explanation": "Logs should be restrained and avoid unnecessary exposure of user data.",
+      "answer": false
+    },
+    {
+      "id": "q13",
+      "type": "single_choice",
+      "prompt": "Which pytest fixture provides a temporary directory unique to a test?",
+      "points": 1,
+      "explanation": "tmp_path supplies a pathlib Path to a temporary directory for the test.",
+      "options": [
+        {
+          "id": "a",
+          "text": "capsys"
+        },
+        {
+          "id": "b",
+          "text": "tmp_path"
+        },
+        {
+          "id": "c",
+          "text": "caplog"
+        },
+        {
+          "id": "d",
+          "text": "monkeypatch"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q14",
+      "type": "single_choice",
+      "prompt": "What does `@pytest.mark.parametrize` help you do?",
+      "points": 1,
+      "explanation": "Parametrisation expresses a shared rule against multiple inputs as separate test cases.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Skip all tests"
+        },
+        {
+          "id": "b",
+          "text": "Run the same test logic with multiple input cases"
+        },
+        {
+          "id": "c",
+          "text": "Install packages"
+        },
+        {
+          "id": "d",
+          "text": "Create a virtual environment"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q15",
+      "type": "single_choice",
+      "prompt": "Which construct asserts that a particular exception is raised?",
+      "points": 1,
+      "explanation": "Use pytest.raises(ExpectedError) as a context manager to assert a specific exception.",
+      "options": [
+        {
+          "id": "a",
+          "text": "assert.error"
+        },
+        {
+          "id": "b",
+          "text": "pytest.raises"
+        },
+        {
+          "id": "c",
+          "text": "pytest.exception"
+        },
+        {
+          "id": "d",
+          "text": "raise.assert"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q16",
+      "type": "multi_choice",
+      "prompt": "Which are built-in pytest fixtures useful for common testing tasks?",
+      "points": 1,
+      "explanation": "tmp_path handles temporary paths, capsys captures output, and caplog inspects log records.",
+      "options": [
+        {
+          "id": "a",
+          "text": "tmp_path"
+        },
+        {
+          "id": "b",
+          "text": "capsys"
+        },
+        {
+          "id": "c",
+          "text": "caplog"
+        },
+        {
+          "id": "d",
+          "text": "pip"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "single_choice",
+      "prompt": "Why should a storage test avoid the real TaskForge data file?",
+      "points": 1,
+      "explanation": "Tests should isolate state. Temporary files prevent accidental damage and improve repeatability.",
+      "options": [
+        {
+          "id": "a",
+          "text": "It makes tests run too quickly"
+        },
+        {
+          "id": "b",
+          "text": "It can contaminate or destroy real user data and makes tests order-dependent"
+        },
+        {
+          "id": "c",
+          "text": "pytest cannot read JSON files"
+        },
+        {
+          "id": "d",
+          "text": "Real files cannot be tested"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q18",
+      "type": "true_false",
+      "prompt": "A test suite with 100% line coverage necessarily proves the application is correct.",
+      "points": 1,
+      "explanation": "Coverage shows execution, not whether assertions verify the right behaviour.",
+      "answer": false
+    },
+    {
+      "id": "q19",
+      "type": "single_choice",
+      "prompt": "Which separation is a sensible default for TaskForge?",
+      "points": 1,
+      "explanation": "Clear responsibilities make the application easier to understand and test.",
+      "options": [
+        {
+          "id": "a",
+          "text": "CLI parses/displays, service enforces rules, storage reads/writes data"
+        },
+        {
+          "id": "b",
+          "text": "Storage parses user-facing arguments and prints menus"
+        },
+        {
+          "id": "c",
+          "text": "Every concern belongs in one giant function"
+        },
+        {
+          "id": "d",
+          "text": "Tests should call only private implementation details"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q20",
+      "type": "single_choice",
+      "prompt": "What should TaskForge do when stored JSON is malformed?",
+      "points": 1,
+      "explanation": "Corrupt user data should not be silently destroyed; report the issue and preserve the file.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Silently overwrite it with an empty list"
+        },
+        {
+          "id": "b",
+          "text": "Ignore the problem and claim success"
+        },
+        {
+          "id": "c",
+          "text": "Handle/report the error deliberately and avoid destroying the original data"
+        },
+        {
+          "id": "d",
+          "text": "Delete the project"
+        }
+      ],
+      "answer": "c"
+    },
+    {
+      "id": "q21",
+      "type": "short_answer",
+      "prompt": "Name the pytest fixture that captures log records.",
+      "points": 1,
+      "explanation": "caplog exposes log records captured during a test.",
+      "accepted_answers": [
+        "caplog"
+      ]
+    }
+  ]
+}

@@ -1,80 +1,70 @@
-# Day 4 — Python and SQLite: A Clean Database Layer
+# Week 7, Day 4 — Relational and NoSQL data models
 
-**Target time:** 90 minutes
+**Session target:** 90 minutes  
+**Goal:** Compare data models by access pattern and consistency needs, not by hype.
 
-## Learning goals
-- Connect Python to SQLite with the standard library.
-- Separate connection/schema setup from application logic.
-- Use parameterised SQL rather than string interpolation.
-- Handle rows and database exceptions predictably.
+## Learning route
 
-## Lecture (20 min)
-### 1. The standard-library driver
-Python includes `sqlite3`; no ORM or external database server is required:
-```python
-import sqlite3
-from pathlib import Path
+- 10 min — Read the concepts and annotate unfamiliar terms.
+- 20 min — Work through the example by hand before running it.
+- 35 min — Complete the practical task and change at least one variable.
+- 15 min — Debug or inspect the result; capture evidence.
+- 10 min — Write the checkpoint answer in your own words.
 
-DB_PATH = Path("data/reposhelf.sqlite3")
+## SQL versus NoSQL is not a popularity contest
 
-def connect():
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(DB_PATH)
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys = ON")
-    return connection
-```
-Use a stable path. Avoid creating a fresh database in whichever working directory the user happened to launch the command from.
+Relational databases organise data into tables with defined relationships and constraints. They are strong when the application needs structured records, joins, referential integrity and multi-row transactions. NoSQL is a broad family of models rather than one database design. It includes document, key-value, wide-column and graph systems. Different models solve different access and scaling problems.
 
-### 2. Parameterise values
-Unsafe:
-```python
-sql = f"SELECT * FROM repositories WHERE language = '{language}'"
-```
-Safe:
-```python
-row = connection.execute(
-    "SELECT * FROM repositories WHERE language = ?",
-    (language,),
-).fetchone()
-```
-Never use f-strings or concatenation to insert user-provided values into SQL. Parameters protect values, not SQL identifiers such as table names; keep identifiers fixed or validate them against an allow-list.
+A document database stores records as documents, commonly JSON-like structures. Fields may vary between documents, though schema validation can still be applied. A key-value store maps keys to values and is useful for direct lookup, caching, counters and short-lived state. Column-family/wide-column stores organise data around partition and clustering keys for large distributed workloads. Graph databases represent entities as nodes and relationships as edges, making relationship traversal central to the model. Time-series databases organise timestamped measurements for efficient ingestion and analysis.
 
-### 3. Keep responsibilities clear
-A sensible small structure:
-```text
-reposhelf/
-  __init__.py
-  db.py          # connection and schema initialisation
-  repository.py  # data access functions
-  importer.py    # input validation and import
-  cli.py         # argparse commands
-schema.sql
-tests/
-```
-Avoid a giant file where parsing, SQL, command-line output and business rules are tangled together.
+## Model from access patterns
 
-### 4. Return useful data
-Use `sqlite3.Row` or convert results into ordinary dictionaries at a clear boundary. Do not let raw connection objects leak throughout the whole program.
+Suppose RepoExplorer stores repository metadata, time-stamped snapshots, user bookmarks and activity events. A relational model is a natural fit for repository identity, users, bookmarks and foreign-key relationships. A document store could be useful if you need to archive heterogeneous external API payloads that evolve over time. A key-value cache could hold a short-lived response keyed by repository identity. A time-series database might make sense if the product grows into high-volume metrics analysis. A graph database could be useful for exploring dependency or contributor relationships.
 
-## Guided work (40 min)
-Implement:
-- `connect(db_path)`
-- `initialise_database(connection)`
-- `get_repository(connection, full_name)`
-- `list_repositories(connection, language=None, min_stars=0, limit=20)`
+That does not mean you should use five databases. Each additional system brings operational complexity, backups, monitoring, security, deployment and data consistency problems. A single well-chosen relational database is often the best starting point.
 
-All user-controlled values must be bound parameters. Validate limits and star thresholds before querying.
+## Denormalisation and embedding
 
-## Independent exercise (20 min)
-Write one additional query function for language statistics. Keep SQL readable and return predictable data structures.
+Relational design often separates entities to reduce duplication and enforce relationships. Document design often embeds data that is read together, or references related documents when data is large, shared or frequently updated independently. Neither strategy is universally superior. Embedding can make reads simpler but creates duplication and update anomalies. Referencing can reduce duplication but requires additional reads or joins performed by application logic.
 
-## Exit check (10 min)
-Explain why parameter placeholders are not a way to parameterise a table name. What does `row_factory` change? Why should the DB path be deliberate?
+## Row versus column orientation
 
-## Evidence
-Commit the database module and a short example script that initialises a temporary database and runs a query.
+Row-oriented storage is convenient when an application reads or updates complete records. Column-oriented storage can be efficient for analytical queries that scan a few columns across many rows. The physical layout influences compression, IO and query patterns. Do not confuse a column-oriented analytical store with a relational schema's logical columns.
 
-## References
-- Python sqlite3 documentation: https://docs.python.org/3/library/sqlite3.html
-- Python DB-API overview: https://peps.python.org/pep-0249/
+## Decision exercise
+
+Choose a primary data model for each workload and justify it: (1) banking transfers with strict multi-record consistency; (2) user session cache with short TTL; (3) flexible product catalogue; (4) social graph recommendations; (5) billions of timestamped sensor readings. There can be multiple reasonable answers, but you must name the access pattern and trade-off.
+
+**Checkpoint:** explain why “NoSQL scales better” is an incomplete statement and why schema flexibility does not mean no data modelling.
+
+## Assigned lecture and learning resources
+
+- [MongoDB — Data Modeling](https://www.mongodb.com/docs/manual/data-modeling/) — Document modelling and access-pattern thinking.
+- [Redis — Keys and Values](https://redis.io/docs/latest/develop/use/keyspace/) — Key-value data and Redis data types.
+- [PostgreSQL — Transactions](https://www.postgresql.org/docs/current/tutorial-transactions.html) — Relational transaction semantics for comparison.
+
+## Evidence to submit
+
+- A working code sample, query, diagram or written analysis appropriate to this lesson.
+- One screenshot or copied terminal/query-plan output showing what was actually tested.
+- A short explanation of one bug, misconception or trade-off discovered.
+
+## Reflection
+
+1. What did you understand before the lesson that you would now explain differently?
+2. What did you test rather than merely assume?
+3. What question remains unanswered?
+
+
+## Practical lab — make a data-model decision
+
+Do not install three database products just to say you have tried NoSQL. Use RepoExplorer's real access patterns and compare models on paper and with small executable examples.
+
+1. List the application's read/write patterns: current repository summary, historical snapshots, lookup by full name, list history by time range.
+2. Keep the canonical implementation relational in SQLite. Identify which constraints and relationships it enforces.
+3. Create a JSON document representing one repository plus a bounded set of recent snapshots. Write a Python function that reads the same fields from that document.
+4. Model a cache entry as a key-value pair (`repo:<owner>/<name>` → serialized summary) and define invalidation rules.
+5. Compare the models for update complexity, duplication, query flexibility, consistency and operational burden.
+6. Write a one-page decision record explaining why the relational store remains the source of truth and where a document or key-value store might help later.
+
+**Deliverable:** access-pattern table, JSON example, cache-key design and a reasoned architecture decision. No database fanboyism: choose based on workload.

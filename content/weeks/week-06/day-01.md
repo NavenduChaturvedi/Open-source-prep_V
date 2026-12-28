@@ -1,85 +1,96 @@
-# Day 1 — HTTP: the request/response model
+# Week 6, Day 1 — From SQL tables to Python objects
 
-## Today’s target
-Understand what actually happens when a program asks a server for information.
+**Session target:** 90 minutes  
+**Goal:** Understand SQLAlchemy as a database toolkit and ORM, not magic that makes SQL disappear.
 
-## Lecture (45 min)
+## Learning route
 
-### 1. Client and server
-A client initiates a request. A server receives it, performs work, and returns a response. A browser is one kind of client; a Python script can be another.
+- 10 min — Read the concepts and annotate unfamiliar terms.
+- 20 min — Work through the example by hand before running it.
+- 35 min — Complete the practical task and change at least one variable.
+- 15 min — Debug or inspect the result; capture evidence.
+- 10 min — Write the checkpoint answer in your own words.
 
-For an API request, the client typically sends:
-- method: what kind of operation is requested;
-- URL: server and resource path;
-- headers: metadata about the request;
-- query parameters: filters or options;
-- optional body: data sent to the server.
+## The problem SQLAlchemy solves
 
-The server responds with:
-- status code;
-- response headers;
-- optional response body.
+A relational database stores rows and columns. Python code naturally works with objects, dictionaries and functions. Without a mapping layer, every feature repeatedly converts between rows and Python values, assembles SQL strings, maps returned columns, and handles connection lifetimes. SQLAlchemy provides a consistent toolkit for those jobs.
 
-### 2. Anatomy of a request
-Example:
+There are two related layers. **SQLAlchemy Core** gives you explicit SQL construction, connections and results. **SQLAlchemy ORM** adds mapped Python classes and a unit-of-work system that tracks object changes. The ORM is built on Core; it does not replace the relational model. You still need to understand tables, keys, joins, constraints and transactions.
 
-```http
-GET /search/repositories?q=language:python HTTP/1.1
-Host: api.github.com
-Accept: application/vnd.github+json
-User-Agent: gh-explorer/1.0
+Think about a repository catalogue. A `Repository` row might contain `id`, `owner`, `name`, `description`, `stars` and `updated_at`. A mapped `Repository` Python object represents one row. A model class describes the table; an instance represents one record.
+
+```python
+from sqlalchemy import create_engine, String, Integer
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
+
+class Base(DeclarativeBase):
+    pass
+
+class Repository(Base):
+    __tablename__ = "repositories"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner: Mapped[str] = mapped_column(String(100))
+    name: Mapped[str] = mapped_column(String(100))
+    stars: Mapped[int] = mapped_column(Integer, default=0)
+
+engine = create_engine("sqlite:///repodb.sqlite", echo=True)
+Base.metadata.create_all(engine)
+
+with Session(engine) as session:
+    repo = Repository(owner="octocat", name="Hello-World", stars=42)
+    session.add(repo)
+    session.commit()
 ```
 
-The method is GET. The path identifies the endpoint. The query string supplies search criteria. Headers communicate preferences and client identity.
+The `Engine` is the long-lived connection factory and pool manager. A `Session` is a unit of work through which objects are queried and changes are coordinated. `add()` stages an object; `commit()` flushes pending SQL and commits the transaction. The primary key is normally populated after insertion. `echo=True` is useful while learning because it reveals the SQL generated behind the Python calls. Turn it off for normal operation.
 
-### 3. Common methods
-- `GET`: retrieve a representation; should not change server state.
-- `POST`: submit data or request creation/action.
-- `PUT`: replace a resource representation.
-- `PATCH`: partially modify a resource.
-- `DELETE`: request removal.
+## What the ORM does not do
 
-Do not infer that a method is safe just from what a UI button says. Understand the API contract.
+It does not make bad data models good. It does not mean every query is efficient. It does not remove transaction boundaries. It does not guarantee that a schema change is applied to an existing database. And it does not make untrusted input safe if you bypass parameter binding and build SQL strings yourself.
 
-### 4. Status codes
-Useful groups:
-- `2xx`: request succeeded.
-- `3xx`: redirection.
-- `4xx`: client/request-side problem, such as missing resource, bad input or authentication failure.
-- `5xx`: server-side failure.
+## A useful mental trace
 
-Examples: `200 OK`, `201 Created`, `204 No Content`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `429 Too Many Requests`, `500 Internal Server Error`, `503 Service Unavailable`.
+When code adds a `Repository`, SQLAlchemy tracks the object in the session. At flush/commit, it emits an `INSERT`. The database enforces constraints and stores the row. The ORM then synchronizes generated values, such as an integer primary key, back onto the Python object. On a later query, SQL is emitted and rows are materialized as mapped objects.
 
-A status code is not the whole story: inspect response headers and body too.
+## Guided investigation
 
-### 5. Headers and content types
-`Content-Type` describes the representation in the body. `Accept` tells the server what response representation the client prefers. APIs commonly use JSON, but do not assume every response is valid JSON.
+1. Run the example with `echo=True`. Read the `CREATE TABLE` and `INSERT` statements.
+2. Remove `session.commit()` and close the session. Reopen a new session and check whether the row exists. Explain why it does not.
+3. Change `stars` to `String` in the model, but do not recreate the database. Observe why `create_all()` is not a schema migration.
+4. Replace the ORM insert with a Core `insert()` statement after reading the Unified Tutorial. Compare what each layer gives you.
 
-### 6. HTTPS
-HTTPS protects HTTP traffic in transit using TLS. It helps provide confidentiality and server authentication. It does not prove that an API's data is correct or that your application handles it safely.
+**Checkpoint:** explain Engine, Session, mapped class, instance, table, row, flush and commit without saying “SQLAlchemy just saves it.”
 
-## Guided practice (20 min)
-Use browser developer tools or a safe public API documentation example to identify:
-1. method;
-2. URL path;
-3. query parameters;
-4. request headers;
-5. response status;
-6. response headers;
-7. response body.
+## Assigned lecture and learning resources
 
-Do not send credentials or private data during this exercise.
+- [Corey Schafer — Flask database with Flask-SQLAlchemy](https://www.youtube.com/watch?v=cYWiDiIUxQc) — A practical ORM walkthrough. It is older and uses earlier SQLAlchemy patterns in places; use it for the mental model, then follow current SQLAlchemy 2.x docs for syntax.
+- [SQLAlchemy 2.0 ORM Quick Start](https://docs.sqlalchemy.org/en/20/orm/quickstart.html) — Current model, engine, session, insert and select examples.
+- [SQLAlchemy Unified Tutorial](https://docs.sqlalchemy.org/en/20/tutorial/) — The deeper reference for Core and ORM.
 
-## Independent exercise (15 min)
-For each scenario, choose a likely method and explain why:
-- search public repositories;
-- retrieve one repository;
-- create an issue;
-- edit an issue title;
-- delete a test resource in an API designed for that purpose.
+## Evidence to submit
 
-## Review / evidence (10 min)
-Draw or describe one complete request/response exchange and define each part.
+- A working code sample, query, diagram or written analysis appropriate to this lesson.
+- One screenshot or copied terminal/query-plan output showing what was actually tested.
+- A short explanation of one bug, misconception or trade-off discovered.
 
-## Exit check
-What is the difference between a request header and a query parameter?
+## Reflection
+
+1. What did you understand before the lesson that you would now explain differently?
+2. What did you test rather than merely assume?
+3. What question remains unanswered?
+
+
+## Practical build — map an existing schema into Python
+
+**Do not spend this session relearning what a table, row, primary key or SELECT statement is.** Treat those as known. The engineering question is how to make a Python application work with an existing relational database without scattering SQL throughout the codebase.
+
+1. Create a fresh `repoexplorer` project and a virtual environment. Install `sqlalchemy`.
+2. Create `database.py` with an SQLite engine and a `Session` factory. Keep connection setup out of your route handlers.
+3. Define a `Repository` model with `id`, `owner`, `name`, `full_name`, `stars`, `forks`, `open_issues`, `default_branch`, `html_url` and `updated_at`.
+4. Create the table, insert two sample repositories, query them back, and print the values.
+5. Turn on SQL statement logging temporarily. Compare the Python operation with the SQL that SQLAlchemy emits.
+6. Write one test that proves a repository can be inserted and retrieved.
+
+**Deliverable:** a runnable project, one model, one database setup module, one test, and a short note mapping each Python attribute to its database column. The point is not to memorise ORM vocabulary; it is to understand the code path from Python object to SQL statement to stored row.
+
+**Debugging challenge:** deliberately misspell a mapped column, then diagnose the error from the traceback. Restore it and explain why the ORM cannot infer your intended field name.

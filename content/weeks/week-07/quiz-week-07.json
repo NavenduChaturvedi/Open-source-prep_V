@@ -1,420 +1,378 @@
 {
   "id": "gsoc-week-07-review",
-  "title": "Week 7 — Databases, SQL and Python Integration",
+  "title": "Week 7 — Backend Systems",
   "pass_percentage": 70,
   "questions": [
     {
       "id": "w07-q01",
       "type": "single_choice",
-      "prompt": "Which constraint is best suited to ensuring each repository's full_name appears only once?",
+      "prompt": "Which pair correctly distinguishes latency from throughput?",
       "points": 1,
-      "explanation": "UNIQUE prevents duplicate values in the constrained column or column set.",
+      "explanation": "Latency is how long one operation takes; throughput is how much work or data completes per unit of time. A system can have high aggregate throughput while an individual request is slow.",
       "options": [
         {
           "id": "a",
-          "text": "CHECK"
+          "text": "Latency is how long one operation takes; throughput is how much work completes per unit of time."
         },
         {
           "id": "b",
-          "text": "UNIQUE"
+          "text": "Latency is data capacity; throughput is durability."
         },
         {
           "id": "c",
-          "text": "DEFAULT"
+          "text": "Latency is the number of rows stored; throughput is the number of tables."
         },
         {
           "id": "d",
-          "text": "NOT NULL"
+          "text": "Latency and throughput always measure the same property."
         }
       ],
-      "answer": "b"
+      "answer": "a"
     },
     {
       "id": "w07-q02",
-      "type": "single_choice",
-      "prompt": "What is the purpose of a foreign key?",
+      "type": "true_false",
+      "prompt": "Updating an in-memory Python object and committing a database transaction provide the same durability guarantee if the process crashes immediately afterward.",
       "points": 1,
-      "explanation": "A foreign key enforces referential integrity between related tables.",
-      "options": [
-        {
-          "id": "a",
-          "text": "Sort rows automatically"
-        },
-        {
-          "id": "b",
-          "text": "Link and constrain references between tables"
-        },
-        {
-          "id": "c",
-          "text": "Encrypt a column"
-        },
-        {
-          "id": "d",
-          "text": "Speed up every query"
-        }
-      ],
-      "answer": "b"
+      "explanation": "False. An in-memory object is lost when the process ends. A successful commit is intended to provide durability according to the database engine's guarantees; that is why transaction and storage behaviour matter.",
+      "answer": false
     },
     {
       "id": "w07-q03",
-      "type": "single_choice",
-      "prompt": "A repository can have many topics, and a topic can belong to many repositories. Which design is appropriate?",
+      "type": "multi_choice",
+      "prompt": "Which practices make a RepoExplorer benchmark report more trustworthy?",
       "points": 1,
-      "explanation": "A junction table models many-to-many relationships and can prevent duplicate links with a composite key.",
+      "explanation": "Trustworthy benchmarks keep dataset and query conditions comparable, repeat trials and report median time with dataset size and runtime context, and include both successful and unsuccessful lookups. Reporting only the fastest single run hides noise and is misleading.",
       "options": [
         {
           "id": "a",
-          "text": "One comma-separated text column only"
+          "text": "Keep the dataset and query identical between the strategies being compared."
         },
         {
           "id": "b",
-          "text": "A junction table connecting repository and topic keys"
+          "text": "Run multiple trials and report the median along with dataset size, repetitions and runtime/hardware context."
         },
         {
           "id": "c",
-          "text": "Duplicate the repository row for each topic"
+          "text": "Test both successful and unsuccessful lookups using the same target values across strategies."
         },
         {
           "id": "d",
-          "text": "Store topics in the primary key"
+          "text": "Report only the single fastest run and hide slower results."
         }
       ],
-      "answer": "b"
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ]
     },
     {
       "id": "w07-q04",
       "type": "single_choice",
-      "prompt": "Which clause filters groups after aggregation?",
+      "prompt": "Why can't binary search be applied directly to an arbitrary unsorted Python list?",
       "points": 1,
-      "explanation": "HAVING filters grouped results after aggregate calculations.",
+      "explanation": "Binary search decides which half to discard by comparing the target with the middle value under a known ordering. Without data sorted by that same comparison rule, discarding a half is invalid.",
       "options": [
         {
           "id": "a",
-          "text": "WHERE"
+          "text": "Binary search only works on strings."
         },
         {
           "id": "b",
-          "text": "ORDER BY"
+          "text": "Binary search relies on sorted ordering to discard half the interval; without that ordering its comparison rule is invalid."
         },
         {
           "id": "c",
-          "text": "HAVING"
+          "text": "Binary search is O(n^2) unless the list is empty."
         },
         {
           "id": "d",
-          "text": "LIMIT"
+          "text": "Python lists cannot be indexed by position."
         }
       ],
-      "answer": "c"
+      "answer": "b"
     },
     {
       "id": "w07-q05",
       "type": "single_choice",
-      "prompt": "What does COUNT(language) do when language is NULL?",
+      "prompt": "Which statement best describes dictionary lookup by key?",
       "points": 1,
-      "explanation": "COUNT(column) counts non-NULL values; COUNT(*) counts rows.",
+      "explanation": "Dictionary lookup is expected O(1) on average under normal hash-table assumptions, but collisions and resizing exist and it requires extra memory. It is not a mathematical guarantee that every lookup takes constant time.",
       "options": [
         {
           "id": "a",
-          "text": "Counts it"
+          "text": "It is guaranteed O(1) for every possible key distribution with no memory cost."
         },
         {
           "id": "b",
-          "text": "Ignores that row"
+          "text": "It is expected O(1) on average under normal hash-table assumptions, with extra memory and possible collisions."
         },
         {
           "id": "c",
-          "text": "Throws an error"
+          "text": "It is always O(n) because it scans each element."
         },
         {
           "id": "d",
-          "text": "Converts it to zero"
+          "text": "It only works when all keys are integers."
         }
       ],
       "answer": "b"
     },
     {
       "id": "w07-q06",
-      "type": "single_choice",
-      "prompt": "Which expression correctly finds rows with no language value?",
+      "type": "true_false",
+      "prompt": "A binary search tree always provides O(log n) search time regardless of how unbalanced it becomes.",
       "points": 1,
-      "explanation": "SQL uses IS NULL for null checks.",
-      "options": [
-        {
-          "id": "a",
-          "text": "language = NULL"
-        },
-        {
-          "id": "b",
-          "text": "language == NULL"
-        },
-        {
-          "id": "c",
-          "text": "language IS NULL"
-        },
-        {
-          "id": "d",
-          "text": "language != NULL"
-        }
-      ],
-      "answer": "c"
+      "explanation": "False. A badly unbalanced binary search tree can degenerate to O(n) search. Balanced or self-balancing trees maintain height constraints to avoid that worst shape.",
+      "answer": false
     },
     {
       "id": "w07-q07",
       "type": "single_choice",
-      "prompt": "What does a LEFT JOIN preserve?",
+      "prompt": "What does SQLite's `EXPLAIN QUERY PLAN` show?",
       "points": 1,
-      "explanation": "A left join preserves all left-side rows even when no right-side match exists.",
+      "explanation": "It reports SQLite's chosen high-level strategy, such as a table SCAN or an index SEARCH. It is evidence about plan shape, not a direct wall-clock timing or a guarantee that every dataset will run faster.",
       "options": [
         {
           "id": "a",
-          "text": "Only rows with matches on both sides"
+          "text": "A Python traceback for SQLAlchemy models."
         },
         {
           "id": "b",
-          "text": "All rows from the left side, matched right rows where available"
+          "text": "SQLite's chosen high-level query strategy, such as scans and index searches."
         },
         {
           "id": "c",
-          "text": "Only right-side rows"
+          "text": "The exact wall-clock runtime of a query in milliseconds."
         },
         {
           "id": "d",
-          "text": "Only duplicate rows"
+          "text": "A list of indexes that SQLite automatically recommends creating."
         }
       ],
       "answer": "b"
     },
     {
       "id": "w07-q08",
-      "type": "single_choice",
-      "prompt": "What is the main purpose of a transaction during batch import?",
+      "type": "multi_choice",
+      "prompt": "Which statements about indexes are accurate for RepoExplorer's snapshot queries?",
       "points": 1,
-      "explanation": "Atomicity means the batch commits as a unit or rolls back on failure.",
+      "explanation": "B-tree indexes support equality and ordered range lookups, while hash indexes are primarily equality-oriented. Composite index column order matters because the index is ordered from its leading key. Indexes can speed suitable reads but consume storage and add write maintenance cost; they do not guarantee every query becomes faster.",
       "options": [
         {
           "id": "a",
-          "text": "Make SQL shorter"
+          "text": "B-tree indexes support equality and ordered range lookups; hash indexes are primarily equality-oriented."
         },
         {
           "id": "b",
-          "text": "Make the batch atomic"
+          "text": "For a composite index `(repository_id, captured_at)`, column order matters and it is not equivalent to `(captured_at, repository_id)`."
         },
         {
           "id": "c",
-          "text": "Create indexes automatically"
+          "text": "An index can speed suitable reads but adds storage and write maintenance cost."
         },
         {
           "id": "d",
-          "text": "Convert JSON to SQL"
+          "text": "Adding an index guarantees SQLite will use it and every query will become faster."
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "w07-q09",
+      "type": "single_choice",
+      "prompt": "For a query `WHERE repository_id = ? ORDER BY captured_at DESC`, which composite index order matches the access pattern?",
+      "points": 1,
+      "explanation": "A composite index is ordered from its first column. `(repository_id, captured_at)` supports filtering by the repository and then ordering or ranging by its snapshots' timestamps.",
+      "options": [
+        {
+          "id": "a",
+          "text": "`(captured_at, repository_id)`"
+        },
+        {
+          "id": "b",
+          "text": "`(repository_id, captured_at)`"
+        },
+        {
+          "id": "c",
+          "text": "`(stars, repository_id)`"
+        },
+        {
+          "id": "d",
+          "text": "No index can help an ordered lookup on snapshots."
         }
       ],
       "answer": "b"
     },
     {
-      "id": "w07-q09",
-      "type": "single_choice",
-      "prompt": "What should happen when an exception escapes a transaction-managed import?",
-      "points": 1,
-      "explanation": "A failed batch should not leave partial changes; transaction handling should roll back.",
-      "options": [
-        {
-          "id": "a",
-          "text": "Commit the partial batch"
-        },
-        {
-          "id": "b",
-          "text": "Ignore it"
-        },
-        {
-          "id": "c",
-          "text": "Roll back the transaction"
-        },
-        {
-          "id": "d",
-          "text": "Delete the database file"
-        }
-      ],
-      "answer": "c"
-    },
-    {
       "id": "w07-q10",
       "type": "single_choice",
-      "prompt": "Which is the safe way to pass a user-provided language value to sqlite3?",
+      "prompt": "Which workload is the strongest fit for a relational database with constraints, joins and multi-row transactions?",
       "points": 1,
-      "explanation": "Bind values separately using DB-API parameters.",
+      "explanation": "Banking transfers need structured records, strict business rules and atomic multi-row changes, which relational databases handle well. Session caches, high-volume time-series ingestion and static blobs often fit key-value, time-series or object storage better.",
       "options": [
         {
           "id": "a",
-          "text": "f-string SQL interpolation"
+          "text": "A short-lived user session cache with TTL expiry."
         },
         {
           "id": "b",
-          "text": "String concatenation"
+          "text": "Banking transfers that must debit and credit atomically while preserving rules and relationships."
         },
         {
           "id": "c",
-          "text": "A ? placeholder with a parameter tuple"
+          "text": "An append-only stream of billions of sensor readings."
         },
         {
           "id": "d",
-          "text": "eval()"
+          "text": "Static image files served directly from object storage."
         }
       ],
-      "answer": "c"
+      "answer": "b"
     },
     {
       "id": "w07-q11",
       "type": "single_choice",
-      "prompt": "Can a ? parameter placeholder be used for a table name?",
+      "prompt": "In the RepoExplorer architecture from the lessons, what is a sensible role for a key-value cache alongside the relational database?",
       "points": 1,
-      "explanation": "SQL parameters represent values. Dynamic identifiers require fixed choices or a strict allow-list.",
+      "explanation": "A key-value cache can hold short-lived serialized repository summaries keyed by repository identity, with explicit invalidation rules. The relational store remains the source of truth for repository history, constraints and relationships.",
       "options": [
         {
           "id": "a",
-          "text": "Yes, for all SQL tokens"
+          "text": "Make the cache the only source of truth and delete the relational database."
         },
         {
           "id": "b",
-          "text": "No, parameters bind values, not identifiers"
+          "text": "Cache short-lived serialized repository summaries keyed by repository identity, with explicit invalidation rules, while the relational store remains authoritative."
         },
         {
           "id": "c",
-          "text": "Only in SELECT"
+          "text": "Store foreign-key constraints inside the cache instead of the database."
         },
         {
           "id": "d",
-          "text": "Only in SQLite memory databases"
+          "text": "Replace automated tests with cache entries."
         }
       ],
       "answer": "b"
     },
     {
       "id": "w07-q12",
-      "type": "single_choice",
-      "prompt": "What is a likely trade-off of adding an index?",
+      "type": "true_false",
+      "prompt": "Choosing a document database makes data modelling unnecessary because document schemas are flexible.",
       "points": 1,
-      "explanation": "Indexes have maintenance and storage costs and help only suitable access patterns.",
-      "options": [
-        {
-          "id": "a",
-          "text": "Reads and writes are always faster"
-        },
-        {
-          "id": "b",
-          "text": "It can speed reads but adds storage and write overhead"
-        },
-        {
-          "id": "c",
-          "text": "It removes the need for constraints"
-        },
-        {
-          "id": "d",
-          "text": "It guarantees constant-time queries"
-        }
-      ],
-      "answer": "b"
+      "explanation": "False. Flexible documents still require decisions about access patterns, validation, embedding versus referencing, duplication and update anomalies. 'NoSQL scales better' is also incomplete without naming the workload and trade-offs.",
+      "answer": false
     },
     {
       "id": "w07-q13",
       "type": "single_choice",
-      "prompt": "What does EXPLAIN QUERY PLAN help you inspect?",
+      "prompt": "A refresh updates the repository summary and inserts a snapshot inside one transaction. An exception occurs after the update but before the snapshot insert. What should happen?",
       "points": 1,
-      "explanation": "It reports the high-level strategy SQLite plans to use for a query.",
+      "explanation": "Roll back the transaction so neither uncommitted change persists. The update and snapshot form one logical save operation and must not leave a half-written state.",
       "options": [
         {
           "id": "a",
-          "text": "Python syntax errors"
+          "text": "Commit the partial update because the repository row is valid."
         },
         {
           "id": "b",
-          "text": "SQLite's chosen query strategy"
+          "text": "Roll back the transaction so neither uncommitted change persists."
         },
         {
           "id": "c",
-          "text": "CSV encoding"
+          "text": "Insert a fake snapshot with zero stars and commit everything."
         },
         {
           "id": "d",
-          "text": "Git branches"
+          "text": "Drop the snapshots table and continue."
         }
       ],
       "answer": "b"
     },
     {
       "id": "w07-q14",
-      "type": "single_choice",
-      "prompt": "What is an upsert?",
+      "type": "multi_choice",
+      "prompt": "Which statements about replication, backups and scaling are accurate?",
       "points": 1,
-      "explanation": "Upsert combines insert with conflict-handling update behaviour.",
+      "explanation": "Replication copies data across nodes but does not replace backups because a mistake can replicate too. Backups are recoverable copies/history and should be test-restored. Asynchronous replicas may lag; eventual consistency means convergence, not guaranteed immediate freshness or data loss. Adding app servers also does not automatically remove a single database's write bottleneck.",
       "options": [
         {
           "id": "a",
-          "text": "A query that only sorts rows"
+          "text": "Replication copies data to other nodes but does not replace backups because a mistaken deletion can replicate too."
         },
         {
           "id": "b",
-          "text": "Insert or update when a uniqueness conflict occurs"
+          "text": "A backup is a recoverable point-in-time copy or history, and restoration should be tested rather than assumed."
         },
         {
           "id": "c",
-          "text": "A transaction rollback"
+          "text": "Asynchronous replication may let a lagging replica return older data; eventual consistency means replicas converge, not immediate freshness or data loss."
         },
         {
           "id": "d",
-          "text": "A type of join"
+          "text": "Adding more application servers automatically removes a write bottleneck on a single database."
         }
       ],
-      "answer": "b"
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ]
     },
     {
       "id": "w07-q15",
       "type": "single_choice",
-      "prompt": "Why validate JSON after parsing it?",
+      "prompt": "Refresh saves a repository row and appends a snapshot. Two fetches for the same new repository arrive close together. Which database mechanism most directly protects against duplicate repository parent rows while still allowing snapshots to be appended?",
       "points": 1,
-      "explanation": "Parsing checks syntax; application validation checks shape, types and semantic constraints.",
+      "explanation": "A UNIQUE constraint on the repository's natural key, combined with transaction/conflict handling such as an upsert, prevents duplicate parent rows even under concurrent refreshes. Whether duplicate snapshots are allowed is a separate explicit policy.",
       "options": [
         {
           "id": "a",
-          "text": "JSON parsing checks business rules"
+          "text": "A UNIQUE constraint on the repository natural key combined with transactional insert-or-update handling."
         },
         {
           "id": "b",
-          "text": "Valid JSON may still have missing fields or invalid types"
+          "text": "An index on the snapshot `stars` column only."
         },
         {
           "id": "c",
-          "text": "Validation encrypts the file"
+          "text": "A Python dictionary kept in one process only."
         },
         {
           "id": "d",
-          "text": "SQLite cannot read JSON"
+          "text": "Deleting all snapshots after every fetch."
         }
       ],
-      "answer": "b"
+      "answer": "a"
     },
     {
       "id": "w07-q16",
       "type": "single_choice",
-      "prompt": "Why use Python's csv module instead of joining fields with commas?",
+      "prompt": "What is the primary defence against SQL injection in RepoExplorer's database access?",
       "points": 1,
-      "explanation": "CSV fields can contain commas, quotes and newlines; the module handles escaping rules.",
+      "explanation": "Keep SQL structure fixed and bind user values separately using parameterized queries or SQLAlchemy expressions so input is always treated as data. Input validation helps correctness but is not a substitute for parameterization, and hand-escaping is error-prone.",
       "options": [
         {
           "id": "a",
-          "text": "It is always faster"
+          "text": "Manually stripping quote characters from user input."
         },
         {
           "id": "b",
-          "text": "It handles quoting, commas and embedded newlines correctly"
+          "text": "Keeping SQL structure fixed and binding user values as parameters so input is treated as data."
         },
         {
           "id": "c",
-          "text": "It automatically creates a database"
+          "text": "Disabling HTTPS for database-backed routes."
         },
         {
           "id": "d",
-          "text": "It removes nulls"
+          "text": "Returning raw SQL errors to clients so they can diagnose failures."
         }
       ],
       "answer": "b"
@@ -422,132 +380,125 @@
     {
       "id": "w07-q17",
       "type": "single_choice",
-      "prompt": "What does idempotent import mean in RepoShelf?",
+      "prompt": "A search endpoint lets users choose a sort order. How should it handle the `sort` parameter safely?",
       "points": 1,
-      "explanation": "A repeat import should not create duplicates or unexpected state changes.",
+      "explanation": "Map allowed values to a small allow-list of application-owned column expressions and directions. Parameters bind values, not SQL identifiers such as column names, so arbitrary user text must never be interpolated into `ORDER BY`.",
       "options": [
         {
           "id": "a",
-          "text": "Each run creates duplicate rows"
+          "text": "Interpolate the raw query parameter directly into `ORDER BY`."
         },
         {
           "id": "b",
-          "text": "Repeating the import produces the same intended database state"
+          "text": "Map allowed values to a small allow-list of application-owned column expressions and directions."
         },
         {
           "id": "c",
-          "text": "The import can only run once"
+          "text": "Bind the column name with a `?` placeholder because parameters work for identifiers too."
         },
         {
           "id": "d",
-          "text": "The import never updates records"
+          "text": "Execute `eval(sort)` inside SQLite."
         }
       ],
       "answer": "b"
     },
     {
       "id": "w07-q18",
-      "type": "single_choice",
-      "prompt": "Why should database tests use a temporary database?",
+      "type": "multi_choice",
+      "prompt": "Which security practices should be part of RepoExplorer's implementation and review?",
       "points": 1,
-      "explanation": "Temporary databases keep tests isolated and repeatable.",
+      "explanation": "Keep credentials in environment or secret configuration outside Git, validate input and return controlled errors without stack traces or SQL details, and keep TLS certificate verification enabled. Never log Authorization headers, passwords or private tokens.",
       "options": [
         {
           "id": "a",
-          "text": "It makes SQL more secure"
+          "text": "Keep tokens and database credentials in environment or secret configuration and never commit `.env` or secrets."
         },
         {
           "id": "b",
-          "text": "It isolates tests from personal/development data"
+          "text": "Validate input and return controlled 400/404/5xx errors without stack traces, SQL statements or internal file paths."
         },
         {
           "id": "c",
-          "text": "It avoids writing assertions"
+          "text": "Keep TLS certificate verification enabled for outbound HTTPS calls instead of setting `verify=False`."
         },
         {
           "id": "d",
-          "text": "It requires no schema"
+          "text": "Log full Authorization headers, passwords and private tokens for easier debugging."
         }
       ],
-      "answer": "b"
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ]
     },
     {
       "id": "w07-q19",
       "type": "single_choice",
-      "prompt": "Which test best verifies atomic batch import?",
+      "prompt": "A GitHub request for a repository fails with a timeout. What should RepoExplorer's save/refresh flow do?",
       "points": 1,
-      "explanation": "A mid-batch failure followed by an unchanged database demonstrates rollback.",
+      "explanation": "Treat the timeout as an upstream failure: do not create a fake snapshot with zero stars or report success, leave historical data unchanged, and return a controlled error. A repository with zero stars is different from a failed API request.",
       "options": [
         {
           "id": "a",
-          "text": "Check a function's name"
+          "text": "Create a snapshot with `stars = 0` and commit it as if GitHub returned zero stars."
         },
         {
           "id": "b",
-          "text": "Force a failure midway and assert no batch rows remain"
+          "text": "Treat it as an upstream failure, write no fake snapshot or successful state change, and return a controlled error."
         },
         {
           "id": "c",
-          "text": "Check the README length"
+          "text": "Delete the repository's entire snapshot history."
         },
         {
           "id": "d",
-          "text": "Run a live GitHub search"
+          "text": "Return HTTP 200 with an empty repository object."
         }
       ],
       "answer": "b"
     },
     {
       "id": "w07-q20",
-      "type": "single_choice",
-      "prompt": "Which test strategy is most appropriate for RepoShelf's database layer?",
+      "type": "multi_choice",
+      "prompt": "Which automated tests belong in the RepoExplorer capstone suite?",
       "points": 1,
-      "explanation": "Fixture data and isolated DBs make tests deterministic and focused on behaviour.",
+      "explanation": "The capstone suite should cover rollback on a mid-save failure, repeated refresh/duplicate handling, missing repositories, invalid input, empty history and date-range boundaries. Tests must run offline by mocking GitHub rather than requiring live network access.",
       "options": [
         {
           "id": "a",
-          "text": "Require live GitHub access"
+          "text": "A failed multi-step save proving rollback leaves no partial state."
         },
         {
           "id": "b",
-          "text": "Use small fixture records and an isolated SQLite DB"
+          "text": "Repeated-refresh/duplicate handling and date-range history boundaries, including empty history."
         },
         {
           "id": "c",
-          "text": "Reuse the production database"
+          "text": "Missing repository, invalid input and controlled upstream-failure responses."
         },
         {
           "id": "d",
-          "text": "Assert exact SQL whitespace"
+          "text": "Tests that require live GitHub network access on every run."
         }
       ],
-      "answer": "b"
+      "answer": [
+        "a",
+        "b",
+        "c"
+      ]
     },
     {
       "id": "w07-q21",
-      "type": "single_choice",
-      "prompt": "What is the best reason to add an index?",
+      "type": "short_answer",
+      "prompt": "Which SQLite statement prefix is used to inspect the query planner's chosen strategy for a `SELECT`?",
       "points": 1,
-      "explanation": "Indexes should be selected based on access patterns and validated where practical.",
-      "options": [
-        {
-          "id": "a",
-          "text": "Every column should have one"
-        },
-        {
-          "id": "b",
-          "text": "A measured or expected query pattern justifies it"
-        },
-        {
-          "id": "c",
-          "text": "It makes the database normalised"
-        },
-        {
-          "id": "d",
-          "text": "It replaces parameterised queries"
-        }
-      ],
-      "answer": "b"
+      "explanation": "`EXPLAIN QUERY PLAN` reports SQLite's high-level plan, such as SCAN or SEARCH and index use, for a query.",
+      "accepted_answers": [
+        "EXPLAIN QUERY PLAN",
+        "EXPLAIN QUERY PLAN;"
+      ]
     }
   ]
 }

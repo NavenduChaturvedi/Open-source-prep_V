@@ -1,0 +1,122 @@
+{
+  "week": 9,
+  "title": "From Issue to Open-Source Contribution",
+  "theme": "Issue-to-PR workflow, regression testing, focused implementation, validation and maintainer communication",
+  "objectives": [
+    "Triage contribution opportunities against current project policy, scope and maintainer expectations.",
+    "Create minimal reproductions and observable acceptance criteria for a selected issue.",
+    "Write deterministic regression tests that fail on the buggy baseline for the intended reason.",
+    "Implement a focused, compatible fix that follows repository conventions.",
+    "Validate and self-review changes using tests, project quality checks and complete diff inspection.",
+    "Prepare a professional Git branch and pull request, then respond constructively to review feedback.",
+    "Produce an evidence-backed contribution dossier that distinguishes real project activity from simulation."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 57,
+      "title": "Issue triage: choose a contribution that fits the project",
+      "goal": "Select a bounded, current contribution opportunity by reading project policy, issue history, scope and maintainer expectations.",
+      "activities": [
+        {
+          "id": "w09-d01-lesson",
+          "type": "lesson",
+          "title": "Issue triage: choose a contribution that fits the project",
+          "minutes": 90,
+          "file": "day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 58,
+      "title": "Reproduce the issue and define acceptance criteria",
+      "goal": "Turn a selected issue into a reliable minimal reproduction and a testable definition of done.",
+      "activities": [
+        {
+          "id": "w09-d02-lesson",
+          "type": "lesson",
+          "title": "Reproduce the issue and define acceptance criteria",
+          "minutes": 90,
+          "file": "day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 59,
+      "title": "Regression tests: make the bug fail for the right reason",
+      "goal": "Write a focused regression test that demonstrates the defect before the fix and protects the intended contract afterward.",
+      "activities": [
+        {
+          "id": "w09-d03-lesson",
+          "type": "lesson",
+          "title": "Regression tests: make the bug fail for the right reason",
+          "minutes": 90,
+          "file": "day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 60,
+      "title": "Implement the smallest correct fix",
+      "goal": "Use the reproduction and regression test to make a focused change that follows local conventions and avoids unrelated refactoring.",
+      "activities": [
+        {
+          "id": "w09-d04-lesson",
+          "type": "lesson",
+          "title": "Implement the smallest correct fix",
+          "minutes": 90,
+          "file": "day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 61,
+      "title": "Validation and self-review: think like a maintainer",
+      "goal": "Validate the patch at multiple levels and review the complete diff for correctness, compatibility, security and unintended changes.",
+      "activities": [
+        {
+          "id": "w09-d05-lesson",
+          "type": "lesson",
+          "title": "Validation and self-review: think like a maintainer",
+          "minutes": 90,
+          "file": "day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 62,
+      "title": "Git workflow and pull-request communication",
+      "goal": "Prepare a clean, focused contribution branch and write a professional pull request that helps maintainers review the change efficiently.",
+      "activities": [
+        {
+          "id": "w09-d06-lesson",
+          "type": "lesson",
+          "title": "Git workflow and pull-request communication",
+          "minutes": 90,
+          "file": "day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 63,
+      "title": "Maintainer review simulation and contribution dossier",
+      "goal": "Respond to review feedback, refine the patch and produce a complete evidence-backed contribution dossier.",
+      "activities": [
+        {
+          "id": "w09-d07-lesson",
+          "type": "lesson",
+          "title": "Maintainer review simulation and contribution dossier",
+          "minutes": 90,
+          "file": "day-07.md"
+        }
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Python functions, classes, exceptions, modules, virtual environments and pytest fundamentals.",
+    "Git basics: clone, status, add, commit, branch, pull and push.",
+    "HTTP, REST and backend fundamentals from Weeks 6–7.",
+    "Ability to use a terminal and a code editor; familiarity with GitHub accounts."
+  ],
+  "teaching_policy": "Teach through a real maintained repository and observable engineering work. Do not fabricate live issues, maintainer approvals, PR submissions or merges. Verify repository state at study time; clearly label controlled labs and simulated review."
+}

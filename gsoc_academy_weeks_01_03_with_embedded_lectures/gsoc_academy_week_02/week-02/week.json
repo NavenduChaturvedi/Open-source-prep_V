@@ -1,0 +1,212 @@
+{
+  "week": 2,
+  "title": "Git Fundamentals",
+  "status": "ready",
+  "theme": "Developer foundations",
+  "overview_file": "overview.md",
+  "days": [
+    {
+      "day": 1,
+      "title": "Git mental model and setup",
+      "content_file": "day-01.md",
+      "duration_minutes": 90,
+      "activities": [
+        {
+          "id": "w02-d01-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "duration_minutes": 40,
+          "content_file": "day-01.md"
+        },
+        {
+          "id": "w02-d01-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "duration_minutes": 40,
+          "content_file": "day-01.md"
+        },
+        {
+          "id": "w02-d01-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "duration_minutes": 10,
+          "content_file": "day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "title": "Initialise, stage, commit",
+      "content_file": "day-02.md",
+      "duration_minutes": 90,
+      "activities": [
+        {
+          "id": "w02-d02-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "duration_minutes": 40,
+          "content_file": "day-02.md"
+        },
+        {
+          "id": "w02-d02-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "duration_minutes": 40,
+          "content_file": "day-02.md"
+        },
+        {
+          "id": "w02-d02-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "duration_minutes": 10,
+          "content_file": "day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "title": "Diffs, history and ignore rules",
+      "content_file": "day-03.md",
+      "duration_minutes": 90,
+      "activities": [
+        {
+          "id": "w02-d03-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "duration_minutes": 40,
+          "content_file": "day-03.md"
+        },
+        {
+          "id": "w02-d03-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "duration_minutes": 40,
+          "content_file": "day-03.md"
+        },
+        {
+          "id": "w02-d03-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "duration_minutes": 10,
+          "content_file": "day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "title": "Branches and parallel work",
+      "content_file": "day-04.md",
+      "duration_minutes": 90,
+      "activities": [
+        {
+          "id": "w02-d04-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "duration_minutes": 40,
+          "content_file": "day-04.md"
+        },
+        {
+          "id": "w02-d04-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "duration_minutes": 40,
+          "content_file": "day-04.md"
+        },
+        {
+          "id": "w02-d04-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "duration_minutes": 10,
+          "content_file": "day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "title": "Merging and conflict resolution",
+      "content_file": "day-05.md",
+      "duration_minutes": 90,
+      "activities": [
+        {
+          "id": "w02-d05-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "duration_minutes": 40,
+          "content_file": "day-05.md"
+        },
+        {
+          "id": "w02-d05-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "duration_minutes": 40,
+          "content_file": "day-05.md"
+        },
+        {
+          "id": "w02-d05-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "duration_minutes": 10,
+          "content_file": "day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "title": "Undoing mistakes safely",
+      "content_file": "day-06.md",
+      "duration_minutes": 90,
+      "activities": [
+        {
+          "id": "w02-d06-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "duration_minutes": 40,
+          "content_file": "day-06.md"
+        },
+        {
+          "id": "w02-d06-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "duration_minutes": 40,
+          "content_file": "day-06.md"
+        },
+        {
+          "id": "w02-d06-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "duration_minutes": 10,
+          "content_file": "day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 7,
+      "title": "Remotes and collaboration",
+      "content_file": "day-07.md",
+      "duration_minutes": 90,
+      "activities": [
+        {
+          "id": "w02-d07-lesson",
+          "type": "lesson",
+          "title": "Lecture and guided demonstration",
+          "duration_minutes": 40,
+          "content_file": "day-07.md"
+        },
+        {
+          "id": "w02-d07-practice",
+          "type": "exercise",
+          "title": "Guided and independent practice",
+          "duration_minutes": 40,
+          "content_file": "day-07.md"
+        },
+        {
+          "id": "w02-d07-review",
+          "type": "review",
+          "title": "Exit check and evidence",
+          "duration_minutes": 10,
+          "content_file": "day-07.md"
+        }
+      ]
+    }
+  ]
+}

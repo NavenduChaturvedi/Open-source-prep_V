@@ -1,0 +1,121 @@
+{
+  "week": 8,
+  "title": "Understanding an Unfamiliar Codebase",
+  "theme": "Repository reconnaissance, architecture mapping, execution tracing and evidence-based debugging",
+  "objectives": [
+    "Assess an unfamiliar open-source repository using evidence rather than popularity signals.",
+    "Map major modules, responsibilities and dependency boundaries in a Python project.",
+    "Trace a concrete behaviour through source code and tests using navigation and debugging tools.",
+    "Reproduce the documented development environment and understand project quality gates.",
+    "Investigate tests, fixtures, CI and failures without confusing environment problems with product defects.",
+    "Produce a reproducible Codebase Investigation Dossier and prioritize realistic contribution opportunities."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 50,
+      "title": "Repository reconnaissance: learn the shape before touching code",
+      "goal": "Build a disciplined first-pass map of an unfamiliar repository and judge whether its documentation, maintenance signals and contribution path are credible.",
+      "activities": [
+        {
+          "id": "w08-d01-lesson",
+          "type": "lesson",
+          "title": "Repository reconnaissance: learn the shape before touching code",
+          "minutes": 90,
+          "file": "day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 51,
+      "title": "Architecture mapping: modules, boundaries and dependencies",
+      "goal": "Infer the major components of a Python package and explain how they depend on one another without drawing an imaginary architecture.",
+      "activities": [
+        {
+          "id": "w08-d02-lesson",
+          "type": "lesson",
+          "title": "Architecture mapping: modules, boundaries and dependencies",
+          "minutes": 90,
+          "file": "day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 52,
+      "title": "Execution tracing: follow a behaviour across files",
+      "goal": "Trace a real feature through unfamiliar code using call sites, tests, breakpoints and controlled observations.",
+      "activities": [
+        {
+          "id": "w08-d03-lesson",
+          "type": "lesson",
+          "title": "Execution tracing: follow a behaviour across files",
+          "minutes": 90,
+          "file": "day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 53,
+      "title": "Environment and dependencies: reproduce the maintainer setup",
+      "goal": "Create a reproducible local development environment by following project-specific instructions and diagnosing setup failures safely.",
+      "activities": [
+        {
+          "id": "w08-d04-lesson",
+          "type": "lesson",
+          "title": "Environment and dependencies: reproduce the maintainer setup",
+          "minutes": 90,
+          "file": "day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 54,
+      "title": "Test architecture: understand how maintainers prove behaviour",
+      "goal": "Navigate test discovery, fixtures, parametrization, mocking and CI so you can identify the right test for a code path.",
+      "activities": [
+        {
+          "id": "w08-d05-lesson",
+          "type": "lesson",
+          "title": "Test architecture: understand how maintainers prove behaviour",
+          "minutes": 90,
+          "file": "day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 55,
+      "title": "Debugging and issue reproduction: turn a symptom into evidence",
+      "goal": "Investigate a real or controlled failure using a minimal reproduction, environment record, expected/actual behaviour and source trace.",
+      "activities": [
+        {
+          "id": "w08-d06-lesson",
+          "type": "lesson",
+          "title": "Debugging and issue reproduction: turn a symptom into evidence",
+          "minutes": 90,
+          "file": "day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 56,
+      "title": "Codebase investigation dossier and contribution shortlist",
+      "goal": "Synthesize the week into a useful, evidence-backed dossier and identify contribution opportunities without prematurely editing upstream code.",
+      "activities": [
+        {
+          "id": "w08-d07-lesson",
+          "type": "lesson",
+          "title": "Codebase investigation dossier and contribution shortlist",
+          "minutes": 90,
+          "file": "day-07.md"
+        }
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Python functions, classes, exceptions, modules, virtual environments and pytest fundamentals.",
+    "Git basics: clone, status, add, commit, branch, pull and push.",
+    "HTTP, REST and backend fundamentals from Weeks 6–7.",
+    "Ability to use a terminal and a code editor; familiarity with GitHub accounts."
+  ],
+  "teaching_policy": "Teach through a real maintained repository and observable engineering work. Do not fabricate live issues, maintainer approvals, PR submissions or merges. Verify repository state at study time; clearly label controlled labs and simulated review."
+}

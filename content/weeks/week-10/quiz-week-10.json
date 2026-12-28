@@ -1,30 +1,30 @@
 {
   "id": "gsoc-week-10-review",
-  "title": "Week 10 — GSoC Discovery",
+  "title": "Week 10 ? GSoC 2027 Readiness",
   "pass_percentage": 70,
   "questions": [
     {
       "id": "w10-q01",
       "type": "single_choice",
-      "prompt": "What is GSoC primarily designed to do?",
+      "prompt": "Which statement best describes the purpose of Google Summer of Code (GSoC)?",
       "points": 1,
-      "explanation": "GSoC is a mentored open-source contribution program, not a recruitment guarantee.",
+      "explanation": "GSoC is a mentored open-source programme that aims to bring new contributors into open-source communities; it is not an internship, employment offer or recruitment guarantee.",
       "options": [
         {
           "id": "a",
-          "text": "Recruit employees for Google"
+          "text": "A guaranteed employment pathway into a major technology company"
         },
         {
           "id": "b",
-          "text": "Bring new contributors into open-source communities through mentored projects"
+          "text": "Bringing new contributors into open-source communities through mentored projects"
         },
         {
           "id": "c",
-          "text": "Rank programming contest participants"
+          "text": "Ranking contestants in competitive programming competitions"
         },
         {
           "id": "d",
-          "text": "Fund commercial startups"
+          "text": "Funding early-stage commercial software startups"
         }
       ],
       "answer": "b"
@@ -32,51 +32,51 @@
     {
       "id": "w10-q02",
       "type": "single_choice",
-      "prompt": "Which stage happens first?",
+      "prompt": "The official GSoC 2027 timeline lists contributor applications for 15?30 March. What should you do before planning around the deadline?",
       "points": 1,
-      "explanation": "Google first selects mentoring organisations; contributors apply later.",
+      "explanation": "Official dates can change and deadlines are published in UTC. Re-check the official timeline close to the window and convert the deadline to your local timezone rather than relying on a screenshot or social post.",
       "options": [
         {
           "id": "a",
-          "text": "Contributor proposals are accepted"
+          "text": "Assume the timeline can never change once a blog post mentions it"
         },
         {
           "id": "b",
-          "text": "Open-source projects apply to become mentoring organisations"
+          "text": "Rely only on a social-media infographic that lists a deadline"
         },
         {
           "id": "c",
-          "text": "Coding starts"
+          "text": "Re-check the official timeline and convert the UTC deadline to your local timezone"
         },
         {
           "id": "d",
-          "text": "Final evaluations"
+          "text": "Wait for a mentor to message you with the deadline"
         }
       ],
-      "answer": "b"
+      "answer": "c"
     },
     {
       "id": "w10-q03",
       "type": "single_choice",
-      "prompt": "According to the published 2027 timeline, when are accepted organisations announced?",
+      "prompt": "Which sequence correctly describes the two main selection stages in GSoC?",
       "points": 1,
-      "explanation": "The current official timeline lists 18 February 2027 for the organisation announcement.",
+      "explanation": "Organisations apply and are accepted first; accepted organisations are published before potential contributors discuss ideas, prepare proposals and are selected.",
       "options": [
         {
           "id": "a",
-          "text": "18 February 2027"
+          "text": "Organisations apply and are accepted, then potential contributors discuss ideas and apply"
         },
         {
           "id": "b",
-          "text": "15 March 2027"
+          "text": "Contributors submit proposals first, then organisations apply to mentor them"
         },
         {
           "id": "c",
-          "text": "29 April 2027"
+          "text": "Contributors are selected first, then Google chooses organisations for those contributors"
         },
         {
           "id": "d",
-          "text": "24 May 2027"
+          "text": "Mentors privately choose contributors before any organisation list is published"
         }
       ],
       "answer": "a"
@@ -84,51 +84,51 @@
     {
       "id": "w10-q04",
       "type": "single_choice",
-      "prompt": "What is the published 2027 contributor application window?",
+      "prompt": "The official accepted organisation list for 2027 has not yet been published. How should a 2026 participating organisation be labelled during research?",
       "points": 1,
-      "explanation": "The official timeline currently lists 15–30 March 2027 with an 18:00 UTC deadline.",
+      "explanation": "Historical participation is a useful research lead, but an organisation must apply and be accepted each year. Before the official list is published, it is not a confirmed 2027 participant.",
       "options": [
         {
           "id": "a",
-          "text": "18 February–14 March"
+          "text": "Guaranteed 2027 mentoring organisation"
         },
         {
           "id": "b",
-          "text": "15–30 March, closing 18:00 UTC on 30 March"
+          "text": "Confirmed 2027 mentor with an approved project idea"
         },
         {
           "id": "c",
-          "text": "29 April–23 May"
+          "text": "Current 2027 participant with reserved slots"
         },
         {
           "id": "d",
-          "text": "1–30 June"
+          "text": "Historical lead ? 2027 participation unconfirmed"
         }
       ],
-      "answer": "b"
+      "answer": "d"
     },
     {
       "id": "w10-q05",
       "type": "single_choice",
-      "prompt": "Why must eligibility be checked against the official rules?",
+      "prompt": "A learner claims to be an expert in testing because they have run pytest many times. Which evidence is strongest?",
       "points": 1,
-      "explanation": "The learner must verify age, student/beginner status, work eligibility and all other restrictions.",
+      "explanation": "Readiness evidence should be observable and verifiable: a failing regression test on the buggy baseline, a focused fix that makes it pass, and an explanation of the contract and limitations.",
       "options": [
         {
           "id": "a",
-          "text": "Eligibility is identical for every scholarship"
+          "text": "A list of testing tutorials watched during the course"
         },
         {
           "id": "b",
-          "text": "Requirements are specific and must be satisfied at registration and during the program"
+          "text": "A regression test that fails on the buggy baseline, passes after the fix and is explained clearly"
         },
         {
           "id": "c",
-          "text": "A course certificate guarantees eligibility"
+          "text": "A high number of repository stars or followers"
         },
         {
           "id": "d",
-          "text": "Only programming skill matters"
+          "text": "A certificate that says the learner attended a testing workshop"
         }
       ],
       "answer": "b"
@@ -136,103 +136,103 @@
     {
       "id": "w10-q06",
       "type": "single_choice",
-      "prompt": "Which statement best describes GSoC?",
+      "prompt": "A project idea says only ?improve API performance?. What is the best first step before making promises in a proposal?",
       "points": 1,
-      "explanation": "GSoC participation does not guarantee employment with Google.",
+      "explanation": "A responsible performance plan identifies the affected workload, baseline environment, correctness constraints, target, measurement method and regression tests before promising an improvement percentage.",
       "options": [
         {
           "id": "a",
-          "text": "A guaranteed route to a Google job"
+          "text": "Promise a 50% speedup in the summary to show confidence"
         },
         {
           "id": "b",
-          "text": "A mentored open-source program, not a recruitment program"
+          "text": "Rewrite the entire subsystem without inspecting callers"
         },
         {
           "id": "c",
-          "text": "A one-week hackathon"
+          "text": "Identify the affected workload, baseline, correctness constraints and measurement method"
         },
         {
           "id": "d",
-          "text": "A university degree"
+          "text": "Choose a different database based only on popularity"
         }
       ],
-      "answer": "b"
+      "answer": "c"
     },
     {
       "id": "w10-q07",
       "type": "single_choice",
-      "prompt": "What makes a skills inventory credible?",
+      "prompt": "An organisation's contributor guide asks newcomers to discuss ideas before opening a pull request, and the FAQ says not all communities welcome early GSoC contact. What should the learner do?",
       "points": 1,
-      "explanation": "Skills should be described through demonstrable work and honest limits.",
+      "explanation": "Read the organisation's published guidance, use the designated channel at an appropriate time and ask a focused evidence-based question. Private social-media messages, mass tags and immediate pull requests ignore the community's rules.",
       "options": [
         {
           "id": "a",
-          "text": "Listing every technology ever installed"
+          "text": "Read the guide, use the designated channel at the right time and ask one focused question"
         },
         {
           "id": "b",
-          "text": "Concrete evidence of what you can independently do and where you still need help"
+          "text": "Send the same direct message to every maintainer on a private social network"
         },
         {
           "id": "c",
-          "text": "Using advanced-sounding labels"
+          "text": "Open a pull request immediately and mention GSoC in the title"
         },
         {
           "id": "d",
-          "text": "Copying a job description"
+          "text": "Tag all maintainers repeatedly in several channels to get attention"
         }
       ],
-      "answer": "b"
+      "answer": "a"
     },
     {
       "id": "w10-q08",
       "type": "single_choice",
-      "prompt": "Why distinguish a hard prerequisite from a learnable gap?",
+      "prompt": "A learner asks a question in the proper public channel but receives no reply after one day; the community usually takes several working days to respond. What is the best next step?",
       "points": 1,
-      "explanation": "This distinction helps avoid choosing projects whose core requirements are currently out of reach.",
+      "explanation": "Maintainers are often volunteers in other timezones. Continue useful independent work, respect the community's response norms and send at most one polite follow-up in the same public thread after a reasonable wait if needed.",
       "options": [
         {
           "id": "a",
-          "text": "They mean the same thing"
+          "text": "Send repeated ?any update?? messages to the thread"
         },
         {
           "id": "b",
-          "text": "A hard prerequisite may block the project, while a learnable gap may be addressed with a realistic plan"
+          "text": "Move to private direct messages and message several maintainers"
         },
         {
           "id": "c",
-          "text": "Learnable gaps should be hidden"
+          "text": "Assume the project rejected the learner and stop reading documentation"
         },
         {
           "id": "d",
-          "text": "Hard prerequisites are always optional"
+          "text": "Continue independent work and wait before one polite follow-up in the same channel if appropriate"
         }
       ],
-      "answer": "b"
+      "answer": "d"
     },
     {
       "id": "w10-q09",
       "type": "single_choice",
-      "prompt": "Why is a past GSoC organisation not automatically a 2027 organisation?",
+      "prompt": "Which draft message is most useful to a maintainer while respecting community time?",
       "points": 1,
-      "explanation": "Historical participation is useful research, not confirmation of current-year selection.",
+      "explanation": "A high-signal message shows what documentation, commit or issue was inspected, what was observed and tried, and asks one precise answerable question. It does not ask for a mentor or for selection predictions.",
       "options": [
         {
           "id": "a",
-          "text": "The archive is fake"
+          "text": "?Please be my GSoC mentor and tell me which easy issue to do.?"
         },
         {
           "id": "b",
-          "text": "Each year organisations must apply and be selected again"
+          "text": "A message citing the guide, commit, observed behaviour, attempted checks and one precise question"
         },
         {
           "id": "c",
-          "text": "Only new organisations can participate"
+          "text": "?Can you write my proposal and tell me whether I will be selected??"
         },
         {
           "id": "d",
-          "text": "Past organisations are banned"
+          "text": "?Any update?? repeated every few hours on several platforms"
         }
       ],
       "answer": "b"
@@ -240,103 +240,103 @@
     {
       "id": "w10-q10",
       "type": "single_choice",
-      "prompt": "Which sources should be inspected when researching an organisation?",
+      "prompt": "An organisation's current policy prohibits AI-generated proposal text. What should the learner do?",
       "points": 1,
-      "explanation": "A realistic view requires technical and community evidence.",
+      "explanation": "Organisation AI policies differ and some prohibit any AI use, including proposal drafting. The learner must follow the policy, write the proposal in their own words and not submit generated text as original work.",
       "options": [
         {
           "id": "a",
-          "text": "Only its logo and social follower count"
+          "text": "Generate the proposal with AI and replace a few synonyms"
         },
         {
           "id": "b",
-          "text": "Official website, code repositories, newcomer docs, issues, PRs and community channels"
+          "text": "Hide the AI use and submit the generated text as original work"
         },
         {
           "id": "c",
-          "text": "Only a ranking blog"
+          "text": "Follow the policy, write the proposal themselves and use only tools the organisation permits"
         },
         {
           "id": "d",
-          "text": "Only old contributor biographies"
+          "text": "Ask an AI to paraphrase the whole proposal so it sounds personal"
         }
       ],
-      "answer": "b"
+      "answer": "c"
     },
     {
       "id": "w10-q11",
       "type": "single_choice",
-      "prompt": "What is a useful way to compare organisations?",
+      "prompt": "Which source should decide whether a learner meets the official GSoC eligibility requirements?",
       "points": 1,
-      "explanation": "A balanced comparison makes trade-offs visible and exposes disqualifying risks.",
+      "explanation": "Eligibility must be checked against the current official GSoC rules and FAQ, with sensitive personal evidence kept private. Old forum answers, guesses and social posts are not authoritative.",
       "options": [
         {
           "id": "a",
-          "text": "Choose the one with the most famous name"
+          "text": "The current official GSoC rules and FAQ"
         },
         {
           "id": "b",
-          "text": "Assess technical fit, idea clarity, codebase access, community practices, policy and genuine interest"
+          "text": "An old forum answer from a previous participant"
         },
         {
           "id": "c",
-          "text": "Choose randomly"
+          "text": "A mentor's guess about what the rules say"
         },
         {
           "id": "d",
-          "text": "Use stars as the only score"
+          "text": "A random technology blog summarising a previous year"
         }
       ],
-      "answer": "b"
+      "answer": "a"
     },
     {
       "id": "w10-q12",
       "type": "single_choice",
-      "prompt": "What should you extract from a project idea?",
+      "prompt": "A project is exciting but its prerequisites are far beyond the learner's current evidence. What is the most responsible response?",
       "points": 1,
-      "explanation": "A project idea needs to be understood as a scoped engineering task.",
+      "explanation": "Readiness planning is about honest fit. Record the gap, assess whether it is a hard prerequisite or a learnable gap, and compare alternatives rather than pretending expertise or applying only because the organisation is famous.",
       "options": [
         {
           "id": "a",
-          "text": "Only its title"
+          "text": "Claim expertise in the prerequisite during the proposal and learn later"
         },
         {
           "id": "b",
-          "text": "Problem, deliverables, acceptance criteria, prerequisites, dependencies and risks"
+          "text": "Ignore the prerequisite because enthusiasm will make up for it"
         },
         {
           "id": "c",
-          "text": "Only the stipend"
+          "text": "Choose the project only because the organisation is famous"
         },
         {
           "id": "d",
-          "text": "Only the language name"
+          "text": "Record the gap honestly, assess whether it can be closed in time and compare better-fit alternatives"
         }
       ],
-      "answer": "b"
+      "answer": "d"
     },
     {
       "id": "w10-q13",
       "type": "single_choice",
-      "prompt": "Why include integration and testing in project estimates?",
+      "prompt": "Why is it important to record the repository commit SHA when analysing a project idea?",
       "points": 1,
-      "explanation": "Implementation is only part of a successful project.",
+      "explanation": "A commit SHA pins the exact source state behind file references, tests and observations. It makes the analysis reproducible and shows which version was inspected; it does not prove acceptance or grant a licence.",
       "options": [
         {
           "id": "a",
-          "text": "They are optional decoration"
+          "text": "It proves maintainers will accept the learner's proposal"
         },
         {
           "id": "b",
-          "text": "Real delivery includes validation, integration, documentation and review, not just coding"
+          "text": "It pins the exact source state behind the technical observations"
         },
         {
           "id": "c",
-          "text": "They always take zero time"
+          "text": "It automatically grants permission to copy the codebase"
         },
         {
           "id": "d",
-          "text": "Mentors do all of it"
+          "text": "It replaces the need to read the project idea page"
         }
       ],
       "answer": "b"
@@ -344,103 +344,103 @@
     {
       "id": "w10-q14",
       "type": "single_choice",
-      "prompt": "What should you do when a project idea is vague?",
+      "prompt": "A proposal milestone says only ?Week 4: work on the parser?. What is missing from this milestone?",
       "points": 1,
-      "explanation": "Ambiguity is a reason to clarify, not fabricate requirements.",
+      "explanation": "A useful milestone states a demonstrable outcome, tasks, acceptance evidence, dependencies and a fallback if the work slips. A week label alone does not let a reviewer evaluate progress.",
       "options": [
         {
           "id": "a",
-          "text": "Assume all missing details"
+          "text": "A longer project title and a decorative diagram"
         },
         {
           "id": "b",
-          "text": "Record the ambiguity and ask focused questions through the approved channel"
+          "text": "A longer list of programming languages"
         },
         {
           "id": "c",
-          "text": "Write a proposal with invented requirements"
+          "text": "A demonstrable outcome, acceptance evidence, dependencies and fallback"
         },
         {
           "id": "d",
-          "text": "Ignore the organisation"
+          "text": "A promise that the milestone will never change"
         }
       ],
-      "answer": "b"
+      "answer": "c"
     },
     {
       "id": "w10-q15",
       "type": "single_choice",
-      "prompt": "Why read an organisation's AI policy?",
+      "prompt": "Why should a project proposal include explicit non-goals alongside its goals?",
       "points": 1,
-      "explanation": "AI use must comply with the specific organisation's rules.",
+      "explanation": "Non-goals state what is outside the proposed work. They make scope boundaries visible and reduce hidden expectations, but they do not replace tests or guarantee mentor approval.",
       "options": [
         {
           "id": "a",
-          "text": "All organisations have identical rules"
+          "text": "They make scope boundaries explicit and reduce hidden expectations"
         },
         {
           "id": "b",
-          "text": "Communities may impose different restrictions on AI-generated code and application materials"
+          "text": "They make the proposal longer so it looks more impressive"
         },
         {
           "id": "c",
-          "text": "It only applies to mentors"
+          "text": "They replace the need for testing and documentation"
         },
         {
           "id": "d",
-          "text": "It replaces the contribution guide"
+          "text": "They guarantee that a mentor will approve the proposal"
         }
       ],
-      "answer": "b"
+      "answer": "a"
     },
     {
       "id": "w10-q16",
       "type": "single_choice",
-      "prompt": "What does Google's current FAQ warn about AI-written proposals?",
+      "prompt": "A draft plan allocates ten weeks to implementation and leaves no time for tests, documentation, review, integration or final evaluation. What is the best revision?",
       "points": 1,
-      "explanation": "The learner should author their own proposal and comply with programme and organisation policies.",
+      "explanation": "A credible plan protects essential scope, includes tests, documentation, review checkpoints and integration, adds explicit buffer and moves optional features to stretch or non-goals rather than pretending the schedule has no risk.",
       "options": [
         {
           "id": "a",
-          "text": "They are mandatory"
+          "text": "Remove all tests so implementation can finish faster"
         },
         {
           "id": "b",
-          "text": "They may lead to rejection by an organisation"
+          "text": "Add more features to make the project look ambitious"
         },
         {
           "id": "c",
-          "text": "They guarantee selection"
+          "text": "Promise to work every waking hour to fit the original plan"
         },
         {
           "id": "d",
-          "text": "They are required for all applicants"
+          "text": "Keep an essential slice, include validation and review checkpoints, add buffer and move extras to stretch goals"
         }
       ],
-      "answer": "b"
+      "answer": "d"
     },
     {
       "id": "w10-q17",
       "type": "single_choice",
-      "prompt": "What is the preferred way to contact a project community?",
+      "prompt": "A project idea says ?add validation?. Which version turns that vague goal into measurable evaluation evidence?",
       "points": 1,
-      "explanation": "Respecting community process is part of being a good prospective contributor.",
+      "explanation": "Measurable validation evidence defines accepted and rejected inputs, expected error behaviour, tests, compatibility constraints and what limitations remain. ?Improve validation? alone is not observable.",
       "options": [
         {
           "id": "a",
-          "text": "Cold-message mentors on private social media"
+          "text": "?We will improve validation and make the system safer.?"
         },
         {
           "id": "b",
-          "text": "Use the public channel and timing specified in the organisation's guidance"
+          "text": "Defining accepted and rejected inputs, error behaviour, tests and compatibility constraints"
         },
         {
           "id": "c",
-          "text": "Spam every maintainer"
+          "text": "?The project will be completely secure after this change.?"
         },
         {
           "id": "d",
-          "text": "Ask unrelated people for selection guarantees"
+          "text": "Listing the libraries the learner has installed previously"
         }
       ],
       "answer": "b"
@@ -448,106 +448,106 @@
     {
       "id": "w10-q18",
       "type": "single_choice",
-      "prompt": "Which question is most useful to ask a maintainer?",
+      "prompt": "What should an evidence-ledger row in the readiness dossier contain?",
       "points": 1,
-      "explanation": "A focused question demonstrates preparation and is answerable.",
+      "explanation": "An evidence ledger maps each artefact or major claim to a real source or evidence location, an honest status, any gap or limitation, and a next action or due date. It is not a wish list or invented approval record.",
       "options": [
         {
           "id": "a",
-          "text": "Will you select me?"
+          "text": "A claim that a mentor approved the plan without a link or record"
         },
         {
           "id": "b",
-          "text": "I traced a specific code path and have one precise question about the expected interface; is there a design note I should read?"
+          "text": "A list of every tutorial ever watched with no dates"
         },
         {
           "id": "c",
-          "text": "Can you write my proposal?"
+          "text": "The artefact or claim, real source/evidence location, status, gap or limitation and next action"
         },
         {
           "id": "d",
-          "text": "Can you guarantee a stipend?"
+          "text": "A screenshot with no commit SHA, source link or checked date"
         }
       ],
-      "answer": "b"
+      "answer": "c"
     },
     {
       "id": "w10-q19",
       "type": "single_choice",
-      "prompt": "What should you do if a community does not reply immediately?",
+      "prompt": "Which milestone and date match the official GSoC 2027 timeline checked for this curriculum?",
       "points": 1,
-      "explanation": "Maintainers are often volunteers; silence is not necessarily a rejection.",
+      "explanation": "The official timeline lists accepted mentoring organisations for 18 February 2027 at 18:00 UTC. Accepted contributor projects are announced 29 April, coding begins 24 May, and contributor applications close 30 March.",
       "options": [
         {
           "id": "a",
-          "text": "Send repeated pings every hour"
+          "text": "Accepted contributor projects are announced on 18 February 2027"
         },
         {
           "id": "b",
-          "text": "Respect volunteer time, continue independent research and follow published response guidance"
+          "text": "Coding officially begins on 15 March 2027"
         },
         {
           "id": "c",
-          "text": "Contact mentors privately"
+          "text": "The contributor application deadline is 2 February 2027"
         },
         {
           "id": "d",
-          "text": "Post the same question in every channel"
+          "text": "Accepted mentoring organisations are scheduled for 18 February 2027 at 18:00 UTC"
         }
       ],
-      "answer": "b"
+      "answer": "d"
     },
     {
       "id": "w10-q20",
       "type": "single_choice",
-      "prompt": "How many organisations should the Week 10 shortlist contain at most?",
+      "prompt": "What is a responsible fallback if a learner is not selected for GSoC?",
       "points": 1,
-      "explanation": "The week aims for a focused shortlist of up to three candidates.",
+      "explanation": "Non-selection is not proof of inability. A professional continuation plan preserves relationships, addresses review feedback, closes a skill gap and continues useful open-source work at a sustainable pace.",
       "options": [
         {
           "id": "a",
-          "text": "Twenty"
+          "text": "Continue contributing, address feedback, close skill gaps and maintain community relationships professionally"
         },
         {
           "id": "b",
-          "text": "Three"
+          "text": "Send repeated complaints to maintainers demanding an explanation"
         },
         {
           "id": "c",
-          "text": "Ten"
+          "text": "Claim that selection was guaranteed and blame the community"
         },
         {
           "id": "d",
-          "text": "One hundred"
+          "text": "Immediately delete all contributions and never participate again"
         }
       ],
-      "answer": "b"
+      "answer": "a"
     },
     {
       "id": "w10-q21",
       "type": "single_choice",
-      "prompt": "What must be re-checked after 18 February 2027?",
+      "prompt": "Which statement reflects dossier integrity and community honesty?",
       "points": 1,
-      "explanation": "The learner must remove organisations that were not selected and verify current-year details.",
+      "explanation": "A trustworthy dossier labels drafts and simulations honestly, cites only real interactions and contributions with evidence, separates assumptions from facts and never publishes private eligibility documents.",
       "options": [
         {
           "id": "a",
-          "text": "Nothing; historical status is enough"
+          "text": "Mark all eligibility items verified without checking privately"
         },
         {
           "id": "b",
-          "text": "The official accepted organisation list and each organisation's current project ideas and rules"
+          "text": "Copy a mentor reply from another learner and present it as your own"
         },
         {
           "id": "c",
-          "text": "Only the stipend amount"
+          "text": "Label drafts and simulations accurately and cite only actual interactions and evidence"
         },
         {
           "id": "d",
-          "text": "Only social media posts"
+          "text": "Include age, residence proof and identity documents in a public repository"
         }
       ],
-      "answer": "b"
+      "answer": "c"
     }
   ]
 }

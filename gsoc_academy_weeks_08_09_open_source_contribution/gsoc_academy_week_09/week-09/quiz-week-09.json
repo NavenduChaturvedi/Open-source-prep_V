@@ -1,0 +1,319 @@
+{
+  "id": "gsoc-week-09-review",
+  "title": "Week 9 \u2014 Open-Source Contribution Workflow",
+  "pass_percentage": 70,
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single_choice",
+      "prompt": "What is the first step before implementing an upstream issue?",
+      "points": 1,
+      "explanation": "Confirm the issue is current and follow maintainer expectations before coding.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rewrite the module"
+        },
+        {
+          "id": "b",
+          "text": "Verify current status, project policy and reproducibility"
+        },
+        {
+          "id": "c",
+          "text": "Open a PR immediately"
+        },
+        {
+          "id": "d",
+          "text": "Upgrade all dependencies"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q02",
+      "type": "single_choice",
+      "prompt": "A `good first issue` label guarantees the task is simple and available.",
+      "points": 1,
+      "explanation": "Labels are useful signals, not guarantees.",
+      "options": [
+        {
+          "id": "a",
+          "text": "True"
+        },
+        {
+          "id": "b",
+          "text": "False"
+        },
+        {
+          "id": "c",
+          "text": "Only if it has no comments"
+        },
+        {
+          "id": "d",
+          "text": "Only for documentation"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q03",
+      "type": "single_choice",
+      "prompt": "What makes acceptance criteria useful?",
+      "points": 1,
+      "explanation": "Observable criteria allow contributors and maintainers to verify the intended behaviour.",
+      "options": [
+        {
+          "id": "a",
+          "text": "They are broad aspirations"
+        },
+        {
+          "id": "b",
+          "text": "They describe observable expected outcomes"
+        },
+        {
+          "id": "c",
+          "text": "They prescribe exact private helper calls"
+        },
+        {
+          "id": "d",
+          "text": "They avoid edge cases"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q04",
+      "type": "single_choice",
+      "prompt": "A regression test should ideally do what on the buggy baseline?",
+      "points": 1,
+      "explanation": "It must demonstrate the reported defect for the right reason.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pass"
+        },
+        {
+          "id": "b",
+          "text": "Fail for the target behaviour"
+        },
+        {
+          "id": "c",
+          "text": "Fail because of syntax errors"
+        },
+        {
+          "id": "d",
+          "text": "Skip automatically"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q05",
+      "type": "single_choice",
+      "prompt": "Why should tests avoid excessive mocking of internal functions?",
+      "points": 1,
+      "explanation": "Mock boundaries, but preserve the meaningful production path under test.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mocks are always forbidden"
+        },
+        {
+          "id": "b",
+          "text": "It can test the mocks while missing incompatibility in real components"
+        },
+        {
+          "id": "c",
+          "text": "It makes tests slower"
+        },
+        {
+          "id": "d",
+          "text": "It prevents assertions"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q06",
+      "type": "single_choice",
+      "prompt": "What is a good first implementation strategy?",
+      "points": 1,
+      "explanation": "A focused patch limits risk and makes review easier.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Refactor the entire package"
+        },
+        {
+          "id": "b",
+          "text": "Make the smallest correct change that addresses root cause"
+        },
+        {
+          "id": "c",
+          "text": "Change public APIs preemptively"
+        },
+        {
+          "id": "d",
+          "text": "Remove failing tests"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q07",
+      "type": "single_choice",
+      "prompt": "Which is a responsible validation report?",
+      "points": 1,
+      "explanation": "Never claim checks passed if they were not executed.",
+      "options": [
+        {
+          "id": "a",
+          "text": "All checks passed, even if not run"
+        },
+        {
+          "id": "b",
+          "text": "List exact commands, results and skipped checks honestly"
+        },
+        {
+          "id": "c",
+          "text": "Only report the green test"
+        },
+        {
+          "id": "d",
+          "text": "Omit environment failures"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q08",
+      "type": "single_choice",
+      "prompt": "Before pushing a contribution branch, what should you verify?",
+      "points": 1,
+      "explanation": "Check remotes to avoid pushing to the wrong repository.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Remote URL and branch tracking"
+        },
+        {
+          "id": "b",
+          "text": "Only commit message length"
+        },
+        {
+          "id": "c",
+          "text": "Laptop hostname"
+        },
+        {
+          "id": "d",
+          "text": "The repository star count"
+        }
+      ],
+      "answer": "a"
+    },
+    {
+      "id": "q09",
+      "type": "single_choice",
+      "prompt": "What should a pull request description communicate?",
+      "points": 1,
+      "explanation": "A PR description makes review intent and evidence clear.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only code snippets"
+        },
+        {
+          "id": "b",
+          "text": "Problem, rationale, change, tests and relevant issue context"
+        },
+        {
+          "id": "c",
+          "text": "Personal biography"
+        },
+        {
+          "id": "d",
+          "text": "A guarantee of merge"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "If project instructions require discussion before a proposed change, what should you do?",
+      "points": 1,
+      "explanation": "Project-specific contribution policy takes precedence over generic workflows.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ignore them"
+        },
+        {
+          "id": "b",
+          "text": "Follow the project-specific discussion process"
+        },
+        {
+          "id": "c",
+          "text": "Open a PR anyway"
+        },
+        {
+          "id": "d",
+          "text": "Ask another project to approve"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q11",
+      "type": "single_choice",
+      "prompt": "A maintainer asks for a change you do not understand. What is the best response?",
+      "points": 1,
+      "explanation": "Clarifying expectations avoids implementing the wrong change.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Argue immediately"
+        },
+        {
+          "id": "b",
+          "text": "Ask a focused clarifying question and explain what is unclear"
+        },
+        {
+          "id": "c",
+          "text": "Ignore the comment"
+        },
+        {
+          "id": "d",
+          "text": "Close the issue"
+        }
+      ],
+      "answer": "b"
+    },
+    {
+      "id": "q12",
+      "type": "single_choice",
+      "prompt": "You prepared a local PR draft but did not push or open it. How should you describe it?",
+      "points": 1,
+      "explanation": "Represent the actual state honestly; do not invent submission or approval.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Merged PR"
+        },
+        {
+          "id": "b",
+          "text": "Submitted PR"
+        },
+        {
+          "id": "c",
+          "text": "Contribution-ready local draft or simulated PR"
+        },
+        {
+          "id": "d",
+          "text": "Maintainer-approved PR"
+        }
+      ],
+      "answer": "c"
+    }
+  ]
+}

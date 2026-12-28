@@ -1,52 +1,39 @@
-# Week 7 — Databases, SQL and Python Integration
+# Week 7 — Backend Systems
 
 **Duration:** 7 sessions × 90 minutes  
-**Project:** RepoShelf — a repository research catalogue
+**Project:** RepoExplorer — measure, model, index and protect the backend
 
-## Why this week matters
-A database is not just a place to dump dictionaries. Good application code models entities and relationships, protects data with constraints, uses transactions for coherent changes, and asks the database to do the work it is designed to do. This week connects your DBMS knowledge to real Python application code.
+## Mission
+Treat the RepoExplorer backend from Week 6 as a real system to measure and harden. You will benchmark storage and lookup costs, inspect SQLite query plans, justify indexes and data-model choices from access patterns, test transaction failure and idempotency, secure the application's data boundaries, and deliver a capstone evidence pack.
 
-## Outcomes
-By the end of the week, you should be able to:
-1. Design a small relational schema from application requirements.
-2. Write joins, aggregation, subqueries and useful filters.
-3. Explain when constraints, indexes and transactions matter.
-4. Connect Python to SQLite using the standard library.
-5. Write safe parameterised queries and handle database errors.
-6. Import JSON/CSV records idempotently and export query results.
-7. Test database behaviour and explain your design trade-offs.
+## Prerequisites
+- DBMS concepts: keys, joins, indexes, transactions, ACID vocabulary, and SQL/NoSQL categories.
+- Week 6 RepoExplorer models, GitHub client, Flask routes and transaction service (or equivalent code you can adapt).
+- Python, SQLAlchemy 2.x, SQLite and pytest fundamentals.
 
-## RepoShelf data model
-Start with one `repositories` table. Add a `topics` table and a junction table only if you can justify the relationship and implement it cleanly.
+## Learning outcomes
+By the end of this week, you can:
+1. Relate storage layers to latency, throughput, capacity and durability, and measure an application's actual access path.
+2. Use Big-O reasoning to explain lookup-strategy costs and benchmark list, dictionary and database lookups honestly.
+3. Create and evaluate indexes with `EXPLAIN QUERY PLAN`, composite key ordering and measured read/write trade-offs.
+4. Choose relational, document or key-value approaches from concrete access patterns and consistency needs.
+5. Test transaction failure, repeated refreshes, replication/backup assumptions and scaling constraints.
+6. Prevent SQL injection with parameterized access and allow-listed identifiers, protect secrets and keep TLS verification enabled.
+7. Deliver a tested, documented RepoExplorer capstone with query-plan and performance evidence.
 
-Suggested core columns:
-- `id`: integer primary key
-- `full_name`: unique, non-null repository identifier
-- `description`: nullable text
-- `language`: nullable text
-- `stars`: non-negative integer
-- `forks`: non-negative integer
-- `open_issues`: non-negative integer
-- `html_url`: non-null URL text
-- `updated_at`: nullable timestamp text
-- `created_at`: timestamp text
+## Project: RepoExplorer snapshot history
+Extend RepoExplorer so each successful fetch updates the repository summary and appends a timestamped snapshot. The service must support:
+- retrieving the latest snapshot;
+- listing snapshot history for a date range;
+- comparing current stars with an earlier snapshot;
+- preserving atomic saves and safe behaviour when GitHub fails;
+- demonstrating index/query-plan evidence and security controls.
 
-Do not blindly copy every field returned by an API. Store fields that serve a clear product or query need.
+## Weekly evidence pack
+- Benchmark script and measured results table.
+- Before/after `EXPLAIN QUERY PLAN` output and a justified index decision.
+- Transaction rollback and repeated-refresh tests.
+- Secure search route, input-validation tests and threat-model note.
+- Capstone test output, sample API requests, schema diagram, architecture decision and performance report.
 
-## Session rhythm
-- 15–20 min: lecture and worked examples
-- 40–45 min: guided implementation and exercises
-- 15–20 min: independent task
-- 5–10 min: exit check and evidence
-
-## Deliverables
-- `schema.sql`
-- Python database module
-- import command with validation and transaction handling
-- at least five useful SQL queries
-- CSV export
-- automated tests
-- README with setup, commands, schema and design decisions
-
-## Quality bar
-A successful project is repeatable, safe against SQL injection, handles malformed input without corrupting existing data, and can explain why each table, constraint and index exists.
+The daily lessons are the teaching source of truth. DBMS theory is treated as prior knowledge; use the Week 7 resource map for implementation references and experiments.

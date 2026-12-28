@@ -90,3 +90,98 @@ Save a table of invalid input, expected response, and actual response. Commit yo
 ## Further reading
 - Python Tutorial — Errors and Exceptions: https://docs.python.org/3/tutorial/errors.html
 - Built-in Exceptions: https://docs.python.org/3/library/exceptions.html
+
+## Expanded teaching module — Exceptions are evidence
+
+A syntax error prevents Python from parsing the program. An exception occurs during execution. A logical bug produces the wrong result without necessarily raising anything. Read a traceback from its final exception line upward: the last line identifies the exception; the frames show the call path. The root cause may be an invalid value created several calls earlier.
+
+Validate untrusted input at the boundary. `ValueError` is appropriate when a value has the right general type but is outside the allowed domain; `TypeError` indicates an inappropriate type. Normalize once, then pass the normalized value inward:
+
+```python
+VALID = {"low", "normal", "high"}
+def validate_priority(raw: str) -> str:
+    value = raw.strip().lower()
+    if value not in VALID:
+        raise ValueError("priority must be low, normal or high")
+    return value
+```
+
+Catch only failures you can handle. `except ValueError` around `int(raw_id)` is sensible; a bare `except:` can hide programming errors and even intercept shutdown signals. `else` runs when the try block succeeds; `finally` is for cleanup. Drill: trigger a ValueError, KeyError, blank-title validation failure and a logical counting bug. Classify each and identify the smallest responsible fix.
+
+## Deep dive — Exceptions describe failure; validation protects boundaries
+
+A command-line program receives values from people, files and external systems. Those values are not automatically trustworthy. A user may type an invalid task ID; a JSON file may be truncated; a path may point to a directory; a permission may be missing. The job of defensive programming is not to prevent every possible failure. It is to identify expected failure modes, report them clearly, and avoid hiding programming defects.
+
+### Separate three kinds of problems
+
+1. **Invalid user input:** the user supplied a priority outside `low`, `normal`, `high`. This is a validation failure and should produce a helpful message.
+2. **Environmental failure:** the data file cannot be opened because it is missing or access is denied. The program may recover, ask the user to choose another path, or stop with context.
+3. **Programming defect:** code assumes a dictionary has a key that the program itself forgot to create. Catching every exception and continuing can hide this defect.
+
+### Catch the narrowest useful exception
+
+```python
+import json
+from pathlib import Path
+
+
+def load_tasks(path):
+    path = Path(path)
+    try:
+        with path.open("r", encoding="utf-8") as file:
+            data = json.load(file)
+    except FileNotFoundError:
+        return []  # documented first-run behaviour
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Task file is not valid JSON: {path}") from exc
+    except OSError as exc:
+        raise RuntimeError(f"Could not read task file: {path}") from exc
+
+    if not isinstance(data, list):
+        raise ValueError("Task file must contain a JSON array")
+    return data
+```
+
+The `except` blocks distinguish missing data from malformed data and operating-system errors. `raise ... from exc` preserves the original exception as the cause, which is invaluable when debugging. Returning an empty list for a missing file is a product decision: it is reasonable for a first-run app, but dangerous if the file disappearing could mean data loss. Choose deliberately.
+
+### Validate at the boundary
+
+```python
+VALID_PRIORITIES = {"low", "normal", "high"}
+
+def validate_task(title, priority):
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("Task title must be a non-empty string")
+    if priority not in VALID_PRIORITIES:
+        allowed = ", ".join(sorted(VALID_PRIORITIES))
+        raise ValueError(f"Priority must be one of: {allowed}")
+```
+
+Validate once when untrusted data enters the application. Internal functions can then rely on the invariant that a task has a non-empty title and valid priority. Re-validating the same object in every function adds noise; never validating it creates fragile assumptions.
+
+### Understand `else` and `finally`
+
+`else` runs only when the `try` block completed without an exception. `finally` runs whether the operation succeeded or failed, and is commonly used for cleanup. For files, prefer `with`: the context manager already guarantees that the file is closed. Do not add `finally: file.close()` around a `with` block.
+
+### Debug the failure, don't silence it
+
+Bad:
+
+```python
+try:
+    save_tasks(tasks)
+except Exception:
+    pass
+```
+
+This tells the user that nothing happened and destroys the evidence needed to diagnose why. Better: catch the specific expected failure at the CLI boundary, display a useful message, and preserve the traceback in logs when appropriate.
+
+**Practice:** deliberately test missing file, malformed JSON, valid JSON with the wrong top-level type, invalid priority, and a permission error where your operating system permits it. For each case, state whether the program should recover, show a user error, or let a programming defect surface.
+
+## Assigned lecture and learning resources
+
+- **Primary video:** [Corey Schafer — Using Try/Except Blocks for Error Handling](https://www.youtube.com/watch?v=NIWwJbo-9_8) (direct video; watch the full explanation of `try`, `except`, `else` and `finally`).
+- **Supplementary playlist:** [Corey Schafer — Python Tutorials](https://www.youtube.com/playlist?list=PL-osiE80TeTt2d9bfVyTiXJA-UTHn6WwU) — use the error-handling lesson as a second explanation if desired.
+- **Reference:** [Python errors and exceptions](https://docs.python.org/3/tutorial/errors.html).
+
+**Required study method:** read the lesson, watch only the assigned video/topic, pause to reproduce the example, then complete the practical task without copying. Passive playback alone does not count as completion.

@@ -1,0 +1,121 @@
+{
+  "week": 10,
+  "title": "GSoC 2027 Discovery and Application Readiness",
+  "theme": "Programme rules, eligibility verification, organisation discovery, project analysis, community engagement and proposal planning",
+  "objectives": [
+    "Explain the GSoC programme model, official 2027 dates and contributor eligibility rules using primary sources.",
+    "Assess technical and community readiness using evidence from Weeks 1–9.",
+    "Discover and evaluate mentoring communities without assuming historical participants will return in 2027.",
+    "Translate a real project idea into requirements, questions, risks and measurable deliverables.",
+    "Communicate respectfully with communities using their published channels and norms.",
+    "Design a feasible proposal outline with milestones, evaluation evidence and contingency plans.",
+    "Produce a GSoC 2027 Readiness Dossier without fabricating achievements or outsourcing authorship."
+  ],
+  "status": "ready",
+  "days": [
+    {
+      "day": 64,
+      "title": "GSoC 2027: programme model, rules and the real timeline",
+      "goal": "Understand what GSoC is, what it is not, the official 2027 dates, and how to verify eligibility without relying on hearsay.",
+      "activities": [
+        {
+          "id": "w10-d01-lesson",
+          "type": "lesson",
+          "title": "GSoC 2027: programme model, rules and the real timeline",
+          "minutes": 90,
+          "file": "day-01.md"
+        }
+      ]
+    },
+    {
+      "day": 65,
+      "title": "Readiness audit: map skills to evidence and close the gaps",
+      "goal": "Turn broad confidence or anxiety into an evidence-based skills inventory and a realistic preparation plan.",
+      "activities": [
+        {
+          "id": "w10-d02-lesson",
+          "type": "lesson",
+          "title": "Readiness audit: map skills to evidence and close the gaps",
+          "minutes": 90,
+          "file": "day-02.md"
+        }
+      ]
+    },
+    {
+      "day": 66,
+      "title": "Organisation discovery: shortlist communities, not logos",
+      "goal": "Research potential mentoring organisations systematically and build a shortlist based on technical fit, community health and realistic project access.",
+      "activities": [
+        {
+          "id": "w10-d03-lesson",
+          "type": "lesson",
+          "title": "Organisation discovery: shortlist communities, not logos",
+          "minutes": 90,
+          "file": "day-03.md"
+        }
+      ]
+    },
+    {
+      "day": 67,
+      "title": "Project idea analysis: turn an idea page into engineering requirements",
+      "goal": "Evaluate a specific project idea, understand its codebase and convert its description into questions, risks and a feasible technical direction.",
+      "activities": [
+        {
+          "id": "w10-d04-lesson",
+          "type": "lesson",
+          "title": "Project idea analysis: turn an idea page into engineering requirements",
+          "minutes": 90,
+          "file": "day-04.md"
+        }
+      ]
+    },
+    {
+      "day": 68,
+      "title": "Community engagement: communicate before you apply",
+      "goal": "Learn how to approach maintainers respectfully, ask high-signal questions and demonstrate genuine participation without spamming communities.",
+      "activities": [
+        {
+          "id": "w10-d05-lesson",
+          "type": "lesson",
+          "title": "Community engagement: communicate before you apply",
+          "minutes": 90,
+          "file": "day-05.md"
+        }
+      ]
+    },
+    {
+      "day": 69,
+      "title": "Proposal design: scope, milestones, risks and evaluation evidence",
+      "goal": "Design a technically credible project proposal outline that connects a real problem to feasible deliverables, milestones and validation.",
+      "activities": [
+        {
+          "id": "w10-d06-lesson",
+          "type": "lesson",
+          "title": "Proposal design: scope, milestones, risks and evaluation evidence",
+          "minutes": 90,
+          "file": "day-06.md"
+        }
+      ]
+    },
+    {
+      "day": 70,
+      "title": "GSoC readiness dossier and personal application strategy",
+      "goal": "Synthesize the ten-week academy into a practical readiness dossier and a flexible strategy for the 2027 application window.",
+      "activities": [
+        {
+          "id": "w10-d07-lesson",
+          "type": "lesson",
+          "title": "GSoC readiness dossier and personal application strategy",
+          "minutes": 90,
+          "file": "day-07.md"
+        }
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Completion of Weeks 1–9 or equivalent Python, backend, Git, testing and open-source contribution experience.",
+    "A GitHub account and ability to inspect repositories, issues, pull requests and documentation.",
+    "Ability to write concise technical notes and explain code previously written or investigated."
+  ],
+  "teaching_policy": "Use official GSoC 2027 rules and timeline as the source of truth. Recheck time-sensitive dates immediately before action. Clearly distinguish historical organisation participation from confirmed 2027 participation. Never guarantee selection, fabricate community interactions, or generate a proposal for submission on the learner’s behalf. The learner must author her own proposal and follow each organisation’s AI-use and authorship policy."
+}

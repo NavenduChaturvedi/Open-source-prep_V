@@ -91,3 +91,46 @@ Explain two likely causes and the next safe diagnostic step. Do not edit PATH ye
 ## Further study
 - [PowerShell environment variables](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables)
 - [Get-Process](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-process)
+
+---
+
+# Deeper lesson — understand the model, not just the commands
+
+## The concept in depth
+
+A **program** is the stored instructions; a **process** is one running instance of those instructions. Launching the same application twice can create two processes, each with its own PID, memory and handles. A process inherits environment variables from its parent when it starts. This explains why changing an environment variable in one terminal does not necessarily change an already-running application.
+
+Environment variables are named values such as `TEMP`, `USERPROFILE` and `PATH`. PATH is a list of directories used by command lookup. When you type `python`, the command resolver searches according to shell and operating-system rules. If the executable is not discoverable, you may see “not recognized” even if Python exists somewhere on disk. Conversely, a command may resolve to an unexpected shim or app execution alias.
+
+`Get-Command python` answers what PowerShell resolves. `where.exe python` searches PATH for matching executable files. `py --version` checks the Python launcher, if installed. These diagnostics are related but not identical. Do not “fix” PATH by replacing the entire variable: it can break Git, editors, language runtimes and system utilities.
+
+## Worked example: reason before running
+
+Suppose `python --version` fails but `py --version` succeeds. Python may be installed and reachable through the Windows Python launcher while the `python` command name is not configured as expected. Compare `Get-Command python -ErrorAction SilentlyContinue`, `where.exe python`, and `Get-Command py`. Report the evidence before changing anything.
+
+## Guided investigation
+
+Open Notepad, inspect it with `Get-Process notepad`, and record its PID. Display PATH one entry per line with `$env:PATH -split ';'`. Check `git`, `python` and `code` using `Get-Command`. For a simulated incident, write a diagnosis that separates installation, PATH, alias and terminal-refresh possibilities.
+
+## Common mistakes and how to recover
+
+Do not terminate a process merely because its name looks unfamiliar; inspect its path, owner and purpose first. Do not paste a random PATH string from the internet. PATH is machine/user configuration, and overwriting it can make other software unavailable. Open a new terminal after changing PATH because existing processes retain their inherited environment.
+
+## Why this matters in open-source engineering
+
+Build tools, test runners and language runtimes are often launched as child processes. When a contributor says “works on my machine”, environment differences—PATH, runtime version, environment variables—may be part of the explanation.
+
+## Teach it back
+
+Close the notes and explain the concept aloud as if teaching a teammate. Include: (1) the problem this tool or idea solves, (2) the mental model, (3) one concrete example, (4) one failure mode, and (5) how you would verify the result. If the explanation collapses into “I just run this command,” revisit the lesson.
+
+---
+
+## Assigned lecture and learning resources
+
+Watch the assigned material as part of this lesson. The video supports the written teaching; it does not replace the explanation or practical work. Use the specific focus below rather than passively watching an entire course.
+
+- **[PowerShell for Beginners — Nerd’s lesson](https://www.youtube.com/watch?v=UVUd9_k9C6A)** — Review the shell environment; the written lesson provides the PATH-specific walkthrough.
+- **[Environment variables in PowerShell](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables)** — Read about process, user and machine scopes.
+
+**Completion rule:** After watching, close the video and explain the main idea in your own words. Then complete this lesson’s practical task without copying the instructor step by step.
