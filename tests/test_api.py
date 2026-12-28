@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
 from academy import create_app
+from academy.account import SESSION_USER_KEY
 from academy.db import connect
 from support import add_project, install_quiz_activity, sample_quiz
 
@@ -598,3 +600,137 @@ def test_missing_content_returns_service_unavailable(tmp_path: Path) -> None:
     response = client.get("/api/programme")
     assert response.status_code == 503
     assert response.get_json()["error"]["code"] == "content_unavailable"
+
+
+# ---------------------------------------------------------------------------
+# Authenticated tests for /api/today and /api/catch-up
+#
+# These tests inject a fake session user and mock the two cloud helpers that
+# would otherwise require a live Supabase connection:
+#
+#   academy.api._cloud_curriculum  – returns programme, weeks, activities,
+#                                    progress and quizzes fetched from Supabase
+#   academy.api.read_start_date_cloud – fetches the learner's stored start date
+#
+# Everything else (schedule arithmetic, payload assembly) runs real code.
+# ---------------------------------------------------------------------------
+
+_FAKE_USER = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+_FAKE_PROGRAMME_ID = "pppppppp-pppp-pppp-pppp-pppppppppppp"
+
+# A single ready week-1 day-1 activity, matching the shape _cloud_organise_weeks
+# expects from list_curriculum.
+_WEEK1_ID = "w1w1w1w1-w1w1-w1w1-w1w1-w1w1w1w1w1w1"
+_ACT1_ID = "a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1"
+_FAKE_CURRICULUM = {
+    "programme": {
+        "id": _FAKE_PROGRAMME_ID,
+        "client_key": "gsoc-academy",
+        "title": "GSoC Academy",
+        "description": "",
+        "days_per_week": 7,
+        "daily_minutes": 90,
+    },
+    "weeks": [
+        {
+            "id": _WEEK1_ID,
+            "week_number": 1,
+            "title": "Week 1",
+            "theme": "Foundations",
+            "objectives": [],
+            "status": "ready",
+        }
+    ],
+    "activities": [
+        {
+            "id": _ACT1_ID,
+            "week_id": _WEEK1_ID,
+            "activity_key": "w01-d01-exercise",
+            "day_number": 1,
+            "title": "Day 1 exercise",
+            "activity_type": "exercise",
+            "estimated_minutes": 90,
+            "body_markdown": "# Day 1\n",
+            "day_title": "Day 1",
+            "day_goal": "Goal 1",
+        }
+    ],
+    "progress": [],
+    "quizzes": [],
+}
+
+
+def _authenticated_client(content_pack: Path, tmp_path: Path) -> object:
+    """Return a test client with a fake session user already injected."""
+    app = create_app(
+        {
+            "DATABASE": str(tmp_path / "auth-api.sqlite3"),
+            "CONTENT_DIR": str(content_pack),
+            "TESTING": True,
+        }
+    )
+    client = app.test_client()
+    with client.session_transaction() as sess:
+        sess[SESSION_USER_KEY] = _FAKE_USER
+    return client
+
+
+def test_today_and_catch_up_without_start_date_return_409(
+    content_pack: Path, tmp_path: Path
+) -> None:
+    """With a session user but no start date, both endpoints return 409."""
+    client = _authenticated_client(content_pack, tmp_path)
+
+    with (
+        patch("academy.api._cloud_curriculum", return_value=_FAKE_CURRICULUM),
+        patch("academy.api.read_start_date_cloud", return_value=None),
+    ):
+        today_resp = client.get("/api/today")
+        catchup_resp = client.get("/api/catch-up")
+
+    assert today_resp.status_code == 409
+    assert today_resp.get_json()["error"]["code"] == "start_date_not_set"
+
+    assert catchup_resp.status_code == 409
+    assert catchup_resp.get_json()["error"]["code"] == "start_date_not_set"
+
+
+def test_today_and_catch_up_with_start_date_return_schedule(
+    content_pack: Path, tmp_path: Path
+) -> None:
+    """With a session user and a known start date, both endpoints return 200."""
+    client = _authenticated_client(content_pack, tmp_path)
+    start = date(2026, 12, 24)
+
+    with (
+        patch("academy.api._cloud_curriculum", return_value=_FAKE_CURRICULUM),
+        patch("academy.api.read_start_date_cloud", return_value=start),
+    ):
+        # Day 1 of the programme: today is the start date.
+        today_resp = client.get(
+            "/api/today", query_string={"date": "2026-12-24"}
+        )
+        # Day 2 of the programme: catch-up should list the day-1 activity.
+        catchup_resp = client.get(
+            "/api/catch-up", query_string={"date": "2026-12-25"}
+        )
+
+    assert today_resp.status_code == 200, today_resp.get_json()
+    today = today_resp.get_json()
+    assert today["status"] == "active"
+    assert today["day_number"] == 1
+    assert today["start_date"] == "2026-12-24"
+    assert today["date"] == "2026-12-24"
+    assert today["day"] is not None
+    assert today["day"]["day"] == 1
+    assert today["day"]["week"] == 1
+
+    assert catchup_resp.status_code == 200, catchup_resp.get_json()
+    catchup = catchup_resp.get_json()
+    assert catchup["through_day"] == 1
+    assert catchup["count"] == 1
+    assert catchup["start_date"] == "2026-12-24"
+    item = catchup["activities"][0]
+    assert item["id"] == "w01-d01-exercise"
+    assert item["available"] is True
+    assert item["completed"] is False

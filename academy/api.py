@@ -919,7 +919,7 @@ def get_today(programme_id: str = DEFAULT_PROGRAMME_ID):
     if curriculum is None:
         return jsonify({"date": None, "start_date": None, "status": "no_curriculum", "day_number": None, "day": None})
     programme = curriculum["programme"]
-    start_date = read_start_date(user_id, programme["id"])
+    start_date = read_start_date_cloud(user_id, programme["id"])
     if start_date is None:
         raise ApiError(409, "start_date_not_set", "Set the programme start date before requesting a schedule.")
     on_date = _request_date()
@@ -961,7 +961,7 @@ def get_catch_up(programme_id: str = DEFAULT_PROGRAMME_ID):
     if curriculum is None:
         raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
     programme = curriculum["programme"]
-    start_date = read_start_date(user_id, programme["id"])
+    start_date = read_start_date_cloud(user_id, programme["id"])
     if start_date is None:
         raise ApiError(409, "start_date_not_set", "Set the programme start date before requesting catch-up.")
     on_date = _request_date()

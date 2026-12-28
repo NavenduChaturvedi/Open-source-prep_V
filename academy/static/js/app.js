@@ -141,6 +141,10 @@
     if (!response.ok) {
       var error = data && data.error ? data.error : {};
       if (error.code === "csrf_failed") setCsrfToken(null);
+      if (error.code === "sign_in_required") {
+        global.location.assign("/");
+        return;
+      }
       throw new ApiError(
         error.message || "The request could not be completed (HTTP " + response.status + ").",
         response.status,

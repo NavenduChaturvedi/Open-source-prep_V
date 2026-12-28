@@ -1,6 +1,6 @@
 {
   "id": "gsoc-week-10-review",
-  "title": "Week 10 ? GSoC 2027 Readiness",
+  "title": "Week 10 — GSoC 2027 Readiness",
   "pass_percentage": 70,
   "questions": [
     {
@@ -32,7 +32,7 @@
     {
       "id": "w10-q02",
       "type": "single_choice",
-      "prompt": "The official GSoC 2027 timeline lists contributor applications for 15?30 March. What should you do before planning around the deadline?",
+      "prompt": "The official GSoC 2027 timeline lists contributor applications for 15–30 March. What should you do before planning around the deadline?",
       "points": 1,
       "explanation": "Official dates can change and deadlines are published in UTC. Re-check the official timeline close to the window and convert the deadline to your local timezone rather than relying on a screenshot or social post.",
       "options": [
@@ -102,7 +102,7 @@
         },
         {
           "id": "d",
-          "text": "Historical lead ? 2027 participation unconfirmed"
+          "text": "Historical lead — 2027 participation unconfirmed"
         }
       ],
       "answer": "d"
@@ -136,7 +136,7 @@
     {
       "id": "w10-q06",
       "type": "single_choice",
-      "prompt": "A project idea says only ?improve API performance?. What is the best first step before making promises in a proposal?",
+      "prompt": "A project idea says only \u201cimprove API performance\u201d. What is the best first step before making promises in a proposal?",
       "points": 1,
       "explanation": "A responsible performance plan identifies the affected workload, baseline environment, correctness constraints, target, measurement method and regression tests before promising an improvement percentage.",
       "options": [
@@ -194,7 +194,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Send repeated ?any update?? messages to the thread"
+          "text": "Send repeated \u201cany update?\u201d messages to the thread"
         },
         {
           "id": "b",
@@ -220,7 +220,7 @@
       "options": [
         {
           "id": "a",
-          "text": "?Please be my GSoC mentor and tell me which easy issue to do.?"
+          "text": "\u201cPlease be my GSoC mentor and tell me which easy issue to do.\u201d"
         },
         {
           "id": "b",
@@ -228,11 +228,11 @@
         },
         {
           "id": "c",
-          "text": "?Can you write my proposal and tell me whether I will be selected??"
+          "text": "\u201cCan you write my proposal and tell me whether I will be selected?\u201d"
         },
         {
           "id": "d",
-          "text": "?Any update?? repeated every few hours on several platforms"
+          "text": "\u201cAny update?\u201d repeated every few hours on several platforms"
         }
       ],
       "answer": "b"
@@ -344,7 +344,7 @@
     {
       "id": "w10-q14",
       "type": "single_choice",
-      "prompt": "A proposal milestone says only ?Week 4: work on the parser?. What is missing from this milestone?",
+      "prompt": "A proposal milestone says only \u201cWeek 4: work on the parser\u201d. What is missing from this milestone?",
       "points": 1,
       "explanation": "A useful milestone states a demonstrable outcome, tasks, acceptance evidence, dependencies and a fallback if the work slips. A week label alone does not let a reviewer evaluate progress.",
       "options": [
@@ -422,13 +422,13 @@
     {
       "id": "w10-q17",
       "type": "single_choice",
-      "prompt": "A project idea says ?add validation?. Which version turns that vague goal into measurable evaluation evidence?",
+      "prompt": "A project idea says \u201cadd validation\u201d. Which version turns that vague goal into measurable evaluation evidence?",
       "points": 1,
-      "explanation": "Measurable validation evidence defines accepted and rejected inputs, expected error behaviour, tests, compatibility constraints and what limitations remain. ?Improve validation? alone is not observable.",
+      "explanation": "Measurable validation evidence defines accepted and rejected inputs, expected error behaviour, tests, compatibility constraints and what limitations remain. \u201cImprove validation\u201d alone is not observable.",
       "options": [
         {
           "id": "a",
-          "text": "?We will improve validation and make the system safer.?"
+          "text": "\u201cWe will improve validation and make the system safer.\u201d"
         },
         {
           "id": "b",
@@ -436,7 +436,7 @@
         },
         {
           "id": "c",
-          "text": "?The project will be completely secure after this change.?"
+          "text": "\u201cThe project will be completely secure after this change.\u201d"
         },
         {
           "id": "d",
