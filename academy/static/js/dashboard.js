@@ -417,41 +417,38 @@
     return (
       '<article class="programme-card" data-programme-id="' +
       A.escapeHtml(programme.id) + '">' +
-      '<div class="programme-card-head">' +
-      '<h2>' + A.escapeHtml(programme.title || "Untitled curriculum") + "</h2>" +
-      '<span class="programme-chip">' + A.escapeHtml(programme.client_key || "") + "</span>" +
-      "</div>" +
+      '<div class="programme-copy"><h3>' + A.escapeHtml(programme.title || "Untitled curriculum") + "</h3>" +
       (programme.description
         ? '<p class="programme-desc">' + A.escapeHtml(programme.description) + "</p>"
         : "") +
       '<div class="programme-card-meta">' +
       '<span>Days: ' + A.formatNumber(programme.total_days) + "</span>" +
       (assignedAt ? '<span>Assigned: ' + A.escapeHtml(assignedAt) + "</span>" : "") +
-      "</div>" +
-      '<div class="programme-card-actions">' +
+      "</div></div>" +
       '<a class="btn btn-primary" href="#">View curriculum</a>' +
-      '</div>' +
       "</article>"
     );
   }
 
-  function renderProgrammesList(programmes, banks) {
+  function programmeListHtml(programmes, banks) {
     var bankCards = (banks || []).map(function (bank) {
-      return '<article class="resource-card"><p class="eyebrow">Question bank</p><h2>' + A.escapeHtml(bank.title) + '</h2><p>' + A.formatNumber(bank.question_count) + ' questions</p><a class="button button-primary" href="/question-banks/' + encodeURIComponent(bank.id) + '">Browse bank</a></article>';
+      return '<article class="resource-card"><h3>' + A.escapeHtml(bank.title) + '</h3>' +
+        '<p>' + A.formatNumber(bank.question_count) + ' questions</p>' +
+        '<a class="btn btn-secondary" href="/question-banks/' + encodeURIComponent(bank.id) + '">Browse bank</a></article>';
     }).join("");
 
     var programmeCards = programmes.map(programmeCard).join("");
 
-    root.innerHTML =
-      '<section class="page-heading"><div><p class="eyebrow">Your assigned curricula</p><h1>My dashboard</h1><p class="page-subtitle">Select a curriculum to view its schedule and progress.</p></div></section>' +
-      (programmeCards
-        ? '<div class="programme-grid">' + programmeCards + "</div>"
+    return (programmeCards
+        ? '<section class="dashboard-resources"><h2 class="eyebrow">Your assigned curricula</h2>' +
+          '<div class="programme-grid">' + programmeCards + "</div></section>"
         : A.emptyStateHtml({
             icon: "book",
             title: "No curricula assigned",
             message: "No learning curricula have been assigned to your account yet. Ask an administrator to assign one.",
           })) +
-      (bankCards ? '<div class="resource-grid"><p class="eyebrow">Question banks</p>' + bankCards + "</div>" : "");
+      (bankCards ? '<section class="dashboard-resources"><h2 class="eyebrow">Question banks</h2>' +
+        '<div class="resource-grid">' + bankCards + "</div></section>" : "");
   }
 
   function renderDashboard(data) {
@@ -514,7 +511,7 @@
       "</div>";
 
     root.innerHTML =
-      '<section class="page-heading"><div><p class="eyebrow">Your assigned curricula</p><h1>My dashboard</h1><p class="page-subtitle">Active curriculum: ' + A.escapeHtml(programme.title) + "</p></div></section>" +
+      '<h2 class="dashboard-active">Active curriculum: ' + A.escapeHtml(programme.title) + "</h2>" +
       stats + '<div class="dashboard-grid">' + mainColumn + sideColumn + "</div>";
   }
 
@@ -610,20 +607,11 @@
         A.setActiveProgrammeId("");
         if (subtitleEl) subtitleEl.textContent = programmes.length
           ? "Choose a curriculum below to begin." : "No curricula are assigned yet.";
-        renderProgrammesList(programmes, banks);
+        root.innerHTML = programmeListHtml(programmes, banks);
         return;
       }
       await loadProgrammeDetail(active.id);
-      var programmeCards = programmes.map(programmeCard).join("");
-      var bankCards = (banks || []).map(function (bank) {
-        return '<article class="resource-card"><p class="eyebrow">Question bank</p><h2>' + A.escapeHtml(bank.title) + '</h2><p>' + A.formatNumber(bank.question_count) + ' questions</p><a class="button button-primary" href="/question-banks/' + encodeURIComponent(bank.id) + '">Browse bank</a></article>';
-      }).join("");
-
-      root.insertAdjacentHTML("afterbegin",
-        '<section class="page-heading"><div><p class="eyebrow">Your assigned curricula</p><h1>My dashboard</h1><p class="page-subtitle">Select a curriculum to view its schedule and progress.</p></div></section>' +
-        (programmeCards ? '<div class="programme-grid">' + programmeCards + "</div>" : "") +
-        (bankCards ? '<div class="resource-grid"><p class="eyebrow">Question banks</p>' + bankCards + "</div>" : "")
-      );
+      root.insertAdjacentHTML("afterbegin", programmeListHtml(programmes, banks));
     } catch (error) {
       root.innerHTML = A.errorStateHtml({
         title: "Dashboard could not be loaded",
