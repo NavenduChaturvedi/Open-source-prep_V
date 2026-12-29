@@ -52,7 +52,7 @@
     return (
       '<section class="progress-section" aria-labelledby="week-progress-title">' +
       '<div class="section-heading"><div><h2 id="week-progress-title">Week-by-week progress</h2>' +
-      "<p>Completion across the 12-week roadmap. Outline weeks are visible but not yet available.</p></div>" +
+      "<p>Completion across the curriculum roadmap. Outline weeks are visible but not yet available.</p></div>" +
       '<a href="/curriculum">Open curriculum</a></div>' +
       '<div class="week-progress-card" role="list" aria-label="Week-by-week progress">' + rows + "</div>" +
       "</section>"

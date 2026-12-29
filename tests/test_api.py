@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import ExitStack
 from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
@@ -681,12 +682,19 @@ def test_today_and_catch_up_without_start_date_return_409(
     """With a session user but no start date, both endpoints return 409."""
     client = _authenticated_client(content_pack, tmp_path)
 
+    def _fake_curriculum(user_id: str, programme_id: str) -> dict[str, Any] | None:
+        return _FAKE_CURRICULUM
+
     with (
-        patch("academy.api._cloud_curriculum", return_value=_FAKE_CURRICULUM),
+        patch("academy.api._cloud_curriculum", side_effect=_fake_curriculum),
         patch("academy.api.read_start_date_cloud", return_value=None),
     ):
-        today_resp = client.get("/api/today")
-        catchup_resp = client.get("/api/catch-up")
+        today_resp = client.get(
+            "/api/programmes/" + _FAKE_PROGRAMME_ID + "/today"
+        )
+        catchup_resp = client.get(
+            "/api/programmes/" + _FAKE_PROGRAMME_ID + "/catch-up"
+        )
 
     assert today_resp.status_code == 409
     assert today_resp.get_json()["error"]["code"] == "start_date_not_set"
@@ -702,17 +710,22 @@ def test_today_and_catch_up_with_start_date_return_schedule(
     client = _authenticated_client(content_pack, tmp_path)
     start = date(2026, 12, 24)
 
+    def _fake_curriculum(user_id: str, programme_id: str) -> dict[str, Any] | None:
+        return _FAKE_CURRICULUM
+
     with (
-        patch("academy.api._cloud_curriculum", return_value=_FAKE_CURRICULUM),
+        patch("academy.api._cloud_curriculum", side_effect=_fake_curriculum),
         patch("academy.api.read_start_date_cloud", return_value=start),
     ):
         # Day 1 of the programme: today is the start date.
         today_resp = client.get(
-            "/api/today", query_string={"date": "2026-12-24"}
+            "/api/programmes/" + _FAKE_PROGRAMME_ID + "/today",
+            query_string={"date": "2026-12-24"},
         )
         # Day 2 of the programme: catch-up should list the day-1 activity.
         catchup_resp = client.get(
-            "/api/catch-up", query_string={"date": "2026-12-25"}
+            "/api/programmes/" + _FAKE_PROGRAMME_ID + "/catch-up",
+            query_string={"date": "2026-12-25"},
         )
 
     assert today_resp.status_code == 200, today_resp.get_json()
@@ -734,3 +747,319 @@ def test_today_and_catch_up_with_start_date_return_schedule(
     assert item["id"] == "w01-d01-exercise"
     assert item["available"] is True
     assert item["completed"] is False
+
+
+# ---------------------------------------------------------------------------
+# Multiple curricula per learner tests
+# ---------------------------------------------------------------------------
+
+_NAVENDU_ID = "11111111-1111-1111-1111-111111111111"
+_VAISHNAVI_ID = "22222222-2222-2222-2222-222222222222"
+_PROG_GSOC = "pppppppp-pppp-pppp-pppp-pppppppppppp"
+_PROG_MAD = "mmmmmmmm-mmmm-mmmm-mmmm-mmmmmmmmmmmm"
+_PROG_CUET = "cccccccc-cccc-cccc-cccc-cccccccccccc"
+
+
+def _make_multi_curriculum(client, user_id: str, programme_ids: list[str]):
+    """Configure mocks so the learner is assigned to the given programmes."""
+
+    def _require_assigned(u: str, pid: str) -> dict[str, Any] | None:
+        if u != user_id:
+            return None
+        if pid in programme_ids:
+            return {"id": pid, "client_key": "prog-" + pid[:8], "title": "Programme " + pid[:8]}
+        return None
+
+    def _cloud_curriculum(u: str, pid: str) -> dict[str, Any] | None:
+        if u != user_id or pid not in programme_ids:
+            return None
+        return {
+            "programme": {
+                "id": pid,
+                "client_key": "prog-" + pid[:8],
+                "title": "Programme " + pid[:8],
+                "description": "Description for " + pid[:8],
+                "days_per_week": 7,
+                "daily_minutes": 90,
+            },
+            "weeks": [
+                {
+                    "id": "w1",
+                    "week_number": 1,
+                    "title": "Week 1",
+                    "theme": "Foundations",
+                    "objectives": [],
+                    "status": "ready",
+                }
+            ],
+            "activities": [
+                {
+                    "id": "act-1",
+                    "week_id": "w1",
+                    "activity_key": "w01-d01-exercise",
+                    "day_number": 1,
+                    "title": "Day 1 exercise",
+                    "activity_type": "exercise",
+                    "estimated_minutes": 90,
+                    "body_markdown": "# Day 1\n",
+                    "day_title": "Day 1",
+                    "day_goal": "Goal 1",
+                }
+            ],
+            "progress": [],
+            "quizzes": [],
+        }
+
+    stack = ExitStack()
+    stack.enter_context(patch("academy.api.require_assigned_programme", side_effect=_require_assigned))
+    stack.enter_context(patch("academy.api._cloud_curriculum", side_effect=_cloud_curriculum))
+    stack.enter_context(patch("academy.api.read_start_date_cloud", return_value=None))
+    stack.enter_context(patch("academy.cloud.get_cloud_programme", side_effect=lambda u, pid: {"id": pid, "client_key": "prog-" + pid[:8], "title": "Programme " + pid[:8]}))
+    return stack
+
+
+def _make_assigned_programmes_list(programme_ids: list[str], user_id: str):
+    """Mock cloud_list_assigned_programmes to return the given programmes."""
+
+    def _listed(u: str) -> list[dict[str, Any]]:
+        if u != user_id:
+            return []
+        return [
+            {
+                "id": pid,
+                "client_key": "prog-" + pid[:8],
+                "title": "Programme " + pid[:8],
+                "description": "Description for " + pid[:8],
+                "assigned_at": "2026-12-29T00:00:00Z",
+            }
+            for pid in programme_ids
+        ]
+
+    return patch("academy.api.cloud_list_assigned_programmes", side_effect=_listed)
+
+
+def test_one_learner_sees_all_assigned_programmes(content_pack: Path, tmp_path: Path) -> None:
+    """A learner assigned three curricula sees all three via /api/programmes."""
+    client = _authenticated_client(content_pack, tmp_path)
+    with client.session_transaction() as sess:
+        sess[SESSION_USER_KEY] = _NAVENDU_ID
+    programme_ids = [_PROG_GSOC, _PROG_MAD, _PROG_CUET]
+
+    with _make_assigned_programmes_list(programme_ids, _NAVENDU_ID):
+        resp = client.get("/api/programmes")
+
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["count"] == 3
+    returned_ids = {p["id"] for p in data["programmes"]}
+    assert returned_ids == set(programme_ids)
+
+
+def test_another_learner_sees_only_own_programmes(content_pack: Path, tmp_path: Path) -> None:
+    """Learner B sees only their own assigned curricula, not Learner A's."""
+    navendu_progs = [_PROG_GSOC, _PROG_MAD]
+    vaishnavi_progs = [_PROG_CUET]
+
+    def _listed(u: str) -> list[dict[str, Any]]:
+        if u == _NAVENDU_ID:
+            return [
+                {
+                    "id": pid,
+                    "client_key": "prog-" + pid[:8],
+                    "title": "Programme " + pid[:8],
+                    "description": "Description for " + pid[:8],
+                    "assigned_at": "2026-12-29T00:00:00Z",
+                }
+                for pid in navendu_progs
+            ]
+        if u == _VAISHNAVI_ID:
+            return [
+                {
+                    "id": pid,
+                    "client_key": "prog-" + pid[:8],
+                    "title": "Programme " + pid[:8],
+                    "description": "Description for " + pid[:8],
+                    "assigned_at": "2026-12-29T00:00:00Z",
+                }
+                for pid in vaishnavi_progs
+            ]
+        return []
+
+    client_a = _authenticated_client(content_pack, tmp_path)
+    with client_a.session_transaction() as sess:
+        sess[SESSION_USER_KEY] = _NAVENDU_ID
+
+    client_b = _authenticated_client(content_pack, tmp_path)
+    with client_b.session_transaction() as sess:
+        sess[SESSION_USER_KEY] = _VAISHNAVI_ID
+
+    with patch("academy.api.cloud_list_assigned_programmes", side_effect=_listed):
+        resp_a = client_a.get("/api/programmes")
+        resp_b = client_b.get("/api/programmes")
+
+    assert resp_a.status_code == 200
+    assert resp_b.status_code == 200
+    ids_a = {p["id"] for p in resp_a.get_json()["programmes"]}
+    ids_b = {p["id"] for p in resp_b.get_json()["programmes"]}
+    assert ids_a == set(navendu_progs)
+    assert ids_b == set(vaishnavi_progs)
+    assert ids_a.isdisjoint(ids_b)
+
+
+def test_opening_one_curriculum_never_loads_anothers(
+    content_pack: Path, tmp_path: Path
+) -> None:
+    """Opening curriculum P1 never returns P2's activities."""
+    client = _authenticated_client(content_pack, tmp_path)
+    with client.session_transaction() as sess:
+        sess[SESSION_USER_KEY] = _NAVENDU_ID
+
+    with ExitStack() as stack:
+        stack.enter_context(_make_multi_curriculum(client, _NAVENDU_ID, [_PROG_GSOC, _PROG_MAD]))
+        resp = client.get(f"/api/programmes/{_PROG_GSOC}/programme")
+
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["id"] == "prog-" + _PROG_GSOC[:8]
+    # Verify no MAD-specific content leaked.
+    assert "mad" not in str(data).lower()
+
+
+def test_unassigned_learner_gets_empty_state(content_pack: Path, tmp_path: Path) -> None:
+    """A learner with no assignments gets an empty programmes list."""
+    client = _authenticated_client(content_pack, tmp_path)
+    with client.session_transaction() as sess:
+        sess[SESSION_USER_KEY] = _VAISHNAVI_ID
+
+    with _make_assigned_programmes_list([], _VAISHNAVI_ID):
+        resp = client.get("/api/programmes")
+
+    assert resp.status_code == 200
+    assert resp.get_json()["count"] == 0
+    assert resp.get_json()["programmes"] == []
+
+
+def test_programme_without_assignment_is_rejected(
+    content_pack: Path, tmp_path: Path
+) -> None:
+    """Requesting a programme the learner is not assigned to returns 404."""
+    client = _authenticated_client(content_pack, tmp_path)
+    with client.session_transaction() as sess:
+        sess[SESSION_USER_KEY] = _NAVENDU_ID
+
+    with ExitStack() as stack:
+        stack.enter_context(_make_multi_curriculum(client, _NAVENDU_ID, [_PROG_GSOC, _PROG_MAD]))
+        resp = client.get(f"/api/programmes/{_PROG_CUET}/programme")
+
+    assert resp.status_code == 404
+    assert resp.get_json()["error"]["code"] == "programme_not_found"
+
+
+def test_no_programme_id_returns_selection_required(
+    content_pack: Path, tmp_path: Path
+) -> None:
+    """Curriculum-specific requests without a programme_id return 400."""
+    client = _authenticated_client(content_pack, tmp_path)
+    with client.session_transaction() as sess:
+        sess[SESSION_USER_KEY] = _NAVENDU_ID
+
+    resp = client.get("/api/programme")
+    assert resp.status_code == 400
+    assert resp.get_json()["error"]["code"] == "programme_selection_required"
+
+    resp = client.get("/api/today")
+    assert resp.status_code == 400
+    assert resp.get_json()["error"]["code"] == "programme_selection_required"
+
+
+def test_admin_requires_configuration_or_rejects(
+    content_pack: Path, tmp_path: Path
+) -> None:
+    """Non-admin users cannot modify assignments; fail closed when ADMIN_USER_IDS missing."""
+    client = _authenticated_client(content_pack, tmp_path)
+    with client.session_transaction() as sess:
+        sess[SESSION_USER_KEY] = _NAVENDU_ID
+
+    # No ADMIN_USER_IDS configured -> fail closed.
+    resp = client.post(
+        "/api/admin/assignments",
+        json={"owner_id": _VAISHNAVI_ID, "programme_id": _PROG_GSOC},
+    )
+    assert resp.status_code == 403
+    assert resp.get_json()["error"]["code"] == "admin_required"
+
+    resp = client.delete(
+        "/api/admin/assignments",
+        json={"owner_id": _VAISHNAVI_ID, "programme_id": _PROG_GSOC},
+    )
+    assert resp.status_code == 403
+    assert resp.get_json()["error"]["code"] == "admin_required"
+
+
+@pytest.mark.parametrize("method, expected", [("POST", 201), ("DELETE", 200)])
+def test_assignment_actor_and_backend_responses(content_pack, tmp_path, method, expected):
+    client = _authenticated_client(content_pack, tmp_path)
+    client.application.config.update(
+        ADMIN_USER_IDS=_NAVENDU_ID,
+        SUPABASE_URL="https://academy.invalid",
+        SUPABASE_SERVICE_ROLE_KEY="fixture-only",
+    )
+    path = "/api/admin/assignments"
+    data = {"owner_id": _NAVENDU_ID, "programme_id": _PROG_GSOC}
+    with patch("academy.account.httpx.Client") as transport:
+        assert client.open(path, method=method, json=data).status_code == 403
+        transport.assert_not_called()
+        with client.session_transaction() as sess:
+            sess[SESSION_USER_KEY] = _NAVENDU_ID
+        data["owner_id"] = _VAISHNAVI_ID
+        call = getattr(transport.return_value.__enter__.return_value, method.lower())
+        call.return_value.is_error = False
+        result = client.open(path, method=method, json=data)
+        assert result.status_code == expected
+        assert result.get_json()["owner_id"] == _VAISHNAVI_ID
+        assert b"fixture-only" not in result.data
+        if method == "POST":
+            assert call.call_args.kwargs["json"] == data
+        else:
+            assert call.call_args.kwargs["params"] == {k: f"eq.{v}" for k, v in data.items()}
+
+        call.return_value.is_error = True
+        call.return_value.text = "fixture-only"
+        for error in (None, OSError("fixture-only")):
+            call.side_effect = error
+            result = client.open(path, method=method, json=data)
+            assert result.status_code == 502
+            assert b"fixture-only" not in result.data
+
+
+def test_programme_switching_does_not_leak_data(
+    content_pack: Path, tmp_path: Path
+) -> None:
+    """Switching between programmes never leaks previously selected curriculum data."""
+    client = _authenticated_client(content_pack, tmp_path)
+    with client.session_transaction() as sess:
+        sess[SESSION_USER_KEY] = _NAVENDU_ID
+
+    with ExitStack() as stack:
+        stack.enter_context(_make_multi_curriculum(client, _NAVENDU_ID, [_PROG_GSOC, _PROG_MAD]))
+        # Open GSOC curriculum.
+        gsoc_resp = client.get(f"/api/programmes/{_PROG_GSOC}/programme")
+        assert gsoc_resp.status_code == 200
+        gsoc_data = gsoc_resp.get_json()
+        assert gsoc_data["id"] == "prog-" + _PROG_GSOC[:8]
+
+        # Switch to MAD-1 curriculum.
+        mad_resp = client.get(f"/api/programmes/{_PROG_MAD}/programme")
+        assert mad_resp.status_code == 200
+        mad_data = mad_resp.get_json()
+        assert mad_data["id"] == "prog-" + _PROG_MAD[:8]
+
+        # MAD-1 response must not contain GSOC content.
+        assert _PROG_GSOC not in str(mad_data)
+        assert "prog-" + _PROG_GSOC[:8] not in str(mad_data)
+
+        # Going back to GSOC still shows GSOC content.
+        gsoc_resp2 = client.get(f"/api/programmes/{_PROG_GSOC}/programme")
+        assert gsoc_resp2.status_code == 200
+        gsoc_data2 = gsoc_resp2.get_json()
+        assert gsoc_data2["id"] == "prog-" + _PROG_GSOC[:8]

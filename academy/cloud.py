@@ -65,14 +65,59 @@ def get_cloud_programme(user_id: str, programme_id: str) -> dict[str, Any] | Non
     return cloud_call(user_id, operation)
 
 
-def find_default_cloud_programme(user_id: str) -> dict[str, Any] | None:
-    rows = list_programmes(user_id)
-    if not rows:
+def _require_assigned_programme(
+    user_id: str, programme_id: str
+) -> dict[str, Any] | None:
+    """Return the assigned programme row if the learner is assigned to it.
+
+    Returns None when the learner has no assignment to ``programme_id``.
+    RLS on ``learner_curriculum_assignments`` guarantees a learner can only
+    see their own rows, so a returned row is proof of assignment.
+    """
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        rows = client.api_request(
+            token,
+            "GET",
+            "/rest/v1/learner_curriculum_assignments",
+            params={
+                "select": "programme_id",
+                "owner_id": f"eq.{user_id}",
+                "programme_id": f"eq.{programme_id}",
+            },
+        )
+        if not isinstance(rows, list):
+            raise AuthProtocolError()
+        return rows
+
+    rows = cloud_call(user_id, operation)
+    if not any(row.get("programme_id") == programme_id for row in rows):
         return None
-    for row in rows:
-        if row.get("client_key") == "gsoc-academy":
-            return row
-    return rows[0]
+    programme = get_cloud_programme(user_id, programme_id)
+    return programme if programme and programme.get("id") == programme_id else None
+
+
+def cloud_list_assigned_programmes(user_id: str) -> list[dict[str, Any]]:
+    """Return all programmes assigned to the authenticated learner.
+
+    Uses the security-definer RPC so the result is filtered to the caller's
+    own assignments and joined with programme metadata.
+    """
+    client = account.get_service().api_client()
+
+    def operation(token: str):
+        result = client.api_request(
+            token,
+            "POST",
+            "/rest/v1/rpc/get_learner_assigned_programmes",
+            json_body={},
+        )
+        if not isinstance(result, list):
+            raise AuthProtocolError()
+        return result
+
+    return cloud_call(user_id, operation)
 
 
 def list_curriculum(user_id: str, programme_id: str) -> dict[str, Any] | None:
@@ -117,6 +162,7 @@ def list_curriculum(user_id: str, programme_id: str) -> dict[str, Any] | None:
             "/rest/v1/activity_progress",
             params={
                 "select": "activity_id,completed,completed_at",
+                "owner_id": f"eq.{user_id}",
                 "completed": "eq.true",
             },
         )
@@ -131,11 +177,14 @@ def list_curriculum(user_id: str, programme_id: str) -> dict[str, Any] | None:
         )
         if not all(isinstance(value, list) for value in (weeks, activities, progress, quizzes)):
             raise AuthProtocolError()
+        if programme[0].get("client_key") == "iitm-mad1-dbms-endterm-2027-01-10":
+            activities.sort(key=lambda row: (row["day_number"], row["references_json"][0]["session_order"]))
+        activity_ids = {row["id"] for row in activities}
         return {
             "programme": programme[0],
             "weeks": weeks,
             "activities": activities,
-            "progress": progress,
+            "progress": [row for row in progress if row["activity_id"] in activity_ids],
             "quizzes": quizzes,
         }
 
@@ -243,14 +292,14 @@ def check_question_bank_answer(user_id: str, bank_id: str, question_id: str, res
     return cloud_call(user_id, operation)
 
 
-def get_quiz(user_id: str, quiz_id: str) -> dict[str, Any]:
+def get_quiz(user_id: str, quiz_id: str, *, endterm: bool = False) -> dict[str, Any]:
     client = account.get_service().api_client()
 
     def operation(token: str):
         result = client.api_request(
             token,
             "POST",
-            "/rest/v1/rpc/get_curriculum_quiz",
+            "/rest/v1/rpc/get_endterm_quiz" if endterm else "/rest/v1/rpc/get_curriculum_quiz",
             json_body={"p_quiz_id": quiz_id},
         )
         if not isinstance(result, dict):
@@ -260,14 +309,14 @@ def get_quiz(user_id: str, quiz_id: str) -> dict[str, Any]:
     return cloud_call(user_id, operation)
 
 
-def submit_quiz_attempt(user_id: str, quiz_id: str, answers: dict[str, Any], submission_key: str | None) -> dict[str, Any]:
+def submit_quiz_attempt(user_id: str, quiz_id: str, answers: dict[str, Any], submission_key: str | None, *, endterm: bool = False) -> dict[str, Any]:
     client = account.get_service().api_client()
 
     def operation(token: str):
         result = client.api_request(
             token,
             "POST",
-            "/rest/v1/rpc/submit_curriculum_quiz_attempt",
+            "/rest/v1/rpc/submit_endterm_quiz_attempt" if endterm else "/rest/v1/rpc/submit_curriculum_quiz_attempt",
             json_body={
                 "p_quiz_id": quiz_id,
                 "p_answers": answers,
@@ -314,7 +363,6 @@ def upsert_activity_progress(
                 "activity_id": activity_id,
                 "completed": completed,
                 "completed_at": completed_at,
-                "updated_at": completed_at,
             },
             prefer="resolution=merge-duplicates,return=representation",
         )

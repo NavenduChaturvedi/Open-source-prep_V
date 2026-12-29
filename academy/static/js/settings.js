@@ -51,7 +51,7 @@
         A.emptyStateHtml({
           icon: "calendar",
           title: "No start date is set",
-          message: "Choose a start date above to activate the 84-day schedule and see today's planned activities.",
+          message: "Choose a start date above to activate the study schedule and see today's planned activities.",
           actionHtml: '<button type="button" class="btn btn-secondary btn-sm" id="focus-start-date">Choose a start date</button>'
         }) +
         "</div>"
@@ -78,15 +78,15 @@
       '<div class="schedule-fact"><span>Today</span><strong>' + A.escapeHtml(A.formatDateOnly(today.date)) + "</strong></div>" +
       '<div class="schedule-fact"><span>Current position</span><strong>' +
       (today.status === "active" && today.day_number
-        ? "Day " + today.day_number + " of 84"
+        ? "Day " + today.day_number + " of " + state.programme.total_days
         : today.status === "before_start"
           ? "Not started yet"
           : today.status === "after_end"
-            ? "84-day window complete"
+            ? "Schedule complete"
             : "—") +
       "</strong></div>" +
       '<div class="schedule-fact"><span>Projected finish</span><strong>' +
-      A.escapeHtml(A.formatDateOnly(A.addDaysToDateString(today.start_date, 83), "short")) +
+      A.escapeHtml(A.formatDateOnly(A.addDaysToDateString(today.start_date, state.programme.total_days - 1), "short")) +
       "</strong></div>" +
       "</div>";
 
@@ -102,7 +102,7 @@
     } else if (today.status === "after_end") {
       body =
         '<div class="schedule-day">' +
-        '<div class="notice notice--info"><div><strong>The 84-day schedule has ended.</strong> Your completed work and quiz attempts are still available to revisit.</div></div>' +
+        '<div class="notice notice--info"><div><strong>The study schedule has ended.</strong> Your completed work and quiz attempts are still available to revisit.</div></div>' +
         '<div class="today-actions"><a class="btn btn-secondary btn-sm" href="/">Open dashboard</a><a class="btn btn-secondary btn-sm" href="/progress">Review progress</a></div>' +
         "</div>";
     } else if (today.status === "active" && today.day) {
@@ -201,7 +201,7 @@
       "<li><span>Ready weeks</span><strong>" + A.formatNumber(readyWeeks) + " of " + A.formatNumber(weeks.length) + "</strong></li>" +
       "<li><span>Outline weeks</span><strong>" + A.formatNumber(outlineWeeks) + "</strong></li>" +
       "<li><span>API health</span><strong>" + (apiHealthy ? "OK" : "Unavailable") + "</strong></li>" +
-      "<li><span>Storage</span><strong>Local SQLite on this device</strong></li>" +
+      "<li><span>Storage</span><strong>Cloud · Supabase</strong></li>" +
       "</ul>" +
       '<div class="notice notice--info local-note">This workspace is local-first: learning, schedules, notes and progress stay in local files and SQLite. Optional account sign-in keeps tokens only in process memory and Windows Credential Manager. Only allowlisted events for programmes you explicitly mark as shared are uploaded by background sync.</div>' +
       "</section>"
@@ -291,7 +291,7 @@
     session = session || { configured: false, signed_in: false, account: null, device: null, error: null };
     var heading =
       '<h2 id="account-title">Account &amp; sync</h2>' +
-      "<p>Sign in with the academy account provisioned for you. Passwords go only to the local Flask server; access tokens stay in server memory and the refresh token stays in Windows Credential Manager, never in this browser or SQLite.</p>";
+      "<p>Sign in with the academy account provisioned for you. The server handles sign-in. Refresh tokens stay in Windows Credential Manager on supported desktops or in server memory on the hosted app.</p>";
 
     var noticeHtml = renderAccountNotice(session);
     if (!session.signed_in) {
@@ -469,6 +469,7 @@
         if (passwordInput) passwordInput.disabled = true;
         try {
           var result = await A.api.post("/api/account/login", { email: email, password: password });
+          A.setActiveProgrammeId("");
           state.account = result;
           state.accountEmail = "";
           state.accountBlocked = false;
@@ -514,6 +515,7 @@
         signoutButton.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Signing out…</span>';
         try {
           var result = await A.api.post("/api/account/logout");
+          A.setActiveProgrammeId("");
           state.account = result;
           state.accountEmail = "";
           state.accountBlocked = false;
@@ -628,7 +630,7 @@
     if (!programme) {
       root.innerHTML =
         '<div class="settings-grid"><div class="settings-column">' +
-        '<section class="card form-card" aria-labelledby="no-curriculum-title"><h2 id="no-curriculum-title">No curriculum assigned</h2><p>This workspace has no personal programme or start date yet. Question-bank resources are available separately.</p></section>' +
+        '<section class="card form-card" aria-labelledby="no-curriculum-title"><h2 id="no-curriculum-title">No curriculum selected</h2><p>Choose an assigned curriculum on the <a href="/">dashboard</a> to manage its start date. Question-bank resources are available separately.</p></section>' +
         '</div><div class="settings-column"><section class="card form-card account-card" id="account-card" aria-labelledby="account-title">' + renderAccountInner(state.account) + '</section></div></div>';
       bindAccountSection();
       return;
@@ -641,7 +643,7 @@
       '<div class="settings-column">' +
       '<section class="card form-card" aria-labelledby="start-date-title">' +
       '<h2 id="start-date-title">Programme start date</h2>' +
-      "<p>Set the day your 84-day schedule begins. You can change it at any time without losing completed activities or quiz attempts.</p>" +
+      "<p>Set the day your study schedule begins. You can change it at any time without losing completed activities or quiz attempts.</p>" +
       '<form class="settings-form" id="start-date-form" novalidate>' +
       '<div class="form-field">' +
       '<label for="start-date-input">Start date</label>' +
@@ -754,27 +756,22 @@
     A.setLoading(root, "Loading settings…");
     try {
       var results = await Promise.allSettled([
-        A.api.get("/api/programmes"),
-        A.api.get("/api/settings/start-date"),
+        A.getActiveProgrammeId() ? A.api.get("/api/programme") : null,
         A.api.get("/api/health"),
         A.api.get("/api/account/session"),
         A.api.get("/api/sync/status")
       ]);
       if (results[0].status !== "fulfilled") throw results[0].reason;
 
-      var programmes = results[0].value.programmes || [];
-      var programme = programmes.length ? programmes[0] : null;
-      var startDate = null;
-      if (results[1].status === "fulfilled") {
-        startDate = results[1].value.start_date || null;
-      }
-      var health = results[2].status === "fulfilled" ? results[2].value : null;
-      var syncStatus = results[4].status === "fulfilled" ? results[4].value : null;
+      var programme = results[0].value;
+      var startDate = programme ? programme.start_date : null;
+      var health = results[1].status === "fulfilled" ? results[1].value : null;
+      var syncStatus = results[3].status === "fulfilled" ? results[3].value : null;
       var accountSession;
-      if (results[3].status === "fulfilled") {
-        accountSession = results[3].value;
+      if (results[2].status === "fulfilled") {
+        accountSession = results[2].value;
       } else {
-        var accountError = results[3].reason;
+        var accountError = results[2].reason;
         accountSession = {
           configured: false,
           signed_in: false,

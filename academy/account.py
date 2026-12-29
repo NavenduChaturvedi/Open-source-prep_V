@@ -22,6 +22,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+import httpx
+
 from flask import Flask, current_app, request, session
 
 from . import db
@@ -1397,3 +1399,153 @@ def profile_response(data: Any) -> dict[str, Any]:
         raise
     csrf_token = ensure_csrf_token()
     return _with_csrf(payload, csrf_token)
+
+
+# ---------------------------------------------------------------------------
+# Administrator authorization for learner curriculum assignments
+# ---------------------------------------------------------------------------
+
+ADMIN_USER_IDS_KEY = "ADMIN_USER_IDS"
+SUPABASE_SERVICE_ROLE_KEY_KEY = "SUPABASE_SERVICE_ROLE_KEY"
+
+
+def _read_admin_user_ids(app: Flask) -> set[str]:
+    """Return the configured administrator user IDs, or an empty set.
+
+    Fails closed: if ``ADMIN_USER_IDS`` is not configured, no user is an
+    administrator and assignment-mutating endpoints reject all requests.
+    """
+    raw = app.config.get(ADMIN_USER_IDS_KEY)
+    if not raw:
+        return set()
+    if isinstance(raw, str):
+        return {uid.strip() for uid in raw.split(",") if uid.strip()}
+    if isinstance(raw, (list, tuple, set)):
+        return {str(uid).strip() for uid in raw if str(uid).strip()}
+    return set()
+
+
+def is_admin(user_id: str, app: Flask | None = None) -> bool:
+    """Return True when ``user_id`` is a configured administrator.
+
+    Fails closed: missing or empty configuration means no administrators.
+    """
+    if app is None:
+        try:
+            app = current_app  # type: ignore[name-defined]
+        except Exception:
+            return False
+    return user_id in _read_admin_user_ids(app)
+
+
+def _require_admin(user_id: str, app: Flask) -> None:
+    """Raise AccountError(403) when ``user_id`` is not an administrator."""
+    if not is_admin(user_id, app):
+        raise AccountError(
+            403,
+            "admin_required",
+            "Only an administrator can modify learner curriculum assignments.",
+        )
+
+
+def _service_role_headers(app: Flask) -> dict[str, str]:
+    """Build headers for backend-only Supabase service-role calls.
+
+    The service-role key is read from configuration and is never returned to
+    the frontend.  Fails closed when the key is missing.
+    """
+    key = app.config.get(SUPABASE_SERVICE_ROLE_KEY_KEY) or os.environ.get(
+        "SUPABASE_SERVICE_ROLE_KEY"
+    )
+    if not key or not isinstance(key, str) or not key.strip():
+        raise AccountError(
+            503,
+            "service_role_not_configured",
+            "The service-role key is not configured for this workspace.",
+        )
+    url = app.config.get("SUPABASE_URL") or os.environ.get("SUPABASE_URL", "")
+    if not url or not isinstance(url, str) or not url.strip():
+        raise AccountError(
+            503,
+            "supabase_url_not_configured",
+            "The Supabase URL is not configured for this workspace.",
+        )
+    return {
+        "apikey": key.strip(),
+        "Authorization": f"Bearer {key.strip()}",
+        "base_url": url.rstrip("/"),
+    }
+
+
+def admin_assign_programme(
+    admin_user_id: str, target_owner_id: str, programme_id: str, app: Flask
+) -> dict[str, str]:
+    """Assign a programme to a learner (administrator only).
+
+    Uses the backend-only service-role client so RLS does not block the
+    server-side mutation.  The assignment is idempotent: re-assigning the
+    same learner/programme pair is a no-op.
+    """
+    _require_admin(admin_user_id, app)
+    headers = _service_role_headers(app)
+
+    with httpx.Client(
+        base_url=headers["base_url"],
+        headers={
+            "apikey": headers["apikey"],
+            "Authorization": headers["Authorization"],
+            "Prefer": "resolution=merge-duplicates,return=minimal",
+        },
+        timeout=30,
+    ) as client:
+        response = client.post(
+            "/rest/v1/learner_curriculum_assignments",
+            params={"on_conflict": "owner_id,programme_id"},
+            json={
+                "owner_id": target_owner_id,
+                "programme_id": programme_id,
+            },
+        )
+        if response.is_error:
+            raise AccountError(
+                502,
+                "assignment_failed",
+                "Could not assign programme.",
+            )
+    return {"owner_id": target_owner_id, "programme_id": programme_id, "status": "assigned"}
+
+
+def admin_remove_assignment(
+    admin_user_id: str, target_owner_id: str, programme_id: str, app: Flask
+) -> dict[str, str]:
+    """Remove a learner's programme assignment (administrator only).
+
+    Only the assignment row is deleted.  Historical progress, quiz attempts
+    and start dates for the learner/programme pair are preserved in their
+    own tables.
+    """
+    _require_admin(admin_user_id, app)
+    headers = _service_role_headers(app)
+
+    with httpx.Client(
+        base_url=headers["base_url"],
+        headers={
+            "apikey": headers["apikey"],
+            "Authorization": headers["Authorization"],
+        },
+        timeout=30,
+    ) as client:
+        response = client.delete(
+            "/rest/v1/learner_curriculum_assignments",
+            params={
+                "owner_id": f"eq.{target_owner_id}",
+                "programme_id": f"eq.{programme_id}",
+            },
+        )
+        if response.is_error:
+            raise AccountError(
+                502,
+                "assignment_removal_failed",
+                "Could not remove assignment.",
+            )
+    return {"owner_id": target_owner_id, "programme_id": programme_id, "status": "removed"}

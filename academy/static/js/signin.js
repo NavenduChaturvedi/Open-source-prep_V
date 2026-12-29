@@ -44,6 +44,7 @@
           var apiError = result.payload && result.payload.error;
           throw new Error(apiError && apiError.message ? apiError.message : "Sign-in failed.");
         }
+        window.Academy.setActiveProgrammeId("");
         window.location.assign("/");
       })
       .catch(function (exception) {

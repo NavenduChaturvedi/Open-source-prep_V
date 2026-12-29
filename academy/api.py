@@ -1,15 +1,13 @@
 """JSON API for programme retrieval, scheduling, learning progress and quizzes.
 
-Legacy ``/api/...`` routes always alias the built-in ``gsoc-academy``
-programme.  Programme-scoped routes live under ``/api/programmes/<id>/...`` and
-return the same payload shapes without exposing internal programme or sync
-metadata.
+Curriculum routes require an explicit assigned programme. Unscoped aliases
+return a selection error for authenticated callers.
 """
 
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -17,9 +15,10 @@ from flask import Blueprint, current_app, jsonify, request, session
 
 from . import account, db, learning, outbox, programmes, quiz, sync
 from .auth_client import AuthApiError
+from .sync.client import SyncPermissionError
 from .cloud import (
     check_question_bank_answer as cloud_check_question_bank_answer,
-    find_default_cloud_programme,
+    cloud_list_assigned_programmes,
     get_question_bank,
     get_quiz as cloud_get_quiz,
     list_curriculum,
@@ -30,6 +29,7 @@ from .cloud import (
     set_start_date as cloud_set_start_date,
     submit_quiz_attempt as cloud_submit_quiz_attempt,
     upsert_activity_progress,
+    _require_assigned_programme as require_assigned_programme,
 )
 from .content import (
     Activity,
@@ -71,6 +71,11 @@ def handle_account_error(error: account.AccountError):
 
 @api.errorhandler(Exception)
 def handle_unexpected_error(error: Exception):
+    if request.endpoint in {f"{api.name}.admin_assign_assignment", f"{api.name}.admin_remove_assignment_endpoint"}:
+        return jsonify({"error": {
+            "code": "assignment_unavailable",
+            "message": "Could not update curriculum assignments.",
+        }}), 502
     return (
         jsonify({"error": {"code": "internal_error", "message": str(error)}}),
         500,
@@ -107,6 +112,7 @@ def enforce_account_csrf():
         or path.startswith("/api/sync/")
         or path == "/api/shared"
         or path.startswith("/api/shared/")
+        or request.endpoint == "api.update_programme_visibility"
     )
     if protected:
         if not account.csrf_header_valid():
@@ -148,22 +154,36 @@ def _get_programme(programme_id: str = DEFAULT_PROGRAMME_ID) -> Programme:
         ) from exc
 
 
-def _require_programme_known(programme_id: str) -> None:
-    """Check registration without loading content.
+def _programme_id(value: str | None) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ApiError(400, "programme_selection_required", "Select a curriculum to continue.")
+    return value.strip()
 
-    Legacy start-date and attempt endpoints worked without loading content;
-    keep that behaviour for the built-in programme while still returning a
-    clear 404 for an unknown scoped programme id.
-    """
-    if programme_id == DEFAULT_PROGRAMME_ID:
-        return
-    row = db.get_db().execute(
-        "SELECT 1 FROM programmes WHERE id = ?", (programme_id,)
-    ).fetchone()
-    if row is None:
-        raise ApiError(
-            404, "programme_not_found", f"Unknown programme '{programme_id}'"
-        )
+
+def _assigned_metadata(user_id: str, programme_id: str | None) -> dict[str, Any]:
+    programme = require_assigned_programme(user_id, _programme_id(programme_id))
+    if programme is None:
+        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
+    return programme
+
+
+def _local_assignment(value: str | None) -> tuple[str, str]:
+    """Resolve a local key or cloud UUID only inside the bound learner's queue."""
+    programme_id = _programme_id(value)
+    user_id = _cloud_user()
+    if account.get_service().get_binding() != user_id:
+        raise ApiError(403, "account_mismatch", "This queue is not bound to this account.")
+    rows = db.get_db().execute(
+        "SELECT id, cloud_programme_id FROM programmes WHERE id = ? OR cloud_programme_id = ?",
+        (programme_id, programme_id),
+    ).fetchall()
+    if len(rows) != 1:
+        raise ApiError(404, "programme_not_found", "No matching local curriculum.")
+    cloud_id = rows[0]["cloud_programme_id"]
+    if not cloud_id:
+        raise ApiError(409, "cloud_programme_not_ready", "A cloud programme mapping is required.")
+    _assigned_metadata(user_id, cloud_id)
+    return rows[0]["id"], cloud_id
 
 
 def _programme_content_root(programme_id: str) -> Path:
@@ -210,9 +230,11 @@ def _require_start_date(programme_id: str = DEFAULT_PROGRAMME_ID) -> date:
     return start_date
 
 
-def _request_date() -> date:
+def _request_date(programme: dict[str, Any]) -> date:
     raw = request.args.get("date")
     if raw is None:
+        if programme.get("client_key") == "iitm-mad1-dbms-endterm-2027-01-10":
+            return datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
         return date.today()
     try:
         return learning.parse_iso_date(raw, field="date")
@@ -293,15 +315,26 @@ def _cloud_user() -> str:
     return user_id
 
 
-def _default_cloud_programme(user_id: str) -> dict[str, Any] | None:
-    return find_default_cloud_programme(user_id)
+def _cloud_curriculum(
+    user_id: str, programme_id: str
+) -> dict[str, Any] | None:
+    """Fetch the curriculum for a programme the learner is assigned to.
 
-
-def _cloud_curriculum(user_id: str) -> dict[str, Any] | None:
-    programme = _default_cloud_programme(user_id)
+    Validates the assignment before loading any learner-specific data.
+    Returns None when the learner is not assigned to ``programme_id``.
+    """
+    programme = require_assigned_programme(user_id, programme_id)
     if programme is None:
         return None
-    return list_curriculum(user_id, programme["id"])
+    return list_curriculum(user_id, programme_id)
+
+
+def _assigned_curriculum(programme_id: str | None) -> tuple[str, dict[str, Any]]:
+    user_id = _cloud_user()
+    curriculum = _cloud_curriculum(user_id, _programme_id(programme_id))
+    if curriculum is None:
+        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
+    return user_id, curriculum
 
 
 def _cloud_week_map(weeks: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -521,7 +554,8 @@ def _cloud_organise_weeks(
                 "is_ready": week["status"] == "ready",
                 "day_start": days[0]["day"] if days else first_day,
                 "day_end": days[-1]["day"] if days else first_day + 6,
-                "resources_markdown": _week_resources_markdown(week_number, week),
+                "resources_markdown": (_week_resources_markdown(week_number, week)
+                                       if programme.get("client_key") == DEFAULT_PROGRAMME_ID else None),
                 "days": days,
                 "progress": {
                     "completed": completed,
@@ -700,25 +734,21 @@ def _programme_payload(
 @api.get("/programmes")
 def list_programmes():
     user_id = _cloud_user()
-    entries = cloud_list_programmes(user_id)
+    entries = cloud_list_assigned_programmes(user_id)
     return jsonify({"count": len(entries), "programmes": entries})
 
 
 @api.get("/programmes/<programme_id>")
 def get_programme_metadata(programme_id: str):
     user_id = _cloud_user()
-    entries = cloud_list_programmes(user_id)
-    for entry in entries:
-        if entry["id"] == programme_id:
-            return jsonify(entry)
-    raise ApiError(
-        404, "programme_not_found", f"Unknown programme '{programme_id}'"
-    )
+    return jsonify(_assigned_metadata(user_id, programme_id))
 
 
+@api.put("/visibility")
+@api.put("/programmes/visibility")
 @api.put("/programmes/<programme_id>/visibility")
-def update_programme_visibility(programme_id: str):
-    _require_programme_known(programme_id)
+def update_programme_visibility(programme_id: str | None = None):
+    programme_id, _ = _local_assignment(programme_id)
     data = _json_object()
     unknown = sorted(set(data) - {"shared"})
     if unknown:
@@ -746,9 +776,10 @@ def update_programme_visibility(programme_id: str):
 
 @api.get("/internal/outbox")
 def get_outbox_status():
-    programme_id = request.args.get("programme_id")
-    if programme_id is not None:
-        _require_programme_known(programme_id)
+    ids = request.args.getlist("programme_id")
+    if len(ids) > 1:
+        raise ApiError(400, "invalid_request", "Specify exactly one programme_id.")
+    programme_id, _ = _local_assignment(ids[0] if ids else None)
     summary = outbox.outbox_summary(
         db.get_db(), programme_id=programme_id
     )
@@ -757,11 +788,8 @@ def get_outbox_status():
 
 @api.get("/programme")
 @api.get("/programmes/<programme_id>/programme")
-def get_programme(programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
+def get_programme(programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     programme = curriculum["programme"]
     weeks = curriculum["weeks"]
     activities = curriculum["activities"]
@@ -776,9 +804,11 @@ def get_programme(programme_id: str = DEFAULT_PROGRAMME_ID):
     return jsonify(
         {
             "id": programme.get("client_key") or str(programme["id"]),
+            "programme_id": str(programme["id"]),
             "title": programme["title"],
             "description": programme.get("description") or "",
             "total_weeks": len(weeks),
+            "total_days": programme.get("total_days"),
             "days_per_week": programme.get("days_per_week") or 7,
             "daily_minutes": programme.get("daily_minutes") or 90,
             "start_date": start_date.isoformat() if start_date else None,
@@ -794,11 +824,8 @@ def read_start_date_cloud(user_id: str, programme_id: str) -> date | None:
 
 @api.get("/weeks/<int:week_number>")
 @api.get("/programmes/<programme_id>/weeks/<int:week_number>")
-def get_week(week_number: int, programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
+def get_week(week_number: int, programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     weeks = curriculum["weeks"]
     activities = curriculum["activities"]
     progress = curriculum["progress"]
@@ -814,16 +841,13 @@ def get_week(week_number: int, programme_id: str = DEFAULT_PROGRAMME_ID):
     week_payload = next((w for w in weeks_payload if w["week"] == week_number), None)
     if week_payload is None:
         raise ApiError(404, "week_not_found", f"Unknown week '{week_number}'")
-    return jsonify(week_payload)
+    return jsonify({**week_payload, "total_weeks": len(weeks)})
 
 
 @api.get("/days/<int:day_number>")
 @api.get("/programmes/<programme_id>/days/<int:day_number>")
-def get_day(day_number: int, programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
+def get_day(day_number: int, programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     weeks = curriculum["weeks"]
     activities = curriculum["activities"]
     progress = curriculum["progress"]
@@ -850,11 +874,8 @@ def get_day(day_number: int, programme_id: str = DEFAULT_PROGRAMME_ID):
 
 @api.get("/activities/<activity_id>")
 @api.get("/programmes/<programme_id>/activities/<activity_id>")
-def get_activity(activity_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
+def get_activity(activity_id: str, programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     activities = curriculum["activities"]
     weeks = curriculum["weeks"]
     progress = curriculum["progress"]
@@ -876,22 +897,16 @@ def get_activity(activity_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
 
 @api.get("/settings/start-date")
 @api.get("/programmes/<programme_id>/settings/start-date")
-def read_start_date(programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
+def read_start_date(programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     start_date = cloud_read_start_date(user_id, curriculum["programme"]["id"])
     return jsonify({"start_date": start_date.isoformat() if start_date else None})
 
 
 @api.put("/settings/start-date")
 @api.put("/programmes/<programme_id>/settings/start-date")
-def update_start_date(programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
+def update_start_date(programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     data = _json_object()
     unknown = sorted(set(data) - {"start_date"})
     if unknown:
@@ -913,16 +928,13 @@ def update_start_date(programme_id: str = DEFAULT_PROGRAMME_ID):
 
 @api.get("/today")
 @api.get("/programmes/<programme_id>/today")
-def get_today(programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        return jsonify({"date": None, "start_date": None, "status": "no_curriculum", "day_number": None, "day": None})
+def get_today(programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     programme = curriculum["programme"]
     start_date = read_start_date_cloud(user_id, programme["id"])
     if start_date is None:
         raise ApiError(409, "start_date_not_set", "Set the programme start date before requesting a schedule.")
-    on_date = _request_date()
+    on_date = _request_date(programme)
     day_number = learning.scheduled_day_number(start_date, on_date)
     weeks_payload = _cloud_organise_weeks(
         programme, curriculum["weeks"], curriculum["activities"],
@@ -955,18 +967,15 @@ def get_today(programme_id: str = DEFAULT_PROGRAMME_ID):
 
 @api.get("/catch-up")
 @api.get("/programmes/<programme_id>/catch-up")
-def get_catch_up(programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
+def get_catch_up(programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     programme = curriculum["programme"]
     start_date = read_start_date_cloud(user_id, programme["id"])
     if start_date is None:
         raise ApiError(409, "start_date_not_set", "Set the programme start date before requesting catch-up.")
-    on_date = _request_date()
+    on_date = _request_date(programme)
     current_day = learning.scheduled_day_number(start_date, on_date)
-    through_day = min(max(current_day - 1, 0), 84)
+    through_day = min(max(current_day - 1, 0), programme.get("total_days") or 7 * len(curriculum["weeks"]))
     quiz_map = _cloud_quiz_map(curriculum["quizzes"])
     completed_map = _cloud_completed_map(curriculum["progress"])
     week_by_number = {w["week_number"]: w for w in curriculum["weeks"]}
@@ -1002,11 +1011,8 @@ def get_catch_up(programme_id: str = DEFAULT_PROGRAMME_ID):
 
 @api.post("/activities/<activity_id>/complete")
 @api.post("/programmes/<programme_id>/activities/<activity_id>/complete")
-def complete_activity(activity_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
+def complete_activity(activity_id: str, programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     activities = curriculum["activities"]
     weeks = curriculum["weeks"]
     progress = curriculum["progress"]
@@ -1023,17 +1029,14 @@ def complete_activity(activity_id: str, programme_id: str = DEFAULT_PROGRAMME_ID
     upsert_activity_progress(
         user_id, activity["id"], True, completed_at
     )
-    payload = _cloud_activity_payload(activity, week, _cloud_quiz_map(curriculum["quizzes"]), {activity["activity_key"]: completed_at})
+    payload = _cloud_activity_payload(activity, week, _cloud_quiz_map(curriculum["quizzes"]), {activity["id"]: completed_at})
     return jsonify(payload)
 
 
 @api.delete("/activities/<activity_id>/complete")
 @api.delete("/programmes/<programme_id>/activities/<activity_id>/complete")
-def undo_activity(activity_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
+def undo_activity(activity_id: str, programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     activities = curriculum["activities"]
     weeks = curriculum["weeks"]
     week_by_id = _cloud_week_map(weeks)
@@ -1052,19 +1055,44 @@ def undo_activity(activity_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
 
 @api.get("/quizzes/<quiz_id>")
 @api.get("/programmes/<programme_id>/quizzes/<quiz_id>")
-def get_quiz(quiz_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
+def get_quiz(quiz_id: str, programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     quizzes = curriculum["quizzes"]
     quiz_row = next(
         (q for q in quizzes if (q.get("quiz_key") or str(q["id"])) == quiz_id), None
     )
     if quiz_row is None:
         raise ApiError(404, "quiz_not_found", f"Unknown quiz '{quiz_id}'")
-    quiz_result = cloud_get_quiz(user_id, str(quiz_row["id"]))
-    return jsonify(quiz_result)
+    endterm = quiz_row.get("content_version") == "endterm-2027-v1"
+    quiz_result = cloud_get_quiz(user_id, str(quiz_row["id"]), endterm=endterm)
+    activity = next((row for row in curriculum["activities"]
+                     if row["id"] == quiz_row["activity_id"]), None)
+    day = quiz_result.get("day") or (activity["day_number"] if activity else None)
+    # Only public question fields belong in the pre-submission response.
+    questions = []
+    for item in quiz_result["questions"]:
+        questions.append({
+            "id": item["id"],
+            "type": item["question_type"],
+            "question_type": item["question_type"],
+            "question_key": item.get("question_key", item["id"]),
+            "prompt": item["prompt"],
+            "points": item["points"],
+            "options": [{"id": option["id"], "text": option["text"]}
+                        for option in item.get("options") or []],
+        })
+    return jsonify({
+        "id": quiz_id,
+        "title": quiz_result["title"],
+        "day": day,
+        "week": (day - 1) // 7 + 1 if day else None,
+        "minutes": quiz_result.get("minutes", 0),
+        "max_score": sum(question["points"] for question in questions),
+        "endterm": endterm,
+        "activity_id": quiz_result["activity_id"],
+        "pass_percentage": quiz_result["pass_percentage"],
+        "questions": questions,
+    })
 
 
 def get_quiz_cloud(user_id: str, quiz_id: str) -> dict[str, Any]:
@@ -1073,8 +1101,8 @@ def get_quiz_cloud(user_id: str, quiz_id: str) -> dict[str, Any]:
 
 @api.post("/quizzes/<quiz_id>/attempts")
 @api.post("/programmes/<programme_id>/quizzes/<quiz_id>/attempts")
-def submit_quiz_attempt(quiz_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
-    programme = _get_programme(programme_id)
+def submit_quiz_attempt(quiz_id: str, programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     data = _json_object()
     unknown = sorted(set(data) - {"answers", "submission_id"})
     if unknown:
@@ -1087,10 +1115,6 @@ def submit_quiz_attempt(quiz_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
         raise ApiError(400, "invalid_request", "'answers' is required.")
     submission_key = _submission_key(data)
 
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
     quizzes = curriculum["quizzes"]
     quiz_row = next(
         (q for q in quizzes if (q.get("quiz_key") or str(q["id"])) == quiz_id), None
@@ -1099,7 +1123,8 @@ def submit_quiz_attempt(quiz_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
         raise ApiError(404, "quiz_not_found", f"Unknown quiz '{quiz_id}'")
     try:
         attempt = cloud_submit_quiz_attempt(
-            user_id, str(quiz_row["id"]), data["answers"], submission_key
+            user_id, str(quiz_row["id"]), data["answers"], submission_key,
+            endterm=quiz_row.get("content_version") == "endterm-2027-v1",
         )
     except AuthApiError as exc:
         if exc.status_code == 409:
@@ -1111,11 +1136,8 @@ def submit_quiz_attempt(quiz_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
 
 @api.get("/quizzes/<quiz_id>/attempts")
 @api.get("/programmes/<programme_id>/quizzes/<quiz_id>/attempts")
-def list_quiz_attempts(quiz_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        raise ApiError(404, "programme_not_found", "No curriculum is assigned to this account.")
+def list_quiz_attempts(quiz_id: str, programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     quizzes = curriculum["quizzes"]
     quiz_row = next(
         (q for q in quizzes if (q.get("quiz_key") or str(q["id"])) == quiz_id), None
@@ -1130,18 +1152,15 @@ def list_quiz_attempts(quiz_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
 
 @api.get("/attempts/<path:attempt_id>")
 @api.get("/programmes/<programme_id>/attempts/<path:attempt_id>")
-def get_attempt(attempt_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
-    _cloud_user()
+def get_attempt(attempt_id: str, programme_id: str | None = None):
+    _assigned_metadata(_cloud_user(), programme_id)
     raise ApiError(404, "attempt_not_found", "Attempt detail is only available through the quiz attempts list.")
 
 
 @api.get("/projects")
 @api.get("/programmes/<programme_id>/projects")
-def list_projects(programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        return jsonify({"count": 0, "projects": []})
+def list_projects(programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     programme = curriculum["programme"]
     projects_raw = programme.get("projects") or []
     projects = []
@@ -1163,11 +1182,8 @@ def list_projects(programme_id: str = DEFAULT_PROGRAMME_ID):
 
 @api.get("/projects/<project_id>")
 @api.get("/programmes/<programme_id>/projects/<project_id>")
-def get_project(project_id: str, programme_id: str = DEFAULT_PROGRAMME_ID):
-    user_id = _cloud_user()
-    curriculum = _cloud_curriculum(user_id)
-    if curriculum is None:
-        raise ApiError(404, "project_not_found", "Unknown project.")
+def get_project(project_id: str, programme_id: str | None = None):
+    user_id, curriculum = _assigned_curriculum(programme_id)
     projects_raw = curriculum["programme"].get("projects") or []
     for project in projects_raw:
         if project.get("id") == project_id:
@@ -1349,21 +1365,6 @@ def _signed_in_user_id() -> str:
     return user_id
 
 
-def _get_cloud_programme_id(programme_id: str) -> str:
-    row = db.get_db().execute(
-        "SELECT cloud_programme_id FROM programmes WHERE id = ?",
-        (programme_id,),
-    ).fetchone()
-    cloud_id = row["cloud_programme_id"] if row is not None else None
-    if not isinstance(cloud_id, str) or not cloud_id:
-        raise ApiError(
-            409,
-            "cloud_programme_not_ready",
-            "Share this programme after it has been uploaded to the cloud.",
-        )
-    return cloud_id
-
-
 @api.get("/shared/dashboard")
 def shared_dashboard():
     user_id = _signed_in_user_id()
@@ -1421,10 +1422,12 @@ def shared_connection_revoke(connection_id: str):
     return jsonify(account.revoke_connection(user_id, connection_id))
 
 
+@api.put("/shared/visibility")
+@api.put("/shared/programmes/visibility")
 @api.put("/shared/programmes/<programme_id>/visibility")
-def shared_programme_visibility(programme_id: str):
+def shared_programme_visibility(programme_id: str | None = None):
     user_id = _signed_in_user_id()
-    _require_programme_known(programme_id)
+    programme_id, cloud_id = _local_assignment(programme_id)
     data = _json_object()
     unknown = sorted(set(data) - {"connection_id", "shared"})
     if unknown:
@@ -1436,20 +1439,14 @@ def shared_programme_visibility(programme_id: str):
     if not isinstance(shared, bool):
         raise ApiError(400, "invalid_request", "shared must be true or false.")
 
-    # Update local preference first so the worker and UI remain consistent,
-    # then confirm server visibility. The server remains authoritative.
+    try:
+        result = account.get_service().set_shared_visibility(
+            user_id, programme_id=cloud_id, connection_id=connection_id.strip(), shared=shared
+        )
+    except SyncPermissionError as exc:
+        raise ApiError(403, "sharing_denied", "Sharing was not authorized.") from exc
     outbox.set_programme_shared(db.get_db(), programme_id, shared)
-    result = account.set_shared_visibility(
-        user_id,
-        programme_id=_get_cloud_programme_id(programme_id),
-        connection_id=connection_id.strip(),
-        shared=shared,
-    )
-    if sync and hasattr(sync, "get_service"):
-        try:
-            sync.get_service().wake()
-        except Exception:
-            pass
+    _wake_cloud_sync()
     return jsonify(result)
 
 
@@ -1475,3 +1472,57 @@ def sync_now():
             "status": service.status_payload(),
         }
     )
+
+
+# ---------------------------------------------------------------------------
+# Administrator-controlled learner curriculum assignments
+# ---------------------------------------------------------------------------
+
+
+def _admin_user_id() -> str:
+    user_id = session.get(account.SESSION_USER_KEY)
+    if not isinstance(user_id, str) or not user_id:
+        raise account.AccountError(401, "not_signed_in", "Sign in to use this endpoint.")
+    return user_id
+
+
+@api.post("/admin/assignments")
+def admin_assign_assignment():
+    admin_user_id = _admin_user_id()
+    data = _json_object()
+    unknown = sorted(set(data) - {"owner_id", "programme_id"})
+    if unknown:
+        raise ApiError(
+            400,
+            "invalid_request",
+            f"Unknown field(s): {', '.join(unknown)}",
+        )
+    owner_id = data.get("owner_id")
+    programme_id = _programme_id(data.get("programme_id"))
+    if not isinstance(owner_id, str) or not owner_id.strip():
+        raise ApiError(400, "invalid_request", "'owner_id' is required.")
+    result = account.admin_assign_programme(
+        admin_user_id, owner_id.strip(), programme_id, current_app
+    )
+    return jsonify(result), 201
+
+
+@api.delete("/admin/assignments")
+def admin_remove_assignment_endpoint():
+    admin_user_id = _admin_user_id()
+    data = _json_object()
+    unknown = sorted(set(data) - {"owner_id", "programme_id"})
+    if unknown:
+        raise ApiError(
+            400,
+            "invalid_request",
+            f"Unknown field(s): {', '.join(unknown)}",
+        )
+    owner_id = data.get("owner_id")
+    programme_id = _programme_id(data.get("programme_id"))
+    if not isinstance(owner_id, str) or not owner_id.strip():
+        raise ApiError(400, "invalid_request", "'owner_id' is required.")
+    result = account.admin_remove_assignment(
+        admin_user_id, owner_id.strip(), programme_id, current_app
+    )
+    return jsonify(result)

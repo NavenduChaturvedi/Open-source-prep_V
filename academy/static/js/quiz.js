@@ -29,6 +29,8 @@
     if (type === "single_choice") return "Single choice";
     if (type === "multi_choice") return "Multiple choice";
     if (type === "true_false") return "True / false";
+    if (type === "numeric") return "Numeric answer";
+    if (type === "sql") return "SQL · self-review";
     if (type === "short_answer") return "Short answer";
     return String(type || "Question").replace(/_/g, " ");
   }
@@ -91,6 +93,9 @@
   }
 
   function formatCorrectAnswer(result, quizQuestion) {
+    if (result.type === "numeric" || result.type === "sql") {
+      return A.escapeHtml(String(result.correct_answer));
+    }
     if (result.type === "single_choice") {
       return A.escapeHtml(formatOptionLabel(quizQuestion, result.correct_answer));
     }
@@ -115,7 +120,7 @@
     }
     return questions.map(function (result, index) {
       var quizQuestion = getQuizQuestion(result.id);
-      var badge = result.correct
+      var badge = result.manual ? '<span class="review-badge">Self-review</span>' : result.correct
         ? '<span class="review-badge review-badge--correct">' + A.icon("check") + " Correct</span>"
         : '<span class="review-badge review-badge--incorrect">' + A.icon("alert") + " " + (result.answered ? "Incorrect" : "Not answered") + "</span>";
       var yourAnswer = formatSubmittedAnswer(result, quizQuestion);
@@ -159,7 +164,8 @@
       '<span class="chip">' + A.escapeHtml(questionTypeLabel(question.type)) + "</span>" +
       '<span class="question-points">' + A.formatNumber(points) + " " + plural(points, "point") + "</span>" +
       "</div>";
-    var prompt = '<h2 class="question-prompt" id="' + promptId + '">' + A.escapeHtml(question.prompt) + "</h2>";
+    var prompt = '<div class="question-prompt markdown-body" id="' + promptId + '">' +
+      window.AcademyMarkdown.render(question.prompt) + "</div>";
     var body = "";
 
     if (question.type === "single_choice") {
@@ -200,7 +206,10 @@
         '<span class="option-text">False</span>' +
         "</label>" +
         "</div>";
-    } else if (question.type === "short_answer") {
+    } else if (question.type === "sql") {
+      body = '<textarea class="short-answer-input" rows="5" name="' + name +
+        '" aria-label="SQL answer" placeholder="Compare with the reference query after submitting. No SQL is executed."></textarea>';
+    } else if (question.type === "short_answer" || question.type === "numeric") {
       body =
         '<label class="sr-only" for="q-' + index + '-short">Your answer</label>' +
         '<input class="short-answer-input" id="q-' + index + '-short" name="' + name +
@@ -335,7 +344,7 @@
   function setControlsDisabled(disabled) {
     var form = document.getElementById("quiz-form");
     if (!form) return;
-    var controls = form.querySelectorAll("input, button");
+    var controls = form.querySelectorAll("input, textarea, button");
     for (var i = 0; i < controls.length; i += 1) {
       controls[i].disabled = disabled;
     }
@@ -358,8 +367,8 @@
       } else if (question.type === "true_false") {
         var truth = form.querySelector('input[name="' + name + '"]:checked');
         if (truth) answers[question.id] = truth.value === "true";
-      } else if (question.type === "short_answer") {
-        var text = form.querySelector('input[name="' + name + '"]');
+      } else if (["short_answer", "numeric", "sql"].includes(question.type)) {
+        var text = form.querySelector('[name="' + name + '"]');
         if (text && text.value.trim() !== "") answers[question.id] = text.value;
       }
     });
@@ -561,6 +570,8 @@
       (state.attempts.length ? "Attempted" : "Not yet attempted") + "</span>" +
       "</div>" +
       "<h1>" + A.escapeHtml(quiz.title) + "</h1>" +
+      (quiz.endterm ? '<p>Generated practice · 70% study target. SQL is reviewed manually and excluded from the score.</p>' : "") +
+      (quiz.minutes ? '<button class="btn btn-secondary" type="button" id="quiz-timer">Start ' + quiz.minutes + ' min timer</button>' : "") +
       '<p class="quiz-intro">Answer as many questions as you can, then submit. Scoring runs on the server, and correct answers and explanations are revealed only after an attempt is saved.</p>' +
       '<div class="quiz-meta">' +
       '<span class="chip">' + A.formatNumber(questions.length) + " " + plural(questions.length, "question") + "</span>" +
@@ -621,6 +632,16 @@
     updateHeaderStatus();
     updateSubmitButton();
 
+    var timer = document.getElementById("quiz-timer");
+    if (timer) timer.addEventListener("click", function () {
+      timer.disabled = true;
+      var end = Date.now() + quiz.minutes * 60000;
+      var handle = setInterval(function () {
+        var n = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+        timer.textContent = n ? Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0") : "Time up · submit for review";
+        if (!n || state.locked || !timer.isConnected) clearInterval(handle);
+      }, 500);
+    });
     var formEl = document.getElementById("quiz-form");
     if (formEl) {
       formEl.addEventListener("submit", handleSubmit);

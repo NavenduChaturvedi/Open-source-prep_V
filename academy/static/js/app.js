@@ -22,7 +22,6 @@
   ApiError.prototype = Object.create(Error.prototype);
   ApiError.prototype.constructor = ApiError;
 
-  var DEFAULT_PROGRAMME_ID = "gsoc-academy";
   var ACTIVE_PROGRAMME_KEY = "academy.activeProgramme";
   var csrfToken = null;
 
@@ -32,6 +31,11 @@
 
   function isGlobalApiPath(path) {
     return (
+      path.indexOf("/api/admin/") === 0 ||
+      path.indexOf("/api/internal/") === 0 ||
+      path === "/api/question-banks" ||
+      path.indexOf("/api/question-banks/") === 0 ||
+      path.indexOf("/api/question-banks?") === 0 ||
       path === "/api/account" ||
       path.indexOf("/api/account/") === 0 ||
       path === "/api/sync" ||
@@ -45,6 +49,7 @@
     var verb = String(method || "GET").toUpperCase();
     if (verb === "GET" || verb === "HEAD" || verb === "OPTIONS") return false;
     return (
+      path.endsWith("/visibility") ||
       path.indexOf("/api/account/") === 0 ||
       path === "/api/account" ||
       path.indexOf("/api/sync/") === 0 ||
@@ -63,19 +68,23 @@
     return csrfToken;
   }
 
+  // Keep writes tied to the curriculum rendered in this tab even if
+  // another tab changes the persisted choice before the next navigation.
+  var activeProgrammeId = "";
+  try {
+    activeProgrammeId = (global.localStorage.getItem(ACTIVE_PROGRAMME_KEY) || "").trim();
+  } catch (_error) {
+    // No stored selection.
+  }
+
   function getActiveProgrammeId() {
-    try {
-      var stored = global.localStorage.getItem(ACTIVE_PROGRAMME_KEY);
-      return stored && stored.trim() ? stored.trim() : DEFAULT_PROGRAMME_ID;
-    } catch (_error) {
-      return DEFAULT_PROGRAMME_ID;
-    }
+    return activeProgrammeId;
   }
 
   function setActiveProgrammeId(programmeId) {
-    var value = programmeId && String(programmeId).trim() ? String(programmeId).trim() : DEFAULT_PROGRAMME_ID;
+    activeProgrammeId = String(programmeId || "").trim();
     try {
-      global.localStorage.setItem(ACTIVE_PROGRAMME_KEY, value);
+      global.localStorage.setItem(ACTIVE_PROGRAMME_KEY, activeProgrammeId);
     } catch (_error) {
       return;
     }
@@ -83,8 +92,6 @@
 
   function scopedApiPath(path) {
     if (typeof path !== "string" || path.indexOf("/api/") !== 0) return path;
-    var active = getActiveProgrammeId();
-    if (!active || active === DEFAULT_PROGRAMME_ID) return path;
     if (
       path === "/api/health" ||
       isGlobalApiPath(path) ||
@@ -93,6 +100,10 @@
       path.indexOf("/api/programmes?") === 0
     ) {
       return path;
+    }
+    var active = getActiveProgrammeId();
+    if (!active) {
+      throw new ApiError("Select a curriculum on the dashboard.", 400, "programme_selection_required");
     }
     return "/api/programmes/" + encodeURIComponent(active) + path.slice(4);
   }
@@ -111,9 +122,10 @@
       if (csrf) headers["X-CSRF-Token"] = csrf;
     }
 
+    var url = scopedApiPath(path);
     var response;
     try {
-      response = await fetch(scopedApiPath(path), Object.assign({}, opts, { credentials: "same-origin", headers: headers, body: body }));
+      response = await fetch(url, Object.assign({}, opts, { credentials: "same-origin", headers: headers, body: body }));
     } catch (cause) {
       throw new ApiError(
         "Unable to reach the local server. Make sure the app is still running and try again.",
@@ -590,12 +602,18 @@
       var data = await request("/api/programmes");
       var programmes = data && Array.isArray(data.programmes) ? data.programmes : [];
       if (!programmes.length) {
+        setActiveProgrammeId("");
         var label = select.closest(".programme-switcher");
         if (label) label.hidden = true;
         select.innerHTML = "";
         return;
       }
       select.innerHTML = "";
+      var prompt = document.createElement("option");
+      prompt.value = "";
+      prompt.textContent = "Select a curriculum";
+      prompt.disabled = true;
+      select.appendChild(prompt);
       programmes.forEach(function (programme) {
         var option = document.createElement("option");
         option.value = programme.id;
@@ -607,7 +625,7 @@
         return programme.id === active;
       });
       if (!known) {
-        active = programmes[0].id;
+        active = "";
         setActiveProgrammeId(active);
       }
       select.value = active;

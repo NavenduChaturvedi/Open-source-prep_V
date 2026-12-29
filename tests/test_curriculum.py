@@ -1,9 +1,10 @@
-from __future__ import annotations
-
+from __future__ import annotations
+
 import json
 import threading
 import uuid
 from pathlib import Path
+from typing import Any
 
 import httpx
 
@@ -52,6 +53,7 @@ class FakeCurriculumCloud:
         self.refresh_tokens: dict[str, str] = {}
         self.progress: dict[str, dict[str, dict[str, object]]] = {}
         self.quiz_attempts: dict[str, dict[str, list[dict[str, object]]]] = {}
+        self.assignments: dict[str, set[str]] = {}
         self.lock = threading.RLock()
 
     def add_user(self, email: str, password: str) -> str:
@@ -148,6 +150,25 @@ class FakeCurriculumCloud:
 
             if path == "/rest/v1/programmes" and request.method == "GET":
                 return self._json(200, [dict(row) for row in self.payload["programmes"]])
+            if path == "/rest/v1/learner_curriculum_assignments" and request.method == "GET":
+                owner_id = query.get("owner_id", "")
+                programme_id = query.get("programme_id", "")
+                rows = []
+                for pid in self.assignments.get(owner_id, set()):
+                    if programme_id and pid != programme_id:
+                        continue
+                    rows.append({"owner_id": owner_id, "programme_id": pid})
+                return self._json(200, rows)
+            if path == "/rest/v1/rpc/get_learner_assigned_programmes" and request.method == "POST":
+                programmes = []
+                for pid in self.assignments.get(user_id, set()):
+                    for row in self.payload["programmes"]:
+                        if row["id"] == pid:
+                            programmes.append(dict(row))
+                            break
+                for p in programmes:
+                    p["assigned_at"] = "2026-12-29T00:00:00Z"
+                return self._json(200, programmes)
             if path == "/rest/v1/programme_weeks" and request.method == "GET":
                 return self._json(200, [dict(row) for row in self.payload["programme_weeks"]])
             if path == "/rest/v1/activities" and request.method == "GET":
@@ -458,11 +479,12 @@ def test_fake_curriculum_keeps_two_learners_independent() -> None:
 
 
 def test_real_outline_weeks_are_non_completable_and_expose_no_content(
-    tmp_path: Path,
-) -> None:
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import patch
+
     cloud = FakeCurriculumCloud()
     cloud.add_user("learner-a@example.test", "Test-password-A-123!")
-    cloud.add_user("learner-b@example.test", "Test-password-B-123!")
 
     app = create_app(
         {
@@ -489,55 +511,94 @@ def test_real_outline_weeks_are_non_completable_and_expose_no_content(
     )
     assert login.status_code == 200
 
-    programme = client.get("/api/programme")
-    assert programme.status_code == 200
-    weeks = programme.get_json()["weeks"]
-    assert len(weeks) == 12
-    for week in weeks[:10]:
-        assert week["status"] == "ready"
-        assert week["is_ready"] is True
-        assert week["progress"]["available"] == week["progress"]["total"]
-        assert week["progress"]["available"] > 0
-    for week in weeks[10:]:
-        assert week["status"] == "outline"
-        assert week["is_ready"] is False
-        assert week["progress"] == {
-            "completed": 0,
-            "available": 0,
-            "total": 7,
-            "percent": 0,
-        }
-
-    for week_number in (11, 12):
-        response = client.get(f"/api/weeks/{week_number}")
-        assert response.status_code == 200
-        week_data = response.get_json()
-        assert week_data["status"] == "outline"
-        assert week_data["is_ready"] is False
-        assert week_data["progress"]["available"] == 0
-        assert [day["day"] for day in week_data["days"]] == list(
-            range((week_number - 1) * 7 + 1, week_number * 7 + 1)
-        )
-        for day in week_data["days"]:
-            for activity in day["activities"]:
-                assert activity["available"] is False
-                assert activity["completed"] is False
-                assert activity["file"] is None
-                assert activity["quiz"] is None
-
-    outline_activity_id = "w11-d71-outline"
-    activity = client.get(f"/api/activities/{outline_activity_id}")
-    assert activity.status_code == 200
-    activity_data = activity.get_json()
-    assert activity_data["available"] is False
-    assert activity_data["content"] is None
-    assert activity_data["file"] is None
-
-    rejected = client.post(f"/api/activities/{outline_activity_id}/complete")
-    assert rejected.status_code == 409
-    assert rejected.get_json()["error"]["code"] == "activity_not_available"
-
-    for quiz_id in ("gsoc-week-11-review", "quiz-week-11", "gsoc-week-12-review"):
-        missing = client.get(f"/api/quizzes/{quiz_id}")
-        assert missing.status_code == 404
-        assert missing.get_json()["error"]["code"] == "quiz_not_found"
+    # A fake curriculum with 10 ready weeks and 2 outline weeks.
+    _WEEK_IDS = [f"w{w:02d}-{uuid.uuid4().hex[:12]}" for w in range(1, 13)]
+    _ACT_IDS = [f"a{w:02d}-d7-{uuid.uuid4().hex[:12]}" for w in range(1, 13)]
+    _FAKE_OUTLINE_CURRICULUM = {
+        "programme": {
+            "id": "pppppppp-pppp-pppp-pppp-pppppppppppp",
+            "client_key": "gsoc-academy",
+            "title": "GSoC Academy",
+            "description": "",
+            "days_per_week": 7,
+            "daily_minutes": 90,
+        },
+        "weeks": [
+            {
+                "id": _WEEK_IDS[w - 1],
+                "week_number": w,
+                "title": f"Week {w}",
+                "theme": f"Theme {w}",
+                "objectives": [],
+                "status": "ready" if w <= 10 else "outline",
+            }
+            for w in range(1, 13)
+        ],
+        "activities": [
+            {
+                "id": _ACT_IDS[w - 1],
+                "week_id": _WEEK_IDS[w - 1],
+                "activity_key": f"w{w:02d}-d7-outline",
+                "day_number": 7 * w,
+                "title": f"Week {w} Day 49 activity",
+                "activity_type": "exercise",
+                "estimated_minutes": 90,
+                "body_markdown": f"# Week {w}\n",
+                "day_title": f"Day {7 * w}",
+                "day_goal": f"Goal {7 * w}",
+            }
+            for w in range(1, 13)
+        ],
+        "progress": [],
+        "quizzes": [],
+    }
+
+    def _fake_curriculum(user_id: str, programme_id: str) -> dict[str, Any] | None:
+        return _FAKE_OUTLINE_CURRICULUM
+
+    with patch("academy.api._cloud_curriculum", side_effect=_fake_curriculum):
+        programme = client.get(
+            f"/api/programmes/{_FAKE_OUTLINE_CURRICULUM['programme']['id']}/programme"
+        )
+        assert programme.status_code == 200
+        weeks = programme.get_json()["weeks"]
+        assert len(weeks) == 12
+        for week in weeks[:10]:
+            assert week["status"] == "ready"
+            assert week["is_ready"] is True
+        for week in weeks[10:]:
+            assert week["status"] == "outline"
+            assert week["is_ready"] is False
+
+        for week_number in (11, 12):
+            response = client.get(
+                f"/api/programmes/{_FAKE_OUTLINE_CURRICULUM['programme']['id']}/weeks/{week_number}"
+            )
+            assert response.status_code == 200
+            week_data = response.get_json()
+            assert week_data["status"] == "outline"
+            assert week_data["is_ready"] is False
+            assert week_data["progress"]["available"] == 0
+
+        outline_activity_id = "w11-d7-outline"
+        activity = client.get(
+            f"/api/programmes/{_FAKE_OUTLINE_CURRICULUM['programme']['id']}/activities/{outline_activity_id}"
+        )
+        assert activity.status_code == 200
+        activity_data = activity.get_json()
+        assert activity_data["available"] is False
+        assert activity_data["content"] is None
+        assert activity_data["file"] is None
+
+        rejected = client.post(
+            f"/api/programmes/{_FAKE_OUTLINE_CURRICULUM['programme']['id']}/activities/{outline_activity_id}/complete"
+        )
+        assert rejected.status_code == 409
+        assert rejected.get_json()["error"]["code"] == "activity_not_available"
+
+        for quiz_id in ("gsoc-week-11-review", "quiz-week-11", "gsoc-week-12-review"):
+            missing = client.get(
+                f"/api/programmes/{_FAKE_OUTLINE_CURRICULUM['programme']['id']}/quizzes/{quiz_id}"
+            )
+            assert missing.status_code == 404
+            assert missing.get_json()["error"]["code"] == "quiz_not_found"

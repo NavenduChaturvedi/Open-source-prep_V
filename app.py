@@ -8,7 +8,7 @@ import os
 
 from academy import create_app
 
-app = create_app()
+app = create_app({"ADMIN_USER_IDS": os.environ.get("ADMIN_USER_IDS", "")})
 
 
 if __name__ == "__main__":

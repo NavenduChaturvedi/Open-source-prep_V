@@ -13,6 +13,7 @@ import sqlite3
 import threading
 import time
 import uuid
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -96,6 +97,7 @@ class FakeCloud:
         self.issued_access_tokens: set[str] = set()
         self.issued_refresh_tokens: set[str] = set()
         self.programmes: dict[str, dict[str, Any]] = {}
+        self.assignments: set[tuple[str, str]] = set()
         self.connections: dict[str, dict[str, Any]] = {}
         self.visibility: dict[tuple[str, str], bool] = {}
         self.visibility_calls: list[dict[str, Any]] = []
@@ -265,6 +267,10 @@ class FakeCloud:
             return self._register_device(user_id, body)
         if path == "/rest/v1/learning_connections" and request.method == "GET":
             return self._list_connections(user_id)
+        if path == "/rest/v1/learner_curriculum_assignments" and request.method == "GET":
+            pid = query["programme_id"].removeprefix("eq.")
+            allowed = query["owner_id"] == f"eq.{user_id}" and (user_id, pid) in self.assignments
+            return self._json(200, [{"programme_id": pid}] if allowed else [])
         if path == "/rest/v1/programmes":
             return self._programmes(request.method, user_id, query, body)
         if path == "/rest/v1/rpc/set_programme_visibility" and request.method == "POST":
@@ -648,6 +654,7 @@ def _make_sync_app(
     if extra:
         config.update(extra)
     app = create_app(config)
+    app.extensions["sync_test_cloud"] = cloud
     return app, app.test_client(), database, cloud, store, clock
 
 
@@ -664,12 +671,38 @@ def _login(client, email: str, password: str = "secret-pass"):
         headers={"X-CSRF-Token": _csrf(client)},
     )
     assert response.status_code == 200, response.get_data(as_text=True)
+    # The visibility API now requires an existing assignment and mapping.
+    # Provision these in the fake only, independently of sharing preferences.
+    user_id = response.get_json()["account"]["user_id"]
+    cloud = client.application.extensions["sync_test_cloud"]
+    with closing(connect(client.application.config["DATABASE"])) as connection:
+        for row in connection.execute("SELECT * FROM programmes").fetchall():
+            pid = row["cloud_programme_id"]
+            if pid:
+                continue
+            pid = str(uuid.uuid4())
+            cloud.programmes[pid] = {
+                "id": pid, "owner_id": user_id, "client_key": row["id"],
+                "title": row["title"], "total_days": row["total_days"],
+                "total_activities": row["total_activities"],
+            }
+            cloud.assignments.add((user_id, pid))
+            connection.execute("UPDATE programmes SET cloud_programme_id=? WHERE id=?", (pid, row["id"]))
+        connection.commit()
     return response.get_json()
+
+
+def _mapped_id(client, local_id):
+    with closing(connect(client.application.config["DATABASE"])) as connection:
+        return connection.execute(
+            "SELECT cloud_programme_id FROM programmes WHERE id=?", (local_id,)
+        ).fetchone()[0]
 
 
 def _share(client, programme_id: str = "gsoc-academy", shared: bool = True):
     response = client.put(
         f"/api/programmes/{programme_id}/visibility",
+        headers={"X-CSRF-Token": _csrf(client)},
         json={"shared": shared},
     )
     assert response.status_code == 200, response.get_data(as_text=True)
@@ -682,7 +715,7 @@ def _complete(
     programme_id: str = "gsoc-academy",
 ):
     response = client.post(
-        f"/api/programmes/{programme_id}/activities/{activity_id}/complete"
+        f"/api/programmes/{_mapped_id(client, programme_id)}/activities/{activity_id}/complete"
     )
     assert response.status_code == 200, response.get_data(as_text=True)
     return response.get_json()
@@ -1261,7 +1294,7 @@ def test_quiz_upload_contains_only_allowlisted_summary_no_private_content(
     _login(client, "learner@example.test")
     _share(client)
     response = client.post(
-        "/api/programmes/gsoc-academy/quizzes/quiz-w01/attempts",
+        f"/api/programmes/{_mapped_id(client, 'gsoc-academy')}/quizzes/quiz-w01/attempts",
         json={"answers": CORRECT_ANSWERS},
     )
     assert response.status_code == 201, response.get_data(as_text=True)
@@ -1635,3 +1668,34 @@ def test_sync_ui_status_panel_and_storage_hygiene() -> None:
         "sb_secret",
     ):
         assert forbidden not in settings_js
+
+
+def test_assigned_legacy_queue_and_connection_visibility(make_content_pack, tmp_path):
+    from academy.content import load_programme
+
+    setup = _setup_synced_user(make_content_pack, tmp_path)
+    cloud, client = setup["cloud"], setup["client"]
+    cid = setup["connection_id"]
+    programme = load_programme(setup["pack"])
+    pid = _mapped_id(client, programme.id)
+    with closing(connect(setup["db_path"])) as connection:
+        _share(client, programme.id)
+        outbox.enqueue_activity_event(
+            connection, programme_id=programme.id, week=1, day=1,
+            activity=programme.weeks[0].days[0].activities[0],
+            event_type="activity_completed", revision=1, occurred_at="2026-12-24T10:00:00Z",
+        )
+        connection.commit()
+        status = "/api/internal/outbox?programme_id=" + pid
+        assert client.get(status).get_json()["by_status"]["pending"] == 1
+        url = f"/api/shared/programmes/{pid}/visibility"
+        headers = {"X-CSRF-Token": _csrf(client)}
+        response = client.put(url, headers=headers, json={"connection_id": cid, "shared": True})
+        assert response.status_code == 200, response.get_json()
+        assert cloud.visibility[pid, cid] is True
+        assert setup["service"].run_once()["synced"] == 1
+        assert client.get(status).get_json()["by_status"]["synced"] == 1
+        response = client.put(url, headers=headers, json={"connection_id": cid, "shared": False})
+        assert response.status_code == 200
+        assert cloud.visibility[pid, cid] is False
+        assert not outbox.is_programme_shared(connection, programme.id)

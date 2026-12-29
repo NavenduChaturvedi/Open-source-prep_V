@@ -9,7 +9,7 @@
   var greetingEl = document.getElementById("dashboard-greeting");
   var subtitleEl = document.getElementById("dashboard-subtitle");
   var ctaEl = document.getElementById("dashboard-primary-cta");
-  var TOTAL_DAYS = 84;
+  var TOTAL_DAYS;
 
   function plural(count, singular, pluralWord) {
     return count === 1 ? singular : (pluralWord || singular + "s");
@@ -133,7 +133,7 @@
     if (today.status === "after_end") {
       body = A.emptyStateHtml({
         icon: "flag",
-        title: "The 84-day schedule has ended",
+        title: "The study schedule has ended",
         message: "You can still revisit lessons, retake quizzes and review your progress. Use catch-up below if anything is unfinished.",
         actionHtml: '<a class="btn btn-secondary" href="/progress">Review progress</a>'
       });
@@ -238,11 +238,11 @@
     if (todayError) {
       body = '<div class="notice notice--warning">Upcoming days are unavailable because today\'s schedule could not be loaded.</div>';
     } else if (today && today.status === "after_end") {
-      body = A.emptyStateHtml({ icon: "flag", title: "Nothing else is scheduled", message: "The 84-day schedule is complete. Revisit any ready week whenever you like." });
+      body = A.emptyStateHtml({ icon: "flag", title: "Nothing else is scheduled", message: "The study schedule is complete. Revisit any ready week whenever you like." });
     } else if (upcomingDays && upcomingDays.length) {
       body = '<div class="upcoming-group">' + upcomingDays.map(renderUpcomingDay).join("") + "</div>";
     } else if (today && today.status === "active" && today.day_number >= TOTAL_DAYS) {
-      body = A.emptyStateHtml({ icon: "flag", title: "Today is the final scheduled day", message: "There are no further days after Day 84." });
+      body = A.emptyStateHtml({ icon: "flag", title: "Today is the final scheduled day", message: "You’ve reached the end of the schedule." });
     } else {
       body = A.emptyStateHtml({ icon: "calendar", title: "No upcoming days to show", message: "New scheduled days will appear here when they are available." });
     }
@@ -310,7 +310,7 @@
         '<section class="card current-week-card" aria-label="Current week">' +
         '<div class="current-week-eyebrow"><span class="eyebrow">Current week</span><span class="status-pill status-pill--neutral">Not scheduled</span></div>' +
         "<h2>Your schedule starts here</h2>" +
-        '<p class="week-theme">Set a start date to see which week is current and keep your 12-week plan on track.</p>' +
+        '<p class="week-theme">Set a start date to see which week is current and keep your study plan on track.</p>' +
         '<div class="current-week-footer"><span>Start date not set</span><a href="/settings">Set start date →</a></div>' +
         "</section>"
       );
@@ -346,7 +346,7 @@
       return (
         '<section class="card current-week-card" aria-label="Current week">' +
         '<div class="current-week-eyebrow"><span class="eyebrow">Current week</span><span class="status-pill status-pill--after">Schedule ended</span></div>' +
-        "<h2>The 84-day schedule has ended</h2>" +
+        "<h2>The study schedule has ended</h2>" +
         '<p class="week-theme">Your learning record is preserved. Revisit ready weeks or review your progress and quiz attempts.</p>' +
         '<div class="current-week-footer"><span>Start date ' + A.escapeHtml(A.formatDateOnly(today.start_date, "short")) + '</span><a href="/progress">View progress →</a></div>' +
         "</section>"
@@ -412,6 +412,48 @@
     );
   }
 
+  function programmeCard(programme) {
+    var assignedAt = programme.assigned_at ? new Date(programme.assigned_at).toLocaleDateString("en-GB") : "";
+    return (
+      '<article class="programme-card" data-programme-id="' +
+      A.escapeHtml(programme.id) + '">' +
+      '<div class="programme-card-head">' +
+      '<h2>' + A.escapeHtml(programme.title || "Untitled curriculum") + "</h2>" +
+      '<span class="programme-chip">' + A.escapeHtml(programme.client_key || "") + "</span>" +
+      "</div>" +
+      (programme.description
+        ? '<p class="programme-desc">' + A.escapeHtml(programme.description) + "</p>"
+        : "") +
+      '<div class="programme-card-meta">' +
+      '<span>Days: ' + A.formatNumber(programme.total_days) + "</span>" +
+      (assignedAt ? '<span>Assigned: ' + A.escapeHtml(assignedAt) + "</span>" : "") +
+      "</div>" +
+      '<div class="programme-card-actions">' +
+      '<a class="btn btn-primary" href="#">View curriculum</a>' +
+      '</div>' +
+      "</article>"
+    );
+  }
+
+  function renderProgrammesList(programmes, banks) {
+    var bankCards = (banks || []).map(function (bank) {
+      return '<article class="resource-card"><p class="eyebrow">Question bank</p><h2>' + A.escapeHtml(bank.title) + '</h2><p>' + A.formatNumber(bank.question_count) + ' questions</p><a class="button button-primary" href="/question-banks/' + encodeURIComponent(bank.id) + '">Browse bank</a></article>';
+    }).join("");
+
+    var programmeCards = programmes.map(programmeCard).join("");
+
+    root.innerHTML =
+      '<section class="page-heading"><div><p class="eyebrow">Your assigned curricula</p><h1>My dashboard</h1><p class="page-subtitle">Select a curriculum to view its schedule and progress.</p></div></section>' +
+      (programmeCards
+        ? '<div class="programme-grid">' + programmeCards + "</div>"
+        : A.emptyStateHtml({
+            icon: "book",
+            title: "No curricula assigned",
+            message: "No learning curricula have been assigned to your account yet. Ask an administrator to assign one.",
+          })) +
+      (bankCards ? '<div class="resource-grid"><p class="eyebrow">Question banks</p>' + bankCards + "</div>" : "");
+  }
+
   function renderDashboard(data) {
     var programme = data.programme;
     var weeks = programme.weeks || [];
@@ -471,15 +513,82 @@
       renderProjects(data.projects, data.projectsError) +
       "</div>";
 
-    root.innerHTML = stats + '<div class="dashboard-grid">' + mainColumn + sideColumn + "</div>";
+    root.innerHTML =
+      '<section class="page-heading"><div><p class="eyebrow">Your assigned curricula</p><h1>My dashboard</h1><p class="page-subtitle">Active curriculum: ' + A.escapeHtml(programme.title) + "</p></div></section>" +
+      stats + '<div class="dashboard-grid">' + mainColumn + sideColumn + "</div>";
   }
 
-  function renderResourceDashboard(programmes, banks) {
-    var bankCards = (banks || []).map(function (bank) {
-      return '<article class="resource-card"><p class="eyebrow">Question bank</p><h2>' + A.escapeHtml(bank.title) + '</h2><p>' + A.formatNumber(bank.question_count) + ' questions</p><a class="button button-primary" href="/question-banks/' + encodeURIComponent(bank.id) + '">Browse bank</a></article>';
-    }).join("");
-    root.innerHTML = '<section class="page-heading"><div><p class="eyebrow">Your learning resources</p><h1>My dashboard</h1><p class="page-subtitle">Private question-bank resources assigned to this workspace.</p></div></section>' +
-      (bankCards ? '<div class="resource-grid">' + bankCards + '</div>' : A.emptyStateHtml({ icon: "book", title: "No resources assigned", message: "No learning resources are registered for this account yet." }));
+  async function loadProgrammeDetail(programmeId) {
+    var results = await Promise.allSettled([
+      A.api.get("/api/programmes/" + encodeURIComponent(programmeId) + "/programme"),
+      A.api.get("/api/programmes/" + encodeURIComponent(programmeId) + "/projects")
+    ]);
+    if (results[0].status !== "fulfilled") throw results[0].reason;
+
+    var programme = results[0].value;
+    TOTAL_DAYS = programme.total_days || (programme.weeks || []).length * 7;
+    var projects = [];
+    var projectsError = null;
+    if (results[1].status === "fulfilled") {
+      projects = Array.isArray(results[1].value.projects) ? results[1].value.projects : [];
+    } else {
+      projectsError = results[1].reason;
+    }
+
+    var today = null;
+    var todayError = null;
+    var catchUp = null;
+    var catchUpError = null;
+    var upcomingDays = [];
+    var previewDay = null;
+    var previewError = null;
+
+    if (programme.start_date) {
+      var scheduleResults = await Promise.allSettled([
+        A.api.get("/api/programmes/" + encodeURIComponent(programmeId) + "/today"),
+        A.api.get("/api/programmes/" + encodeURIComponent(programmeId) + "/catch-up")
+      ]);
+      if (scheduleResults[0].status === "fulfilled") today = scheduleResults[0].value;
+      else todayError = scheduleResults[0].reason;
+      if (scheduleResults[1].status === "fulfilled") catchUp = scheduleResults[1].value;
+      else catchUpError = scheduleResults[1].reason;
+
+      var upcomingStart = null;
+      if (today && today.status === "active" && today.day_number) {
+        upcomingStart = today.day_number + 1;
+      } else if (today && today.status === "before_start") {
+        upcomingStart = 1;
+      }
+
+      if (upcomingStart && upcomingStart <= TOTAL_DAYS) {
+        var dayNumbers = [upcomingStart, upcomingStart + 1].filter(function (n) { return n <= TOTAL_DAYS; });
+        var dayResults = await Promise.allSettled(dayNumbers.map(function (n) {
+          return A.api.get("/api/programmes/" + encodeURIComponent(programmeId) + "/days/" + n);
+        }));
+        upcomingDays = dayResults
+          .filter(function (result) { return result.status === "fulfilled"; })
+          .map(function (result) { return result.value; });
+      }
+    } else {
+      try {
+        previewDay = await A.api.get("/api/programmes/" + encodeURIComponent(programmeId) + "/days/1");
+      } catch (error) {
+        previewError = error;
+      }
+    }
+
+    renderDashboard({
+      programme: programme,
+      projects: projects,
+      projectsError: projectsError,
+      today: today,
+      todayError: todayError,
+      catchUp: catchUp,
+      catchUpError: catchUpError,
+      upcomingDays: upcomingDays,
+      previewDay: previewDay,
+      previewError: previewError
+    });
   }
 
   async function loadDashboard() {
@@ -489,86 +598,32 @@
         A.api.get("/api/programmes"),
         A.api.get("/api/question-banks")
       ]);
-      var ownedProgrammes = resources[0].status === "fulfilled"
-        ? (resources[0].value.programmes || [])
-        : [];
+      if (resources[0].status !== "fulfilled") throw resources[0].reason;
+      var programmes = resources[0].value.programmes || [];
       var banks = resources[1].status === "fulfilled"
         ? (resources[1].value.question_banks || [])
         : [];
-      if (!ownedProgrammes.length) {
-        renderResourceDashboard(ownedProgrammes, banks);
+
+      var activeId = A.getActiveProgrammeId();
+      var active = programmes.find(function (item) { return item.id === activeId; });
+      if (!active) {
+        A.setActiveProgrammeId("");
+        if (subtitleEl) subtitleEl.textContent = programmes.length
+          ? "Choose a curriculum below to begin." : "No curricula are assigned yet.";
+        renderProgrammesList(programmes, banks);
         return;
       }
+      await loadProgrammeDetail(active.id);
+      var programmeCards = programmes.map(programmeCard).join("");
+      var bankCards = (banks || []).map(function (bank) {
+        return '<article class="resource-card"><p class="eyebrow">Question bank</p><h2>' + A.escapeHtml(bank.title) + '</h2><p>' + A.formatNumber(bank.question_count) + ' questions</p><a class="button button-primary" href="/question-banks/' + encodeURIComponent(bank.id) + '">Browse bank</a></article>';
+      }).join("");
 
-      var results = await Promise.allSettled([
-        A.api.get("/api/programme"),
-        A.api.get("/api/projects")
-      ]);
-      if (results[0].status !== "fulfilled") throw results[0].reason;
-
-      var programme = results[0].value;
-      var projects = [];
-      var projectsError = null;
-      if (results[1].status === "fulfilled") {
-        projects = Array.isArray(results[1].value.projects) ? results[1].value.projects : [];
-      } else {
-        projectsError = results[1].reason;
-      }
-
-      var today = null;
-      var todayError = null;
-      var catchUp = null;
-      var catchUpError = null;
-      var upcomingDays = [];
-      var previewDay = null;
-      var previewError = null;
-
-      if (programme.start_date) {
-        var scheduleResults = await Promise.allSettled([
-          A.api.get("/api/today"),
-          A.api.get("/api/catch-up")
-        ]);
-        if (scheduleResults[0].status === "fulfilled") today = scheduleResults[0].value;
-        else todayError = scheduleResults[0].reason;
-        if (scheduleResults[1].status === "fulfilled") catchUp = scheduleResults[1].value;
-        else catchUpError = scheduleResults[1].reason;
-
-        var upcomingStart = null;
-        if (today && today.status === "active" && today.day_number) {
-          upcomingStart = today.day_number + 1;
-        } else if (today && today.status === "before_start") {
-          upcomingStart = 1;
-        }
-
-        if (upcomingStart && upcomingStart <= TOTAL_DAYS) {
-          var dayNumbers = [upcomingStart, upcomingStart + 1].filter(function (n) { return n <= TOTAL_DAYS; });
-          var dayResults = await Promise.allSettled(dayNumbers.map(function (n) {
-            return A.api.get("/api/days/" + n);
-          }));
-          upcomingDays = dayResults
-            .filter(function (result) { return result.status === "fulfilled"; })
-            .map(function (result) { return result.value; });
-        }
-      } else {
-        try {
-          previewDay = await A.api.get("/api/days/1");
-        } catch (error) {
-          previewError = error;
-        }
-      }
-
-      renderDashboard({
-        programme: programme,
-        projects: projects,
-        projectsError: projectsError,
-        today: today,
-        todayError: todayError,
-        catchUp: catchUp,
-        catchUpError: catchUpError,
-        upcomingDays: upcomingDays,
-        previewDay: previewDay,
-        previewError: previewError
-      });
+      root.insertAdjacentHTML("afterbegin",
+        '<section class="page-heading"><div><p class="eyebrow">Your assigned curricula</p><h1>My dashboard</h1><p class="page-subtitle">Select a curriculum to view its schedule and progress.</p></div></section>' +
+        (programmeCards ? '<div class="programme-grid">' + programmeCards + "</div>" : "") +
+        (bankCards ? '<div class="resource-grid"><p class="eyebrow">Question banks</p>' + bankCards + "</div>" : "")
+      );
     } catch (error) {
       root.innerHTML = A.errorStateHtml({
         title: "Dashboard could not be loaded",
@@ -582,7 +637,23 @@
 
   root.addEventListener("click", function (event) {
     var retry = event.target.closest ? event.target.closest("[data-retry]") : null;
-    if (retry) loadDashboard();
+    if (retry) {
+      loadDashboard();
+      return;
+    }
+    var cardLink = event.target.closest ? event.target.closest(".programme-card .btn-primary") : null;
+    if (cardLink) {
+      event.preventDefault();
+      var card = event.target.closest ? event.target.closest(".programme-card") : null;
+      if (card) {
+        var programmeId = card.getAttribute("data-programme-id");
+        if (programmeId) {
+          A.setActiveProgrammeId(programmeId);
+          window.location.reload();
+        }
+      }
+      return;
+    }
   });
 
   loadDashboard();

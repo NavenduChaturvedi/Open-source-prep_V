@@ -233,7 +233,7 @@
     var previousLink = week.week > 1
       ? '<a class="week-nav-link" href="/weeks/' + (week.week - 1) + '"><span>Previous week</span><strong>← Week ' + (week.week - 1) + "</strong></a>"
       : '<span class="week-nav-link is-disabled" aria-hidden="true"></span>';
-    var nextLink = week.week < 12
+    var nextLink = week.week < week.total_weeks
       ? '<a class="week-nav-link week-nav-link--next" href="/weeks/' + (week.week + 1) + '"><span>Next week</span><strong>Week ' + (week.week + 1) + " →</strong></a>"
       : "";
     var navFooter = '<nav class="week-nav-footer" aria-label="Week navigation">' + previousLink + nextLink + "</nav>";

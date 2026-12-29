@@ -96,6 +96,8 @@ class FakeSupabase:
     """Small stateful Auth + PostgREST service behind an httpx transport."""
 
     def __init__(self, *, expires_in: int = 3600) -> None:
+        self.assignments: dict[str, set[str]] = {}
+        self.start_dates: dict[tuple[str, str], str] = {}
         self.expires_in = expires_in
         self.lock = threading.RLock()
         self.users: dict[str, dict[str, str]] = {}
@@ -244,6 +246,23 @@ class FakeSupabase:
             if user_id is None:
                 return self._json(401, {"message": "JWT expired"})
 
+            if path == "/rest/v1/learner_curriculum_assignments":
+                assert query["owner_id"] == f"eq.{user_id}"
+                return self._json(200, [
+                    {"programme_id": pid} for pid in self.assignments.get(user_id, set())
+                    if query["programme_id"] == f"eq.{pid}"
+                ])
+            if path == "/rest/v1/programmes":
+                pid = query["id"].removeprefix("eq.")
+                return self._json(200, [{"id": pid, "title": pid}])
+            if path in {"/rest/v1/programme_weeks", "/rest/v1/activities",
+                        "/rest/v1/activity_progress", "/rest/v1/curriculum_quizzes"}:
+                return self._json(200, [])
+            if path in {"/rest/v1/rpc/set_learner_start_date", "/rest/v1/rpc/get_learner_start_date"}:
+                key = (user_id, body["p_programme_id"])
+                if path.endswith("/set_learner_start_date"):
+                    self.start_dates[key] = body["p_start_date"]
+                return httpx.Response(200, content=json.dumps(self.start_dates.get(key)))
             if path == "/rest/v1/profiles":
                 return self._profiles(request, user_id, query, body)
             if path == "/rest/v1/rpc/register_device" and request.method == "POST":
@@ -834,13 +853,14 @@ def test_invalid_credentials_and_offline_login_are_safe(
     assert _sync_value(db_path, "cloud_user_id") is None
     assert _session(client)[1]["signed_in"] is False
 
-    # Signed-out local learning API still works after auth failures.
+    # Health remains public. Curriculum reads and writes require a session.
     assert client.get("/api/health").get_json() == {"status": "ok"}
-    assert client.get("/api/programme").status_code == 200
+    assert client.get("/api/programme").status_code == 401
     saved = client.put(
         "/api/settings/start-date", json={"start_date": "2026-12-25"}
     )
-    assert saved.status_code == 200
+    assert saved.status_code == 401
+    assert saved.get_json()["error"]["code"] == "sign_in_required"
 
     server.fail_network = True
     offline = _login(client, "learner-a@example.test", password)
@@ -854,7 +874,7 @@ def test_invalid_credentials_and_offline_login_are_safe(
     assert client.get("/api/health").status_code == 200
     assert client.put(
         "/api/settings/start-date", json={"start_date": "2026-12-26"}
-    ).status_code == 200
+    ).status_code == 401
 
     server.fail_network = False
     recovered = _login(client, "learner-a@example.test", password)
@@ -863,7 +883,7 @@ def test_invalid_credentials_and_offline_login_are_safe(
     _assert_database_has_no_secrets(db_path, _all_secrets(server, password=password))
 
 
-def test_csrf_protects_account_mutations_but_not_local_legacy_routes(
+def test_csrf_protects_account_mutations_and_signed_out_writes_are_denied(
     content_pack: Path, tmp_path: Path
 ) -> None:
     server = FakeSupabase()
@@ -873,10 +893,10 @@ def test_csrf_protects_account_mutations_but_not_local_legacy_routes(
         content_pack, tmp_path, server=server, store=FakeCredentialStore()
     )
 
-    # Existing local mutations must not suddenly require a CSRF header.
+    # Reject signed-out curriculum mutations before processing their payload.
     assert client.put(
         "/api/settings/start-date", json={"start_date": "2026-12-25"}
-    ).status_code == 200
+    ).status_code == 401
 
     before = _session(client)[1]
     no_header = client.post(
@@ -950,9 +970,10 @@ def test_first_login_binds_database_and_refuses_other_cloud_user(
     login_a = _login(client, "learner-a@example.test", password_a)
     assert login_a.status_code == 200
     assert _sync_value(db_path, "cloud_user_id") == user_a
-    assert client.put(
-        "/api/settings/start-date", json={"start_date": "2026-12-25"}
-    ).status_code == 200
+    pid = "11111111-1111-4111-8111-111111111111"
+    server.assignments[user_a] = {pid}
+    settings = f"/api/programmes/{pid}/settings/start-date"
+    assert client.put(settings, json={"start_date": "2026-12-25"}).status_code == 200
     csrf = login_a.get_json()["csrf_token"]
     logout = client.post(
         "/api/account/logout", headers={"X-CSRF-Token": csrf}
@@ -967,10 +988,9 @@ def test_first_login_binds_database_and_refuses_other_cloud_user(
     assert user_b not in store.tokens
     assert _sync_value(db_path, "cloud_user_id") == user_a
     assert _session(client)[1]["signed_in"] is False
-    assert client.get("/api/settings/start-date").get_json() == {
-        "start_date": "2026-12-25"
-    }
-    assert client.get("/api/programme").status_code == 200
+    assert client.get(settings).status_code == 401
+    assert (user_b, pid) not in server.start_dates
+    assert client.get("/api/programme").status_code == 401
     # The rejected sign-in was revoked remotely when possible.
     assert any(
         r["path"] == "/auth/v1/logout" for r in server.requests
@@ -979,6 +999,7 @@ def test_first_login_binds_database_and_refuses_other_cloud_user(
     again = _login(client, "learner-a@example.test", password_a)
     assert again.status_code == 200
     assert again.get_json()["account"]["user_id"] == user_a
+    assert client.get(settings).get_json() == {"start_date": "2026-12-25"}
     assert _sync_value(db_path, "cloud_user_id") == user_a
 
 
@@ -1172,10 +1193,10 @@ def test_repeated_401_stops_after_one_retry(
     assert failed.get_json()["error"]["code"] == "sign_in_required"
     assert server.refresh_calls == 1
     assert len(server.profile_patch_auth_headers()) == 2
-    assert client.get("/api/programme").status_code == 200
+    assert client.get("/api/programme").status_code == 401
 
 
-def test_refresh_invalid_grant_clears_session_but_local_api_works(
+def test_refresh_invalid_grant_clears_session_and_blocks_curriculum(
     content_pack: Path, tmp_path: Path
 ) -> None:
     clock = FakeClock()
@@ -1204,10 +1225,10 @@ def test_refresh_invalid_grant_clears_session_but_local_api_works(
     assert _sync_value(db_path, "cloud_user_id") == user_id
     assert _session(client)[1]["signed_in"] is False
     assert client.get("/api/health").status_code == 200
-    assert client.get("/api/programme").status_code == 200
+    assert client.get("/api/programme").status_code == 401
     assert client.put(
         "/api/settings/start-date", json={"start_date": "2026-12-25"}
-    ).status_code == 200
+    ).status_code == 401
     _assert_response_has_no_secrets(failed, _all_secrets(server, password=password))
 
 
@@ -1239,10 +1260,12 @@ def test_refresh_network_failure_keeps_token_and_recovers(
     assert store.tokens[user_id] == stored_refresh
     assert store.get_refresh_token(user_id) == stored_refresh
     assert _session(client)[1]["signed_in"] is True
-    assert client.get("/api/programme").status_code == 200
+    assert client.get("/api/programmes").status_code == 503
     assert client.put(
-        "/api/settings/start-date", json={"start_date": "2026-12-25"}
-    ).status_code == 200
+        "/api/programmes/11111111-1111-4111-8111-111111111111/settings/start-date",
+        json={"start_date": "2026-12-25"},
+    ).status_code == 503
+    assert server.start_dates == {}
 
     server.fail_network = False
     recovered = _profile_patch(client, csrf, display_name="Back Online")
@@ -1307,8 +1330,8 @@ def test_offline_restart_uses_cached_profile_and_recovers(
         offline_session, _all_secrets(server, password=password)
     )
     assert client2.get("/api/health").status_code == 200
-    assert client2.get("/api/programme").status_code == 200
-    assert client2.get("/api/settings/start-date").status_code == 200
+    assert client2.get("/api/programmes").status_code == 503
+    assert client2.get("/api/programmes/11111111-1111-4111-8111-111111111111/settings/start-date").status_code == 503
 
     server.fail_network = False
     rebased = _profile_patch(
@@ -1357,7 +1380,7 @@ def test_credential_store_failure_fails_closed_and_has_no_plaintext_fallback(
     assert _session(client)[1]["signed_in"] is False
     assert any(r["path"] == "/auth/v1/logout" for r in server.requests)
     assert client.get("/api/health").status_code == 200
-    assert client.get("/api/programme").status_code == 200
+    assert client.get("/api/programme").status_code == 401
     secrets = _all_secrets(server, password=password)
     _assert_response_has_no_secrets(failed, secrets)
     _assert_database_has_no_secrets(db_path, secrets)
@@ -1394,7 +1417,7 @@ def test_credential_store_failure_fails_closed_and_has_no_plaintext_fallback(
     assert "SameSite=Strict" in set_cookie
     assert broken_data["csrf_token"]
     assert client2.get("/api/health").status_code == 200
-    assert client2.get("/api/programme").status_code == 200
+    assert client2.get("/api/programme").status_code == 401
     _assert_response_has_no_secrets(broken, secrets)
 
 
@@ -1424,14 +1447,14 @@ def test_keyring_backend_unavailable_disables_login_before_network(
     assert login.status_code == 503
     assert login.get_json()["error"]["code"] == "credential_storage_unavailable"
     assert not any(r["path"] == "/auth/v1/token" for r in server.requests)
-    assert client.get("/api/programme").status_code == 200
+    assert client.get("/api/programme").status_code == 401
     assert _sync_value(db_path, "cloud_user_id") is None
     _assert_paths_have_no_secrets(
         db_path.parent, {"Test-password-A-123!"}
     )
 
 
-def test_signed_out_without_config_or_with_bad_config_still_serves_local(
+def test_signed_out_without_config_or_with_bad_config_blocks_curriculum(
     content_pack: Path, tmp_path: Path
 ) -> None:
     app, client, _db = _make_app(content_pack, tmp_path, server=None)
@@ -1444,10 +1467,10 @@ def test_signed_out_without_config_or_with_bad_config_still_serves_local(
     assert login.status_code == 503
     assert login.get_json()["error"]["code"] == "auth_not_configured"
     assert client.get("/api/health").status_code == 200
-    assert client.get("/api/programme").status_code == 200
+    assert client.get("/api/programme").status_code == 401
     assert client.put(
         "/api/settings/start-date", json={"start_date": "2026-12-25"}
-    ).status_code == 200
+    ).status_code == 401
 
     http_server = FakeSupabase()
     bad_app, bad_client, _bad_db = _make_app(
