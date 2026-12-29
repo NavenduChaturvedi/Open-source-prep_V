@@ -354,7 +354,6 @@
       "<li><span>Display name</span><strong>" + A.escapeHtml(account.display_name || "") + "</strong></li>" +
       "<li><span>Timezone</span><strong>" + A.escapeHtml(account.timezone || "") + "</strong></li>" +
       "<li><span>Daily goal</span><strong>" + A.escapeHtml(A.formatMinutes(account.daily_goal_minutes) || (A.formatNumber(account.daily_goal_minutes) + " min")) + "</strong></li>" +
-      "<li><span>Workspace</span><strong>This database is bound to this account</strong></li>" +
       "</ul>" +
       deviceHtml +
       '<form class="settings-form" id="account-profile-form" novalidate>' +

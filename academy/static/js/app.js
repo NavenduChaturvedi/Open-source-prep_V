@@ -175,6 +175,11 @@
     if (data && typeof data.csrf_token === "string" && data.csrf_token) {
       setCsrfToken(data.csrf_token);
     }
+    if (path === "/api/question-banks") {
+      var sidebar = document.getElementById("sidebar");
+      var banksLink = sidebar && sidebar.querySelector('a[href="/question-banks"]');
+      if (banksLink) banksLink.hidden = !(data.question_banks || []).length;
+    }
     return data;
   }
 
@@ -537,6 +542,14 @@
     var toggle = document.getElementById("menu-toggle");
     var backdrop = document.getElementById("sidebar-backdrop");
     if (!sidebar || !toggle || !backdrop) return;
+    var banksLink = sidebar.querySelector('a[href="/question-banks"]');
+    if (banksLink && !isSignInPage()) {
+      banksLink.hidden = true;
+      // Dashboard and bank list already fetch this account's banks.
+      if (!document.getElementById("dashboard-root") && !document.getElementById("question-banks-root")) {
+        api.get("/api/question-banks").catch(function () { /* Keep the link hidden. */ });
+      }
+    }
 
     function setOpen(open, restoreFocus) {
       sidebar.classList.toggle("is-open", open);

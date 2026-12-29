@@ -77,9 +77,17 @@
         root.innerHTML = A.emptyStateHtml({
           icon: "book",
           title: "No curriculum assigned",
-          message: "This account has no personal curriculum yet. Your question-bank resources remain available."
+          message: "Ask an administrator to assign a curriculum to this account."
         });
         if (summary) summary.innerHTML = "";
+        return;
+      }
+      if (!programmes.programmes.some(function (item) { return item.id === A.getActiveProgrammeId(); })) {
+        root.innerHTML = A.emptyStateHtml({
+          icon: "book",
+          title: "Choose a curriculum",
+          message: "Select your programme above or open it from the dashboard."
+        });
         return;
       }
       var programme = await A.api.get("/api/programme");
@@ -88,8 +96,8 @@
       if (!weeks.length) {
         root.innerHTML = A.emptyStateHtml({
           icon: "book",
-          title: "No curriculum assigned",
-          message: "This account has no personal curriculum yet. Your question-bank resources remain available."
+          title: "No weeks available",
+          message: "This curriculum has no published weeks yet."
         });
         return;
       }

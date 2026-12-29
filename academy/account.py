@@ -428,14 +428,22 @@ class AccountService:
         finally:
             connection.close()
 
-    def ensure_device_identity(self) -> dict[str, str]:
+    def _account_suffix(self, connection, user_id: str) -> str:
+        # Keep the original queue owner's existing keys intact. Other logins
+        # have independent device registrations and cached session details.
+        if self._sync_get(connection, SYNC_STATE_CLOUD_USER) == user_id:
+            return ""
+        return f":{user_id}"
+
+    def ensure_device_identity(self, user_id: str) -> dict[str, str]:
         connection = self._connect()
         try:
             connection.execute("BEGIN IMMEDIATE")
-            device_id = self._sync_get(connection, SYNC_STATE_DEVICE_ID)
+            device_key = SYNC_STATE_DEVICE_ID + self._account_suffix(connection, user_id)
+            device_id = self._sync_get(connection, device_key)
             if not device_id:
                 device_id = uuid7()
-                self._sync_set(connection, SYNC_STATE_DEVICE_ID, device_id)
+                self._sync_set(connection, device_key, device_id)
             device_name = self._sync_get(connection, SYNC_STATE_DEVICE_NAME)
             if not device_name:
                 device_name = _device_default_name(self.app)
@@ -458,9 +466,10 @@ class AccountService:
     ) -> tuple[str | None, dict[str, Any] | None, dict[str, Any] | None]:
         connection = self._connect()
         try:
-            email = self._sync_get(connection, SYNC_STATE_ACCOUNT_EMAIL)
-            raw_profile = self._sync_get(connection, SYNC_STATE_PROFILE_JSON)
-            raw_device = self._sync_get(connection, SYNC_STATE_DEVICE_INFO)
+            suffix = self._account_suffix(connection, user_id)
+            email = self._sync_get(connection, SYNC_STATE_ACCOUNT_EMAIL + suffix)
+            raw_profile = self._sync_get(connection, SYNC_STATE_PROFILE_JSON + suffix)
+            raw_device = self._sync_get(connection, SYNC_STATE_DEVICE_INFO + suffix)
         finally:
             connection.close()
         profile = None
@@ -542,19 +551,16 @@ class AccountService:
             bound = self._sync_get(connection, SYNC_STATE_CLOUD_USER)
             if bound is None:
                 self._sync_set(connection, SYNC_STATE_CLOUD_USER, user_id)
-            elif bound != user_id:
-                raise AccountError(
-                    409,
-                    "account_mismatch",
-                    "This local workspace is already bound to a different cloud "
-                    "account. Use a separate data directory/database for another "
-                    "account; existing local data is never merged.",
-                )
+                # Only the first successful login owns the local sync queue.
+                if device is not None:
+                    self._sync_set(connection, SYNC_STATE_DEVICE_ID, device["id"])
+                    self._sync_delete(connection, f"{SYNC_STATE_DEVICE_ID}:{user_id}")
+            suffix = self._account_suffix(connection, user_id)
             if email:
-                self._sync_set(connection, SYNC_STATE_ACCOUNT_EMAIL, email)
-            self._sync_set(connection, SYNC_STATE_PROFILE_JSON, json.dumps(profile))
+                self._sync_set(connection, SYNC_STATE_ACCOUNT_EMAIL + suffix, email)
+            self._sync_set(connection, SYNC_STATE_PROFILE_JSON + suffix, json.dumps(profile))
             if device is not None:
-                self._sync_set(connection, SYNC_STATE_DEVICE_INFO, json.dumps(device))
+                self._sync_set(connection, SYNC_STATE_DEVICE_INFO + suffix, json.dumps(device))
             connection.commit()
         except BaseException:
             if connection.in_transaction:
@@ -563,13 +569,14 @@ class AccountService:
         finally:
             connection.close()
 
-    def _clear_cached_account_metadata(self) -> None:
+    def _clear_cached_account_metadata(self, user_id: str) -> None:
         connection = self._connect()
         try:
             connection.execute("BEGIN IMMEDIATE")
-            self._sync_delete(connection, SYNC_STATE_ACCOUNT_EMAIL)
-            self._sync_delete(connection, SYNC_STATE_PROFILE_JSON)
-            self._sync_delete(connection, SYNC_STATE_DEVICE_INFO)
+            suffix = self._account_suffix(connection, user_id)
+            self._sync_delete(connection, SYNC_STATE_ACCOUNT_EMAIL + suffix)
+            self._sync_delete(connection, SYNC_STATE_PROFILE_JSON + suffix)
+            self._sync_delete(connection, SYNC_STATE_DEVICE_INFO + suffix)
             connection.commit()
         except BaseException:
             if connection.in_transaction:
@@ -754,18 +761,7 @@ class AccountService:
         except AuthError as exc:
             raise self._from_auth_error(exc) from exc
 
-        bound = self.get_binding()
-        if bound is not None and bound != tokens.user_id:
-            self._best_effort_sign_out(tokens.access_token)
-            raise AccountError(
-                409,
-                "account_mismatch",
-                "This local workspace is already bound to a different cloud "
-                "account. Use a separate data directory/database for another "
-                "account; existing local data is never merged.",
-            )
-
-        identity = self.ensure_device_identity()
+        identity = self.ensure_device_identity(tokens.user_id)
         try:
             profile = client.ensure_profile(
                 tokens.access_token, tokens.user_id, tokens.email
@@ -953,15 +949,15 @@ class AccountService:
                 daily_goal_minutes=cached_profile["daily_goal_minutes"],
                 access_token=None,
                 access_expires_at=0.0,
-                device=device or self._local_device_payload(),
+                device=device or self._local_device_payload(user_id),
                 last_error=error,
                 profile_cached=profile is not None,
             )
             self._live[user_id] = state
             return state
 
-    def _local_device_payload(self) -> dict[str, Any]:
-        identity = self.ensure_device_identity()
+    def _local_device_payload(self, user_id: str) -> dict[str, Any]:
+        identity = self.ensure_device_identity(user_id)
         return {
             "id": identity["id"],
             "name": identity["name"],
@@ -975,13 +971,6 @@ class AccountService:
             existing = self._live.get(user_id)
         if existing is not None:
             return existing
-        bound = self.get_binding()
-        if bound is not None and bound != user_id:
-            raise AccountError(
-                401,
-                "sign_in_required",
-                "The local workspace binding does not match this account. Sign in again.",
-            )
         self._require_client()
         return self._refresh_access_token(
             user_id, create_offline_on_network_error=True
@@ -1236,7 +1225,7 @@ class AccountService:
             except Exception:
                 error = self._credential_error(CredentialStorageError())
             try:
-                self._clear_cached_account_metadata()
+                self._clear_cached_account_metadata(user_id)
             except Exception:
                 pass
             # Local sign-out and vault cleanup finish before any optional
@@ -1250,7 +1239,7 @@ class AccountService:
         device = state.device
         if device is None:
             try:
-                device = self._local_device_payload()
+                device = self._local_device_payload(state.user_id)
             except Exception:
                 device = None
         error = state.last_error
@@ -1372,7 +1361,8 @@ def login_response(email: str, password: str) -> dict[str, Any]:
     session[SESSION_USER_KEY] = payload["account"]["user_id"]
     session.permanent = True
     csrf_token = rotate_csrf_token()
-    _wake_cloud_sync(manual=True)
+    if service.get_binding() == session[SESSION_USER_KEY]:
+        _wake_cloud_sync(manual=True)
     return _with_csrf(payload, csrf_token)
 
 

@@ -1473,7 +1473,7 @@ def test_logout_preserves_pending_events_and_relogin_syncs(
     assert cloud.event_ids() == [event_id]
 
 
-def test_two_user_isolation_and_account_mismatch_preserve_pending(
+def test_two_user_isolation_and_account_switch_preserve_pending(
     make_content_pack, tmp_path: Path
 ) -> None:
     pack = make_content_pack(ready_weeks=(1,))
@@ -1491,8 +1491,22 @@ def test_two_user_isolation_and_account_mismatch_preserve_pending(
     _login(client_b, "b@example.test", "pass-b")
     _share(client_a)
     _share(client_b)
-    _complete(client_a)
-    _complete(client_b)
+    from academy.content import load_programme
+
+    programme = load_programme(pack)
+
+    def queue_completion(path, day):
+        with closing(connect(path)) as connection:
+            outbox.enqueue_activity_event(
+                connection, programme_id=programme.id, week=1, day=day,
+                activity=programme.weeks[0].days[day - 1].activities[0],
+                event_type="activity_completed", revision=1,
+                occurred_at="2026-12-24T10:00:00Z",
+            )
+            connection.commit()
+
+    queue_completion(db_a, 1)
+    queue_completion(db_b, 1)
     event_a = _events(db_a)[0]["id"]
     event_b = _events(db_b)[0]["id"]
 
@@ -1510,19 +1524,17 @@ def test_two_user_isolation_and_account_mismatch_preserve_pending(
         user_b,
     }
 
-    # A pending A event stays intact when B tries to sign into A's workspace
-    # and is refused by the first-account binding rule.
-    _complete(client_a, "w01-d02.exercise")
+    # Signing in as B must leave the pending event alone.
+    queue_completion(db_a, 2)
     pending_a = [row for row in _events(db_a) if row["status"] == "pending"]
     assert len(pending_a) == 1
-    csrf_b = _csrf(client_b)
-    mismatch = client_a.post(
+    switched = client_a.post(
         "/api/account/login",
         json={"email": "b@example.test", "password": "pass-b"},
         headers={"X-CSRF-Token": _csrf(client_a)},
     )
-    assert mismatch.status_code == 409
-    assert mismatch.get_json()["error"]["code"] == "account_mismatch"
+    assert switched.status_code == 200
+    assert switched.get_json()["account"]["user_id"] == user_b
     row_after = [row for row in _events(db_a) if row["id"] == pending_a[0]["id"]]
     assert row_after[0]["status"] == "pending"
     assert row_after[0]["acked_at"] is None

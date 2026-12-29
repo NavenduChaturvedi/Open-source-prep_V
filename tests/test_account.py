@@ -954,7 +954,7 @@ def test_csrf_protects_account_mutations_and_signed_out_writes_are_denied(
     assert logout.get_json()["csrf_token"] != csrf
 
 
-def test_first_login_binds_database_and_refuses_other_cloud_user(
+def test_switch_accounts_on_one_device_preserves_queue_and_cloud_settings(
     content_pack: Path, tmp_path: Path
 ) -> None:
     server = FakeSupabase()
@@ -982,25 +982,22 @@ def test_first_login_binds_database_and_refuses_other_cloud_user(
     assert store.tokens == {}
     assert _sync_value(db_path, "cloud_user_id") == user_a
 
-    mismatch = _login(client, "learner-b@example.test", password_b)
-    assert mismatch.status_code == 409
-    assert mismatch.get_json()["error"]["code"] == "account_mismatch"
-    assert user_b not in store.tokens
+    login_b = _login(client, "learner-b@example.test", password_b)
+    assert login_b.status_code == 200
+    assert login_b.get_json()["device"]["id"] != login_a.get_json()["device"]["id"]
     assert _sync_value(db_path, "cloud_user_id") == user_a
-    assert _session(client)[1]["signed_in"] is False
-    assert client.get(settings).status_code == 401
-    assert (user_b, pid) not in server.start_dates
-    assert client.get("/api/programme").status_code == 401
-    # The rejected sign-in was revoked remotely when possible.
-    assert any(
-        r["path"] == "/auth/v1/logout" for r in server.requests
-    )
-
+    assert _session(client)[1]["account"]["user_id"] == user_b
+    server.assignments[user_b] = {pid}
+    assert client.put(settings, json={"start_date": "2026-12-26"}).status_code == 200
+    assert server.start_dates[user_a, pid] == "2026-12-25"
+    assert server.start_dates[user_b, pid] == "2026-12-26"
+    _app.extensions["academy_account"]._live.clear()
+    assert _session(client)[1]["account"]["email"] == "learner-b@example.test"
+    assert client.post("/api/account/logout", headers={
+        "X-CSRF-Token": login_b.get_json()["csrf_token"]
+    }).status_code == 200
     again = _login(client, "learner-a@example.test", password_a)
-    assert again.status_code == 200
-    assert again.get_json()["account"]["user_id"] == user_a
-    assert client.get(settings).get_json() == {"start_date": "2026-12-25"}
-    assert _sync_value(db_path, "cloud_user_id") == user_a
+    assert again.get_json()["device"]["id"] == login_a.get_json()["device"]["id"]
 
 
 def test_restart_rehydrates_session_from_keyring_and_refreshes(
