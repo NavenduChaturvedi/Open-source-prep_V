@@ -1,21 +1,22 @@
 {% extends "base.html" %}
 
-{% block title %}Sign in · GSoC Academy{% endblock %}
+{% block title %}Sign in · {{ brand.name }}{% endblock %}
 
 {% block content %}
 <section class="auth-shell" aria-labelledby="signin-title">
+  <div class="auth-art">
+    {{ brand.logo(dark=true) }}
+    <p class="auth-tagline">{% for phrase in brand.tagline.split('. ') %}<span>{{ phrase }}{% if not loop.last %}.{% endif %}</span>{% endfor %}</p>
+  </div>
   <article class="auth-card">
-    <div class="auth-mark" aria-hidden="true">GA</div>
-    <p class="eyebrow">GSoC Academy</p>
-    <h1 id="signin-title">Sign in to your workspace</h1>
-    <p class="auth-copy">Use your Academy account to access your private curriculum, progress and question banks.</p>
-
+    <h1 id="signin-title">Welcome back</h1>
+    <p class="auth-copy">Sign in to your learning space.</p>
     <form id="signin-form" class="auth-form" novalidate>
       <label for="signin-email">Email</label>
-      <input id="signin-email" name="email" type="email" autocomplete="username" required>
+      <input id="signin-email" name="email" type="email" placeholder="you@example.com" autocomplete="username" required>
 
       <label for="signin-password">Password</label>
-      <input id="signin-password" name="password" type="password" autocomplete="current-password" required>
+      <input id="signin-password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
 
       <div id="signin-error" class="auth-error" role="alert" hidden></div>
       <button id="signin-submit" type="submit" class="primary-button">Sign in</button>

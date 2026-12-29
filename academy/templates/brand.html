@@ -1,0 +1,6 @@
+{% set name = "LUMORA" %}
+{% set tagline = "Your space. Your journey. Your growth." %}
+{% macro logo(dark=false) -%}
+  <img class="lumora-logo" width="412" height="104" alt="{{ name }}"
+       src="{{ url_for('static', filename='brand/logo-dark.svg' if dark else 'brand/logo.svg') }}">
+{%- endmacro %}

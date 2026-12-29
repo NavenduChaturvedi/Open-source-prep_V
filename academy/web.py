@@ -1,4 +1,4 @@
-"""Server-rendered page shells for the GSoC Academy frontend.
+"""Server-rendered page shells for the LUMORA frontend.
 
 The pages themselves are progressively enhanced with vanilla JavaScript that
 reads and writes all learner state through the existing JSON API.

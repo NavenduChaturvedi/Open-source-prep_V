@@ -557,7 +557,7 @@
   function renderQuizPage() {
     var quiz = state.quiz;
     var questions = Array.isArray(quiz.questions) ? quiz.questions : [];
-    document.title = quiz.title + " · Quiz · GSoC Academy";
+    document.title = quiz.title + " · Quiz · LUMORA";
 
     var header =
       '<a class="back-link" href="/weeks/' + quiz.week + '">← Week ' + quiz.week + " · Day " + quiz.day + "</a>" +

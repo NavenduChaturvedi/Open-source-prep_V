@@ -1,12 +1,28 @@
+{% import "brand.html" as brand %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f7f5f0">
-  <title>{% block title %}GSoC Academy{% endblock %}</title>
-  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <meta name="theme-color" content="#071B3A">
+  <meta name="description" content="Your personal learning space for courses, practice and progress. {{ brand.tagline }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ brand.name }}">
+  <meta property="og:description" content="{{ brand.tagline }}">
+  <meta property="og:image" content="{{ url_for('static', filename='brand/social.png', _external=true) }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ brand.name }}. {{ brand.tagline }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>{% block title %}{{ brand.name }}{% endblock %}</title>
+  <link rel="manifest" href="{{ url_for('static', filename='brand/site.webmanifest') }}">
+  <link rel="icon" href="{{ url_for('static', filename='brand/favicon.ico') }}" sizes="any">
+  {% for size in [16, 32] %}
+  <link rel="icon" type="image/png" sizes="{{ size }}x{{ size }}" href="{{ url_for('static', filename='brand/favicon-' ~ size ~ '.png') }}">
+  {% endfor %}
+  <link rel="icon" href="{{ url_for('static', filename='brand/favicon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='brand/apple-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body data-page="{{ page_id|default('') }}" {% block body_attributes %}{% endblock %}>
@@ -16,18 +32,8 @@
     <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
 
     <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
-      <a class="brand" href="/" aria-label="GSoC Academy home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="3" y="3" width="26" height="26" rx="8" fill="currentColor"/>
-            <path d="M18.8 10.4a6.2 6.2 0 1 0 2.5 8.9h-4.4" stroke="#fffdf9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="21.2" cy="10.4" r="1.9" fill="#cfb6ef"/>
-          </svg>
-        </span>
-        <span class="brand-copy">
-          <span class="brand-name">GSoC Academy</span>
-          <span class="brand-subtitle">Learning workspace</span>
-        </span>
+      <a class="brand" href="/" aria-label="{{ brand.name }} home">
+        {{ brand.logo(dark=true) }}
       </a>
 
       <div class="sidebar-section-label">Workspace</div>
@@ -75,6 +81,7 @@
           <button class="icon-button menu-toggle" id="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           </button>
+          <img class="compact-mark" src="{{ url_for('static', filename='brand/icon.svg') }}" alt="{{ brand.name }}" width="32" height="25">
           <div class="breadcrumb">{% block breadcrumb %}Workspace{% endblock %}</div>
         </div>
         <div class="topbar-right">
@@ -91,7 +98,7 @@
       <main class="page" id="main-content" tabindex="-1">
         <noscript>
           <div class="notice notice-warning" role="alert">
-            GSoC Academy needs JavaScript enabled to load your curriculum and progress from your cloud workspace.
+            {{ brand.name }} needs JavaScript enabled to load your curriculum and progress from your cloud workspace.
           </div>
         </noscript>
         {% block content %}{% endblock %}

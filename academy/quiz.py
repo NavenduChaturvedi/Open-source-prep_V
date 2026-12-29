@@ -1,4 +1,4 @@
-"""Quiz scoring and attempt persistence for GSoC Academy.
+"""Quiz scoring and attempt persistence for LUMORA.
 
 Answer keys stay on the server. The quiz-taking payload is an explicit
 allowlist, scoring happens here, and every submission stores an immutable

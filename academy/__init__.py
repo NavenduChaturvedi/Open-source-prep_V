@@ -1,4 +1,4 @@
-"""GSoC Academy local application."""
+"""LUMORA local application."""
 
 from __future__ import annotations
 

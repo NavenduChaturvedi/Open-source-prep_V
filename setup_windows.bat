@@ -7,7 +7,7 @@ if not "%EXIT_CODE%"=="0" (
     echo Setup failed with exit code %EXIT_CODE%.
     echo Review the message above and try again.
 ) else (
-    echo Setup complete. You can now open GSoC Academy from the desktop shortcut.
+    echo Setup complete. You can now open LUMORA from the desktop shortcut.
 )
 echo.
 pause

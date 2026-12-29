@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Question Bank - GSoC Academy{% endblock %}
+{% block title %}Question Bank - {{ brand.name }}{% endblock %}
 {% block breadcrumb %}Question Bank{% endblock %}
 {% block content %}
 <div id="question-bank-root" data-bank-id="{{ bank_id }}" data-week="{{ week or '' }}"></div>

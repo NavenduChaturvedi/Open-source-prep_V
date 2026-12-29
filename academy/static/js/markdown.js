@@ -1,4 +1,4 @@
-/* Safe, dependency-free Markdown renderer for GSoC Academy lessons.
+/* Safe, dependency-free Markdown renderer for LUMORA lessons.
    Supports headings, paragraphs, lists, tables, blockquotes, links, inline
    code and fenced code blocks with lightweight syntax highlighting.
    Raw HTML is always escaped. */

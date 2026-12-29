@@ -14,7 +14,7 @@ from academy import create_app
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Run one GSoC Academy outbound sync pass."
+        description="Run one LUMORA outbound sync pass."
     )
     parser.add_argument(
         "--once",

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 220" fill="none">
+  <defs>
+    <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".55" stop-color="white"/></linearGradient>
+    <mask id="edge"><rect width="700" height="220" fill="url(#fade)"/></mask>
+    <path id="ridge" d="M0 161C232 193 319 38 446 78S614 122 713 7"/>
+  </defs>
+  <g mask="url(#edge)" stroke="#08A6A6" opacity=".22">
+    <use href="#ridge"/><use href="#ridge" y="9"/><use href="#ridge" y="18"/>
+    <use href="#ridge" y="27"/><use href="#ridge" y="36"/><use href="#ridge" y="45"/>
+    <use href="#ridge" y="54"/><use href="#ridge" y="63"/><use href="#ridge" y="72"/>
+    <use href="#ridge" y="81"/><use href="#ridge" y="90"/><use href="#ridge" y="99"/>
+    <use href="#ridge" y="108"/><use href="#ridge" y="117"/><use href="#ridge" y="126"/>
+    <use href="#ridge" y="135"/><use href="#ridge" y="144"/><use href="#ridge" y="153"/>
+    <use href="#ridge" y="162"/><use href="#ridge" y="171"/><use href="#ridge" y="180"/>
+  </g>
+  <path fill="#F5A623" d="M402 22Q405 43 422 45Q405 47 402 68Q399 47 382 45Q399 43 402 22"/>
+</svg>

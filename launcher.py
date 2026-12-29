@@ -1,8 +1,8 @@
-"""Lightweight Windows desktop launcher for GSoC Academy.
+"""Lightweight Windows desktop launcher for LUMORA.
 
 Run with the project's virtual-environment ``pythonw.exe`` (normally via the
 desktop shortcut created by ``setup_windows.ps1``). The launcher opens the
-deployed GSoC Academy cloud app in the default browser and shows a small
+deployed LUMORA cloud app in the default browser and shows a small
 status window. It does not start a local server.
 """
 
@@ -21,29 +21,28 @@ from tkinter import ttk
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 
-# Deployed GSoC Academy cloud app (Railway).
+# Deployed LUMORA cloud app (Railway).
 RAILWAY_URL = "https://open-source-prepv-production.up.railway.app"
 
-ICON_ICO = PROJECT_ROOT / "assets" / "gsoc-academy.ico"
-ICON_PNG = PROJECT_ROOT / "assets" / "gsoc-academy.png"
-LOGO_PNG = PROJECT_ROOT / "assets" / "gsoc-academy-80.png"
-
+BRAND_DIR = PROJECT_ROOT / "academy" / "static" / "brand"
+ICON_ICO = BRAND_DIR / "favicon.ico"
+ICON_PNG = BRAND_DIR / "icon-80.png"
 WINDOW_WIDTH = 560
 WINDOW_HEIGHT = 440
 
 # Palette shared with the web frontend.
 COLORS = {
-    "bg": "#f6f3ed",
-    "surface": "#fffdf9",
-    "surface_soft": "#f1ede4",
-    "ink": "#25231f",
-    "ink_soft": "#4f4b43",
-    "muted": "#756f65",
-    "muted_light": "#938c80",
-    "border": "#e6e0d5",
-    "sage": "#486451",
-    "lavender": "#655987",
-    "peach": "#995f40",
+    "bg": "#F7F9FC",
+    "surface": "#FFFFFF",
+    "surface_soft": "#EDF3F8",
+    "ink": "#071B3A",
+    "ink_soft": "#17243A",
+    "muted": "#64748B",
+    "muted_light": "#64748B",
+    "border": "#DBE5EE",
+    "sage": "#087F83",
+    "lavender": "#0B2545",
+    "peach": "#087F83",
     "rose": "#96534f",
     "rose_bg": "#f8ecea",
     "butter": "#a7783e",
@@ -62,7 +61,7 @@ def _configure_styles(style: ttk.Style) -> None:
     style.configure(
         "Primary.TButton",
         background=COLORS["ink"],
-        foreground="#fffdf9",
+        foreground="#FFFFFF",
         borderwidth=0,
         focusthickness=0,
         padding=(18, 11),
@@ -72,8 +71,8 @@ def _configure_styles(style: ttk.Style) -> None:
         "Primary.TButton",
         background=[
             ("disabled", "#d9d2c6"),
-            ("active", "#3a372f"),
-            ("pressed", "#1d1b17"),
+            ("active", "#0B2545"),
+            ("pressed", "#071B3A"),
         ],
         foreground=[("disabled", "#8d867a")],
     )
@@ -102,7 +101,7 @@ def _configure_styles(style: ttk.Style) -> None:
 
 
 class AcademyLauncher:
-    """Tkinter control window for the deployed GSoC Academy cloud app."""
+    """Tkinter control window for the deployed LUMORA cloud app."""
 
     def __init__(
         self,
@@ -121,7 +120,7 @@ class AcademyLauncher:
             self.root.after(250, self.open_academy)
 
     def _configure_window(self) -> None:
-        self.root.title("GSoC Academy")
+        self.root.title("LUMORA")
         self.root.configure(bg=COLORS["bg"])
         self.root.resizable(False, False)
         screen_width = self.root.winfo_screenwidth()
@@ -168,14 +167,14 @@ class AcademyLauncher:
         ).pack(anchor="w")
         tk.Label(
             title_col,
-            text="GSoC Academy",
+            text="LUMORA",
             font=("Segoe UI", 22, "bold"),
             bg=bg,
             fg=COLORS["ink"],
         ).pack(anchor="w", pady=(1, 1))
         tk.Label(
             title_col,
-            text="Your 12-week open-source preparation workspace.",
+            text="Your space. Your journey. Your growth.",
             font=("Segoe UI", 10),
             bg=bg,
             fg=COLORS["muted"],
@@ -209,7 +208,7 @@ class AcademyLauncher:
 
         link = tk.Label(
             card,
-            text="Open GSoC Academy →",
+            text="Open LUMORA →",
             font=("Segoe UI", 10, "underline"),
             bg=surface,
             fg=COLORS["sage"],
@@ -243,7 +242,7 @@ class AcademyLauncher:
         actions.columnconfigure(0, weight=1)
         self.open_button = ttk.Button(
             actions,
-            text="Open GSoC Academy",
+            text="Open LUMORA",
             style="Primary.TButton",
             command=self.open_academy,
         )
@@ -278,7 +277,7 @@ class AcademyLauncher:
             text="OK",
             command=top.destroy,
             bg=COLORS["ink"],
-            fg="#fffdf9",
+            fg="#FFFFFF",
             borderwidth=0,
             padx=16,
             pady=6,
@@ -294,7 +293,7 @@ class AcademyLauncher:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="GSoC Academy desktop launcher")
+    parser = argparse.ArgumentParser(description="LUMORA desktop launcher")
     parser.add_argument(
         "--no-browser",
         action="store_true",

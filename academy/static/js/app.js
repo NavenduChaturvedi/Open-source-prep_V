@@ -1,4 +1,4 @@
-/* Shared browser helpers for GSoC Academy.
+/* Shared browser helpers for LUMORA.
    All learner state is loaded from the existing local JSON API. */
 (function (global) {
   "use strict";

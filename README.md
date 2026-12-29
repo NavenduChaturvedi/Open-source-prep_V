@@ -1,10 +1,10 @@
+# LUMORA
 
+**Your space. Your journey. Your growth.**
 
-# GSoC Academy
+![LUMORA](academy/static/brand/logo.svg)
 
-**A cloud-based learning and practice platform built for structured learning, measurable progress, and collaborative growth.**
-
-GSoC Academy is a multi-user learning platform designed to help learners organise their study programmes, follow structured curricula, practise questions, track performance, and stay accountable.
+LUMORA is a multi-user learning platform designed to help learners organise their study programmes, follow structured curricula, practise questions, track performance, and stay accountable.
 
 It provides independent learning workspaces for multiple users while allowing them to explicitly share selected learning progress.
 
@@ -48,17 +48,9 @@ It provides independent learning workspaces for multiple users while allowing th
 
 ## 👥 Learner Workspaces
 
-The platform initially supports two learners with distinct learning goals.
+Each learner has a private dashboard. Assigned programmes appear independently of personal question banks. For example, one learner can follow the GSoC roadmap while another prepares for end-term assessments. They can sign in on the same device using separate accounts.
 
-| Navendu | Vaishnavi |
-|---|---|
-| MAD1 question bank | GSoC 2027 curriculum |
-| DBMS question bank | Weekly GSoC lessons |
-| PDSA question bank | Curriculum activities |
-| Weekly practice quizzes | Curriculum quizzes |
-| Engineering learning programmes | GSoC project preparation |
-
-Each learner owns their resources, attempts and progress independently.
+Brand assets live in [academy/static/brand](academy/static/brand/). The shared [Jinja branding module](academy/templates/brand.html) supplies the web name, tagline and logo. The web palette is defined at the top of [app.css](academy/static/css/app.css). Existing curriculum titles and internal storage identifiers stay unchanged.
 
 Resource ownership is enforced through authenticated user identity and database-level access policies.
 
@@ -185,7 +177,7 @@ The long-term goal is to build a practical learning environment that combines:
 - Collaborative accountability.
 - Flexible programme management.
 
-GSoC Academy is being developed with the belief that learning should be organised, measurable and practical—not just a collection of bookmarked resources.
+LUMORA brings lessons, practice and progress together in one personal workspace.
 
 ---
 
@@ -193,7 +185,7 @@ GSoC Academy is being developed with the belief that learning should be organise
 
 | | |
 |---|---|
-| Project | GSoC Academy |
+| Project | LUMORA |
 | Platform | Cloud-hosted Web Application |
 | Backend | Flask |
 | Database | Supabase PostgreSQL |

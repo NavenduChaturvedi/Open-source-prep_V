@@ -13,7 +13,7 @@ $venvPythonw = Join-Path $venvDir "Scripts\pythonw.exe"
 $requirements = Join-Path $projectRoot "requirements.txt"
 $launcher = Join-Path $projectRoot "launcher.py"
 $appScript = Join-Path $projectRoot "app.py"
-$icon = Join-Path $projectRoot "assets\gsoc-academy.ico"
+$icon = Join-Path $projectRoot "academy\static\brand\favicon.ico"
 
 function Write-Step {
     param([string]$Message)
@@ -121,7 +121,7 @@ function Find-BootstrapPython {
 }
 
 Write-Host ""
-Write-Host "GSoC Academy - Windows setup" -ForegroundColor White
+Write-Host "LUMORA - Windows setup" -ForegroundColor White
 Write-Host "Project: $projectRoot"
 
 if (-not (Test-Path -LiteralPath $appScript)) {
@@ -134,7 +134,7 @@ if (-not (Test-Path -LiteralPath $requirements)) {
     throw "requirements.txt was not found in $projectRoot. The project checkout may be incomplete."
 }
 if (-not (Test-Path -LiteralPath $icon)) {
-    throw "The GSoC Academy icon was not found at $icon. The project checkout may be incomplete."
+    throw "The LUMORA icon was not found at $icon. The project checkout may be incomplete."
 }
 
 Write-Step "Checking Python and the project virtual environment"
@@ -169,7 +169,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "Installing the runtime dependencies failed. Check your internet connection and the output above, then run setup again."
 }
 
-Write-Step "Checking that GSoC Academy starts successfully"
+Write-Step "Checking that LUMORA starts successfully"
 & $venvPython $launcher --check
 if ($LASTEXITCODE -ne 0) {
     throw "The application installation check failed. Review the output above and try again."
@@ -186,7 +186,7 @@ if (-not (Test-Path -LiteralPath $DesktopDir)) {
     New-Item -ItemType Directory -Path $DesktopDir -Force | Out-Null
 }
 
-$shortcutPath = Join-Path $DesktopDir "GSoC Academy.lnk"
+$shortcutPath = Join-Path $DesktopDir "LUMORA.lnk"
 $shell = New-Object -ComObject WScript.Shell
 try {
     $shortcut = $shell.CreateShortcut($shortcutPath)
@@ -194,7 +194,7 @@ try {
     $shortcut.Arguments = '"' + $launcher + '"'
     $shortcut.WorkingDirectory = $projectRoot
     $shortcut.IconLocation = "$icon,0"
-    $shortcut.Description = "Launch GSoC Academy"
+    $shortcut.Description = "Launch LUMORA"
     $shortcut.WindowStyle = 1
     $shortcut.Save()
 }
@@ -211,6 +211,6 @@ if (-not (Test-Path -LiteralPath $shortcutPath)) {
 Write-Host ""
 Write-Host "Setup complete." -ForegroundColor Green
 Write-Host "Desktop shortcut: $shortcutPath"
-Write-Host "Double-click 'GSoC Academy' to open the deployed app in your browser."
+Write-Host "Double-click 'LUMORA' to open the deployed app in your browser."
 Write-Host "The launcher opens https://open-source-prepv-production.up.railway.app"
 Write-Host "and does not start a local server."

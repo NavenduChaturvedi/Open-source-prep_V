@@ -402,7 +402,7 @@
       ? "Week " + activity.week + " is still an outline. Lessons, exercises and quizzes for this week have not been authored yet, so activities cannot be opened or completed."
       : "The curriculum API returned this activity without readable Markdown content.";
 
-    document.title = activity.title + " · GSoC Academy";
+    document.title = activity.title + " · LUMORA";
     var planLink = activity.available === false
       ? '<a class="btn btn-secondary" href="/weeks/' + activity.week + '">Back to Week ' + activity.week + "</a>"
       : '<a class="btn btn-secondary" href="/curriculum">Back to curriculum</a>';
@@ -475,7 +475,7 @@
         busy: false
       };
 
-      document.title = activity.title + " · Week " + activity.week + " · GSoC Academy";
+      document.title = activity.title + " · Week " + activity.week + " · LUMORA";
       renderAvailableActivity(
         activity,
         week,

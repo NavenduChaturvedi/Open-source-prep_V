@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set active_page = "curriculum" %}
 
-{% block title %}Activity · GSoC Academy{% endblock %}
+{% block title %}Activity · {{ brand.name }}{% endblock %}
 {% block body_attributes %}data-activity-id="{{ activity_id }}"{% endblock %}
 {% block breadcrumb %}<a href="/curriculum">Curriculum</a><span class="breadcrumb-sep" aria-hidden="true">/</span><span>Lesson reader</span>{% endblock %}
 

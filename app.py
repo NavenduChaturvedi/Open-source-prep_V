@@ -1,4 +1,4 @@
-"""Run the GSoC Academy application locally.
+"""Run the LUMORA application locally.
 
 Usage:
     python app.py

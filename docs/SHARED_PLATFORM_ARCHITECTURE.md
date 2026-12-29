@@ -2,7 +2,7 @@
 
 **Status:** Phases 3–5 implemented and verified; Phases 6–8 proposed and not implemented
 **Date:** 2026-12-25 (proposal baseline 2026-12-24)
-**Baseline:** existing GSoC Academy at commit `84ed75a`
+**Baseline:** existing LUMORA at commit `84ed75a`
 **Scope:** two-person local-first shared learning platform using Supabase Auth, PostgreSQL/RLS and outbound HTTPS sync.
 
 > Implementation status: the proposal below remains the approved target architecture. Shared-platform Phase 3 (Supabase schema, RLS, RPCs and remote two-user verification), Phase 4 (local account authentication, keyring refresh-token storage, CSRF-protected session endpoints, first-login workspace binding and initial primary device registration) and Phase 5 (outbound asynchronous sync worker for locally shared programmes, retries/backoff/`Retry-After`, single-refresh 401 handling, sync status and manual Sync Now) are complete. Phase 5 is app-side only and uses the existing deployed Phase 3/4 migration/RPC contract; no new migration was added. Partner sharing/connection UI, backfill, device replacement, shared dashboard and hardening (Phases 6–8) are not implemented yet. See `supabase/README.md` for applied migrations, verification evidence and operator runbook.
@@ -306,7 +306,7 @@ Keep existing `db.py` connection pattern and add a versioned migration runner. P
 5. **Post-migration verification:** run `integrity_check`/`foreign_key_check`, compare row counts/timestamps against pre-migration snapshot, confirm existing pages/APIs/tests work. Log backup path, not learner data.
 6. Tests use fixture v1 databases with settings, multiple completions, full quiz attempts and notes; assert lossless values, revision defaults, legacy API output, backup creation, copy-test verification, failed-migration rollback and fresh-v2 creation.
 
-**Installation and account boundaries:** the existing GSoC Academy `data/academy.sqlite3` belongs to the current installation and its cloud account. Do not merge another learner's database into it or import another learner's progress. Each installation retains its own independent local database and binds to one Supabase `cloud_user_id` on first login (stored in `sync_state`). A different account requires a separate data directory/database; refusal is explicit and never combines learner data.
+**Installation and account boundaries:** LUMORA supports multiple cloud accounts on one device. Each account has its own device registration and cached profile. The original local sync queue retains its owner when learners switch accounts.
 
 ### 3.3 Content authoring and engineering question bank
 

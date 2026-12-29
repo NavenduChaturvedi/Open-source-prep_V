@@ -97,7 +97,7 @@ def enforce_account_csrf():
                 jsonify({
                     "error": {
                         "code": "sign_in_required",
-                        "message": "Sign in to use GSoC Academy.",
+                        "message": "Sign in to use LUMORA.",
                     }
                 }),
                 401,
@@ -311,7 +311,7 @@ def _wake_cloud_sync(*, manual: bool = False) -> None:
 def _cloud_user() -> str:
     user_id = session.get(account.SESSION_USER_KEY)
     if not isinstance(user_id, str) or not user_id:
-        raise account.AccountError(401, "not_signed_in", "Sign in to use GSoC Academy.")
+        raise account.AccountError(401, "not_signed_in", "Sign in to use LUMORA.")
     return user_id
 
 

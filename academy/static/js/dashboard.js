@@ -58,7 +58,7 @@
   function updateHeader(programme, aggregate, today) {
     if (dateEl) dateEl.textContent = headerDateText() + " · Personal learning workspace";
     if (greetingEl) {
-      greetingEl.textContent = aggregate.completed > 0 ? "Welcome back" : "Welcome to GSoC Academy";
+      greetingEl.textContent = aggregate.completed > 0 ? "Welcome back" : "Welcome to LUMORA";
     }
     if (subtitleEl) subtitleEl.textContent = programme.description;
     if (!ctaEl) return;
@@ -94,7 +94,7 @@
       body = A.emptyStateHtml({
         icon: "calendar",
         title: "Set a start date to unlock your daily schedule",
-        message: "Choose the day you want to begin. GSoC Academy will then show today's activities, upcoming days and catch-up items.",
+        message: "Choose the day you want to begin. LUMORA will then show today's activities, upcoming days and catch-up items.",
         actionHtml: '<a class="btn btn-primary" href="/settings">Set start date</a>'
       });
       return '<section aria-label="Today\'s schedule">' + heading + '<div class="card card-padded">' + body + "</div></section>";

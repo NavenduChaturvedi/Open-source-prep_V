@@ -291,7 +291,7 @@
     session = session || { configured: false, signed_in: false, account: null, device: null, error: null };
     var heading =
       '<h2 id="account-title">Account &amp; sync</h2>' +
-      "<p>Sign in with the academy account provisioned for you. The server handles sign-in. Refresh tokens stay in Windows Credential Manager on supported desktops or in server memory on the hosted app.</p>";
+      "<p>Sign in with the LUMORA account provisioned for you. The server handles sign-in. Refresh tokens stay in Windows Credential Manager on supported desktops or in server memory on the hosted app.</p>";
 
     var noticeHtml = renderAccountNotice(session);
     if (!session.signed_in) {

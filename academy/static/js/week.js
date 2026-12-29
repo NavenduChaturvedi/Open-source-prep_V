@@ -179,7 +179,7 @@
       return sum + Number((day.activities || []).length);
     }, 0);
 
-    document.title = "Week " + week.week + " · " + week.title + " · GSoC Academy";
+    document.title = "Week " + week.week + " · " + week.title + " · LUMORA";
 
     var header =
       '<a class="back-link" href="/curriculum">← All weeks</a>' +

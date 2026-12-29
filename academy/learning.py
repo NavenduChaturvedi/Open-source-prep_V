@@ -1,4 +1,4 @@
-"""Learning schedule and progress logic for GSoC Academy.
+"""Learning schedule and progress logic for LUMORA.
 
 The curriculum stays in files; this module reads and writes only learner state
 (the start date and manually completed activities) through SQLite.

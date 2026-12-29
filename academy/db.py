@@ -1,4 +1,4 @@
-"""SQLite helpers for the local GSoC Academy application."""
+"""SQLite helpers for the local LUMORA application."""
 
 from __future__ import annotations
 
