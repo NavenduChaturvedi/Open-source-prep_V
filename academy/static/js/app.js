@@ -24,6 +24,12 @@
 
   var ACTIVE_PROGRAMME_KEY = "academy.activeProgramme";
   var csrfToken = null;
+  var redirectingToSignIn = false;
+
+  // Both the dashboard and the sign-in form can be served at "/".
+  function isSignInPage() {
+    return !!document.getElementById("signin-form");
+  }
 
   function setCsrfToken(token) {
     csrfToken = token && String(token) ? String(token) : null;
@@ -153,9 +159,9 @@
     if (!response.ok) {
       var error = data && data.error ? data.error : {};
       if (error.code === "csrf_failed") setCsrfToken(null);
-      if (error.code === "sign_in_required") {
+      if (error.code === "sign_in_required" && !isSignInPage() && !redirectingToSignIn) {
+        redirectingToSignIn = true;
         global.location.assign("/");
-        return;
       }
       throw new ApiError(
         error.message || "The request could not be completed (HTTP " + response.status + ").",
@@ -596,6 +602,7 @@
   }
 
   async function initProgrammeSwitcher() {
+    if (isSignInPage()) return;
     var select = document.getElementById("programme-switcher");
     if (!select) return;
     try {

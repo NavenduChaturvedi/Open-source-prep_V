@@ -5,6 +5,48 @@ import vm from "node:vm";
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
+test("sign-in skips the switcher, accepts input and navigates only after login", async () => {
+  const paths = [], navigations = [];
+  let submit;
+  const nodes = {
+    "programme-switcher": {},
+    "signin-form": {addEventListener(type, fn) { if (type === "submit") submit = fn; }},
+    "signin-email": {}, "signin-password": {}, "signin-submit": {}, "signin-error": {}
+  };
+  const document = {readyState:"complete", getElementById: id => nodes[id], addEventListener() {}};
+  const window = {location:{assign: url => navigations.push(url)}};
+  const fetch = async (path, options) => {
+    paths.push(path);
+    if (path === "/api/account/session") return {json: async () => ({csrf_token:"token"})};
+    if (path === "/api/account/login") {
+      assert.equal(options.headers["X-CSRF-Token"], "token");
+      assert.deepEqual(JSON.parse(options.body), {email:"user@example.test", password:"test"});
+      return {ok:true, json: async () => ({})};
+    }
+    return {ok:false, status:401, text:async () => JSON.stringify({error:{code:"sign_in_required"}})};
+  };
+  const ctx = vm.createContext({window, document, fetch});
+  for (const name of ["app", "signin"]) {
+    vm.runInContext(readFileSync(new URL("../../academy/static/js/" + name + ".js", import.meta.url), "utf8"), ctx);
+  }
+  await tick();
+  assert.deepEqual(paths, []);
+  nodes["signin-email"].value = "user@example.test";
+  nodes["signin-password"].value = "test";
+  const denied = () => window.Academy.api.get("/api/programmes");
+  await assert.rejects(denied(), {status:401, code:"sign_in_required"});
+  assert.deepEqual(navigations, []);
+  submit({preventDefault() {}});
+  await tick();
+  assert.deepEqual(paths.slice(1), ["/api/account/session", "/api/account/login"]);
+  assert.deepEqual(navigations, ["/"]);
+
+  // On the dashboard, simultaneous expired requests trigger one navigation.
+  delete nodes["signin-form"];
+  await Promise.all([assert.rejects(denied(), {status:401}), assert.rejects(denied(), {status:401})]);
+  assert.deepEqual(navigations, ["/", "/"]);
+});
+
 function browser(selection = "", programmes = [{id:"a", title:"Alpha"}, {id:"b", title:"Beta"}]) {
   const paths = [];
   let click;
