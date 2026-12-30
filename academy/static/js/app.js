@@ -660,6 +660,11 @@
       select.value = active;
       select.addEventListener("change", function () {
         setActiveProgrammeId(select.value);
+        // Detail URLs belong to the previous curriculum, including numbered weeks.
+        if (/^\/(activities|quizzes|weeks)\//.test(global.location.pathname)) {
+          global.location.replace("/curriculum");
+          return;
+        }
         global.location.reload();
       });
     } catch (_error) {

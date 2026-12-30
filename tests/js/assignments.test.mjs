@@ -5,6 +5,35 @@ import vm from "node:vm";
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
+test("programme changes leave old detail URLs and keep shared pages", async () => {
+  for (const pathname of ["/activities/day-01-dbms-w01-foundations", "/quizzes/q", "/weeks/7", "/", "/progress"]) {
+    let change, saved = "endterm";
+    const visits = [];
+    const select = {
+      appendChild() {},
+      addEventListener(type, fn) { if (type === "change") change = fn; }
+    };
+    const document = {
+      readyState: "complete", addEventListener() {}, createElement: () => ({}),
+      getElementById: id => id === "programme-switcher" ? select : null
+    };
+    const window = {
+      localStorage: {getItem: () => saved, setItem: (_, value) => { saved = value; }},
+      location: {pathname, replace: url => visits.push(url), reload: () => visits.push(pathname)}
+    };
+    const programmes = [{id:"endterm"}, {id:"sprint"}];
+    const fetch = async () => ({ok:true, text:async () => JSON.stringify({programmes})});
+    vm.runInNewContext(readFileSync(new URL("../../academy/static/js/app.js", import.meta.url), "utf8"),
+                       {window, document, fetch});
+    await tick();
+    assert.equal(select.value, "endterm");
+    select.value = "sprint";
+    change();
+    assert.equal(saved, "sprint");
+    assert.deepEqual(visits, [pathname === "/" || pathname === "/progress" ? pathname : "/curriculum"]);
+  }
+});
+
 test("sign-in skips the switcher, accepts input and navigates only after login", async () => {
   const paths = [], navigations = [];
   let submit;
@@ -97,7 +126,7 @@ test("dashboard waits for explicit selection and uses the selected card across r
   assert.equal(page.window.reloaded, true);
   await page.dashboard();
   assert.match(page.root.innerHTML, /Active curriculum: Beta/);
-  assert.ok(page.paths.includes("/api/programmes/b/programme"));
+  assert.ok(page.paths.includes("/api/programmes/b/programme?view=summary"));
   assert.ok(!page.paths.some(p => p.includes("/a/")));
 });
 
