@@ -39,6 +39,20 @@
     }
   }
 
+  function foldAnswers(container) {
+    container.querySelectorAll("h3").forEach(function (heading) {
+      if (!["If you get stuck", "Check your work", "Answer"].includes(heading.textContent.trim())) return;
+      var panel = document.createElement("details");
+      var label = document.createElement("summary");
+      label.textContent = heading.textContent;
+      panel.appendChild(label);
+      heading.replaceWith(panel);
+      while (panel.nextElementSibling && !panel.nextElementSibling.matches("h1,h2,h3")) {
+        panel.appendChild(panel.nextElementSibling);
+      }
+    });
+  }
+
   function findActivityContext(week, activity) {
     if (!week) return { day: null, currentIndex: -1 };
     var day = null;
@@ -227,6 +241,7 @@
     if (markdown && typeof markdown.render === "function") {
       contentEl.innerHTML = markdown.render(activity.content || "");
       removeDuplicateHeading(contentEl, activity, day);
+      if (activity.guided_practice) foldAnswers(contentEl);
     } else {
       contentEl.innerHTML = A.emptyStateHtml({
         icon: "alert",

@@ -1789,6 +1789,18 @@ a.week-card:hover {
   line-height: 1.55;
 }
 
+#lesson-content details {
+  margin: 1rem 0;
+  padding: .8rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+#lesson-content summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
 .resources-card .resource-library {
   margin-top: 12px;
   font-size: 12.5px;

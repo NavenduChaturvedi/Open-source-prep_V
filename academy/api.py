@@ -11,9 +11,9 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from flask import Blueprint, current_app, jsonify, request, session
+from flask import Blueprint, current_app, jsonify, request, send_file, session
 
-from . import account, db, learning, outbox, programmes, quiz, sync
+from . import account, db, learning, outbox, programmes, quiz, revised_gsoc, sync
 from .auth_client import AuthApiError
 from .sync.client import SyncPermissionError
 from .cloud import (
@@ -326,7 +326,10 @@ def _cloud_curriculum(
     programme = require_assigned_programme(user_id, programme_id)
     if programme is None:
         return None
-    return list_curriculum(user_id, programme_id)
+    curriculum = list_curriculum(user_id, programme_id)
+    if curriculum and revised_gsoc.applies(user_id, curriculum["programme"]):
+        return revised_gsoc.present(curriculum)
+    return curriculum
 
 
 def _assigned_curriculum(programme_id: str | None) -> tuple[str, dict[str, Any]]:
@@ -385,6 +388,7 @@ def _cloud_activity_payload(
         "completed_at": completed_at,
         "file": None,
         "content": activity.get("body_markdown") if available else None,
+        "guided_practice": week.get("guided_practice", False) if week else False,
         "quiz": quiz_payload,
         "project_id": None,
         "milestone_id": None,
@@ -735,13 +739,25 @@ def _programme_payload(
 def list_programmes():
     user_id = _cloud_user()
     entries = cloud_list_assigned_programmes(user_id)
+    entries = [revised_gsoc.metadata(p) if revised_gsoc.applies(user_id, p) else p for p in entries]
     return jsonify({"count": len(entries), "programmes": entries})
 
 
 @api.get("/programmes/<programme_id>")
 def get_programme_metadata(programme_id: str):
     user_id = _cloud_user()
-    return jsonify(_assigned_metadata(user_id, programme_id))
+    programme = _assigned_metadata(user_id, programme_id)
+    if revised_gsoc.applies(user_id, programme):
+        programme = revised_gsoc.metadata(programme)
+    return jsonify(programme)
+
+
+@api.get("/programmes/<programme_id>/materials")
+def course_materials(programme_id: str):
+    user_id = _cloud_user()
+    if not revised_gsoc.applies(user_id, _assigned_metadata(user_id, programme_id)):
+        raise ApiError(404, "materials_not_found", "No materials available.")
+    return send_file(revised_gsoc.PACK, as_attachment=True)
 
 
 @api.put("/visibility")

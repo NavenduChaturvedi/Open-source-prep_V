@@ -676,6 +676,27 @@ def _authenticated_client(content_pack: Path, tmp_path: Path) -> object:
     return client
 
 
+def test_revised_gsoc_is_scoped_to_assigned_learner(content_pack, tmp_path):
+    from academy.revised_gsoc import LEARNER
+
+    client = _authenticated_client(content_pack, tmp_path)
+    base = f"/api/programmes/{_FAKE_PROGRAMME_ID}"
+    with patch("academy.api.require_assigned_programme", return_value=_FAKE_CURRICULUM["programme"]) as assigned, \
+         patch("academy.api.list_curriculum", return_value=_FAKE_CURRICULUM):
+        assert client.get(base + "/materials").status_code == 404
+        with client.session_transaction() as sess:
+            sess[SESSION_USER_KEY] = LEARNER
+        day = client.get(base + "/days/1").get_json()
+        assert day["title"] == "What is PowerShell, and why would I use it?"
+        assert "## Try it yourself" in day["activities"][0]["content"]
+        assert day["activities"][0]["guided_practice"]
+        with client.get(base + "/materials") as response:
+            assert response.data.startswith(b"PK")
+        assigned.return_value = None
+        assert client.get(base + "/materials").status_code == 404
+        assert client.get(base + "/days/1").status_code == 404
+
+
 def test_today_and_catch_up_without_start_date_return_409(
     content_pack: Path, tmp_path: Path
 ) -> None:
