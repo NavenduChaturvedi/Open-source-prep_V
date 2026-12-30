@@ -63,6 +63,15 @@ class LearningCloud(FakeSupabase):
             return self._json(200, attempt)
         if path == "/rest/v1/rpc/list_curriculum_quiz_attempts":
             return self._json(200, self.attempts.get((uid, body["p_quiz_id"]), []))
+        if path == "/rest/v1/curriculum_quiz_attempts":
+            assert query["owner_id"] == f"eq.{uid}"
+            assert "answers" not in query["select"]
+            return self._json(200, [
+                dict(row, quiz_id=quiz_id)
+                for (owner, quiz_id), attempts in self.attempts.items()
+                if owner == uid and quiz_id in query["quiz_id"]
+                for row in attempts
+            ])
         return super()._rest(request, path, query, body)
 
 
@@ -81,6 +90,28 @@ def learners(content_pack, tmp_path):
         client.environ_base["HTTP_X_CSRF_TOKEN"] = login.get_json()["csrf_token"]
         clients.append((client, uid, database))
     return cloud, *clients
+
+
+def test_summary_history_and_reader_request_budget(learners):
+    cloud, (a, uid, _), (b, _, _) = learners
+    cloud.attempts[uid, P + "review"] = [{"score": 1, "passed": True, "answers": "private"}]
+    cloud.attempts[uid, Q + "review"] = [{"score": 2}]
+    route = BASE + "/programme?view=summary&history=scores"
+    cloud.requests.clear()
+    result = a.get(route)
+    assert result.status_code == 200
+    assert b"private" not in result.data
+    assert [row["score"] for row in result.get_json()["quiz_history"]["review"]] == [1]
+    assert len([r for r in cloud.requests if r["path"].endswith("/programmes")]) == 1
+    assert len([r for r in cloud.requests if r["path"].endswith("/curriculum_quiz_attempts")]) == 1
+    assert all("body_markdown" not in r["query"].get("select", "") for r in cloud.requests)
+    assert b.get(route).get_json()["quiz_history"] == {"review": []}
+    assert b.get(OTHER + "/programme?view=summary&history=scores").status_code == 404
+    cloud.requests.clear()
+    activity = a.get(BASE + "/activities/exercise?context=week").get_json()
+    assert activity["week_context"]["days"][0]["activities"][0]["id"] == "exercise"
+    bodies = [r["query"] for r in cloud.requests if "body_markdown" in r["query"].get("select", "")]
+    assert len(bodies) == 1 and bodies[0]["activity_key"] == "eq.exercise"
 
 
 def test_progress_start_dates_and_history_follow_account_and_assignment(learners):

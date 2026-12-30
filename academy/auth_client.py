@@ -276,8 +276,17 @@ class SupabaseAuthClient:
     ) -> None:
         self.base_url = normalize_supabase_url(base_url)
         self.anon_key = validate_public_key(anon_key)
-        self._transport = transport
-        self._timeout = timeout or DEFAULT_TIMEOUT
+        # Reuse TLS connections across requests. Auth is per request and the
+        # shared client must never forward a previous response's cookies.
+        self._http = httpx.Client(
+            base_url=self.base_url, transport=transport, timeout=timeout or DEFAULT_TIMEOUT,
+            verify=True, follow_redirects=False,
+            event_hooks={"request": [self._strip_cookies]},
+        )
+
+    @staticmethod
+    def _strip_cookies(request: httpx.Request) -> None:
+        request.headers.pop("cookie", None)
 
     def __repr__(self) -> str:
         return f"SupabaseAuthClient(base_url={self.base_url!r})"
@@ -307,17 +316,8 @@ class SupabaseAuthClient:
         }
         if json_body is not None:
             kwargs["json"] = json_body
-        client_kwargs: dict[str, Any] = {
-            "base_url": self.base_url,
-            "timeout": self._timeout,
-            "verify": True,
-            "follow_redirects": False,
-        }
-        if self._transport is not None:
-            client_kwargs["transport"] = self._transport
         try:
-            with httpx.Client(**client_kwargs) as client:
-                return client.request(method, path, **kwargs)
+            return self._http.request(method, path, **kwargs)
         except httpx.TimeoutException as exc:
             raise AuthNetworkError() from exc
         except httpx.RequestError as exc:

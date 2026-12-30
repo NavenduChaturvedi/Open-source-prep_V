@@ -90,7 +90,7 @@
         });
         return;
       }
-      var programme = await A.api.get("/api/programme");
+      var programme = await A.api.get("/api/programme?view=summary");
       var weeks = Array.isArray(programme.weeks) ? programme.weeks : [];
       renderSummary(programme, weeks);
       if (!weeks.length) {

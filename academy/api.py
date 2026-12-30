@@ -25,6 +25,7 @@ from .cloud import (
     list_programmes as cloud_list_programmes,
     list_question_banks,
     list_quiz_attempts as cloud_list_quiz_attempts,
+    quiz_history_summary,
     read_start_date as cloud_read_start_date,
     set_start_date as cloud_set_start_date,
     submit_quiz_attempt as cloud_submit_quiz_attempt,
@@ -326,9 +327,16 @@ def _cloud_curriculum(
     programme = require_assigned_programme(user_id, programme_id)
     if programme is None:
         return None
-    curriculum = list_curriculum(user_id, programme_id)
-    if curriculum and revised_gsoc.applies(user_id, curriculum["programme"]):
-        return revised_gsoc.present(curriculum)
+    revised = revised_gsoc.applies(user_id, programme)
+    summary = request.args.get("view") == "summary" or request.endpoint in {
+        "api.get_quiz", "api.submit_quiz_attempt", "api.list_quiz_attempts",
+    }
+    curriculum = list_curriculum(
+        user_id, programme, include_bodies=not (revised or summary),
+        activity_key=(request.view_args or {}).get("activity_id"),
+    )
+    if revised:
+        return revised_gsoc.present(curriculum, include_bodies=not summary)
     return curriculum
 
 
@@ -817,8 +825,24 @@ def get_programme(programme_id: str | None = None):
     weeks_payload = _cloud_organise_weeks(
         programme, weeks, activities, quiz_map, completed_map
     )
+    on_date = _request_date(programme)
+    history = {}
+    if request.args.get("history") == "scores":
+        try:
+            history["quiz_history"] = quiz_history_summary(user_id, quizzes)
+        except account.AccountError as exc:
+            if exc.status_code in (401, 403):
+                raise
+            # A history outage should not hide the rest of the learner's progress.
+            history["quiz_history"] = None
+    if request.args.get("view") == "summary":
+        for week in weeks_payload:
+            week.pop("resources_markdown", None)
     return jsonify(
         {
+            **history,
+            "date": on_date.isoformat(),
+            "scheduled_day": learning.scheduled_day_number(start_date, on_date) if start_date else None,
             "id": programme.get("client_key") or str(programme["id"]),
             "programme_id": str(programme["id"]),
             "title": programme["title"],
@@ -829,7 +853,7 @@ def get_programme(programme_id: str | None = None):
             "daily_minutes": programme.get("daily_minutes") or 90,
             "start_date": start_date.isoformat() if start_date else None,
             "weeks": weeks_payload,
-            "projects": [],
+            "projects": _project_list(programme)["projects"],
         }
     )
 
@@ -857,7 +881,8 @@ def get_week(week_number: int, programme_id: str | None = None):
     week_payload = next((w for w in weeks_payload if w["week"] == week_number), None)
     if week_payload is None:
         raise ApiError(404, "week_not_found", f"Unknown week '{week_number}'")
-    return jsonify({**week_payload, "total_weeks": len(weeks)})
+    return jsonify({**week_payload, "total_weeks": len(weeks),
+                    **_project_list(curriculum["programme"])})
 
 
 @api.get("/days/<int:day_number>")
@@ -908,6 +933,11 @@ def get_activity(activity_id: str, programme_id: str | None = None):
         )
     week = week_by_id.get(str(activity["week_id"]))
     payload = _cloud_activity_payload(activity, week, quiz_map, completed_map)
+    if week and request.args.get("context") == "week":
+        siblings = [dict(row, body_markdown=None) for row in activities if row["week_id"] == week["id"]]
+        payload["week_context"] = _cloud_organise_weeks(
+            curriculum["programme"], [week], siblings, quiz_map, completed_map
+        )[0]
     return jsonify(payload)
 
 
@@ -1176,8 +1206,11 @@ def get_attempt(attempt_id: str, programme_id: str | None = None):
 @api.get("/projects")
 @api.get("/programmes/<programme_id>/projects")
 def list_projects(programme_id: str | None = None):
-    user_id, curriculum = _assigned_curriculum(programme_id)
-    programme = curriculum["programme"]
+    programme = _assigned_metadata(_cloud_user(), programme_id)
+    return jsonify(_project_list(programme))
+
+
+def _project_list(programme):
     projects_raw = programme.get("projects") or []
     projects = []
     for project in projects_raw:
@@ -1193,7 +1226,7 @@ def list_projects(programme_id: str | None = None):
                 },
             }
         )
-    return jsonify({"count": len(projects), "projects": projects})
+    return {"count": len(projects), "projects": projects}
 
 
 @api.get("/projects/<project_id>")

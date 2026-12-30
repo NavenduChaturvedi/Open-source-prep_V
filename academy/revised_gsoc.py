@@ -64,7 +64,7 @@ def _edition():
     return days, weeks
 
 
-def present(curriculum):
+def present(curriculum, *, include_bodies=True):
     days, weeks = _edition()
     programme = metadata(curriculum["programme"])
     download = f"[Download labs, worksheet and course files (ZIP)](/api/programmes/{programme['id']}/materials)"
@@ -84,7 +84,7 @@ def present(curriculum):
         kind = row["activity_type"]
         if kind != "quiz":
             prefix = {"lesson": "", "exercise": "Practice · ", "review": "Review · "}[kind]
-            item.update(title=prefix + day["title"], body_markdown=day[kind] + "\n\n" + download)
+            item.update(title=prefix + day["title"], body_markdown=day[kind] + "\n\n" + download if include_bodies else None)
         activities.append(item)
     activities.sort(key=lambda a: (a["day_number"], ORDER.index(a["activity_type"])))
     programme["total_activities"] = len(activities)

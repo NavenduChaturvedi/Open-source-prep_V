@@ -377,33 +377,13 @@
         });
         return;
       }
-      var topResults = await Promise.allSettled([
-        A.api.get("/api/programme"),
-        A.api.get("/api/projects")
-      ]);
-      if (topResults[0].status !== "fulfilled") throw topResults[0].reason;
-
-      var programme = topResults[0].value;
-      var projects = [];
+      var programme = await A.api.get("/api/programme?view=summary&history=scores");
+      var projects = programme.projects || [];
       var projectsError = null;
-      if (topResults[1].status === "fulfilled") {
-        projects = Array.isArray(topResults[1].value.projects) ? topResults[1].value.projects : [];
-      } else {
-        projectsError = topResults[1].reason;
-      }
 
       var readyWeeks = (programme.weeks || []).filter(function (week) { return week.status === "ready"; });
-      var weekResults = await Promise.allSettled(readyWeeks.map(function (week) {
-        return A.api.get("/api/weeks/" + week.week);
-      }));
-
-      var weekDetails = [];
+      var weekDetails = readyWeeks.slice().sort(function (a, b) { return a.week - b.week; });
       var weekErrors = [];
-      weekResults.forEach(function (result, index) {
-        if (result.status === "fulfilled") weekDetails.push(result.value);
-        else weekErrors.push({ week: readyWeeks[index], error: result.reason });
-      });
-      weekDetails.sort(function (a, b) { return a.week - b.week; });
 
       var quizList = [];
       var quizIds = Object.create(null);
@@ -427,15 +407,10 @@
       });
       quizList.sort(function (a, b) { return a.week - b.week || a.day - b.day; });
 
-      var attemptResults = await Promise.allSettled(quizList.map(function (item) {
-        return A.api.get("/api/quizzes/" + encodeURIComponent(item.quizId) + "/attempts");
-      }));
-      attemptResults.forEach(function (result, index) {
-        if (result.status === "fulfilled") {
-          quizList[index].attempts = Array.isArray(result.value.attempts) ? result.value.attempts : [];
-        } else {
-          quizList[index].attemptsError = result.reason;
-        }
+      quizList.forEach(function (item) {
+        var attempts = programme.quiz_history && programme.quiz_history[item.quizId];
+        if (Array.isArray(attempts)) item.attempts = attempts;
+        else item.attemptsError = new Error("Please retry shortly.");
       });
 
       renderPage({

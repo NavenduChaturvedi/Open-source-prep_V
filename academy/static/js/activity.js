@@ -455,7 +455,7 @@
 
     A.setLoading(root, "Opening activity…");
     try {
-      var activity = await A.api.get("/api/activities/" + encodeURIComponent(activityId));
+      var activity = await A.api.get("/api/activities/" + encodeURIComponent(activityId) + "?context=week");
 
       if (activity.available && activity.quiz && activity.quiz.id) {
         root.innerHTML =
@@ -469,7 +469,7 @@
         return;
       }
 
-      var requests = [A.api.get("/api/weeks/" + activity.week)];
+      var requests = [activity.week_context || A.api.get("/api/weeks/" + activity.week)];
       if (activity.project_id) {
         requests.push(A.api.get("/api/projects/" + encodeURIComponent(activity.project_id)));
       } else {

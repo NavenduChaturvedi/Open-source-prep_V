@@ -516,75 +516,36 @@
   }
 
   async function loadProgrammeDetail(programmeId) {
-    var results = await Promise.allSettled([
-      A.api.get("/api/programmes/" + encodeURIComponent(programmeId) + "/programme"),
-      A.api.get("/api/programmes/" + encodeURIComponent(programmeId) + "/projects")
-    ]);
-    if (results[0].status !== "fulfilled") throw results[0].reason;
-
-    var programme = results[0].value;
+    var programme = await A.api.get("/api/programmes/" + encodeURIComponent(programmeId) + "/programme?view=summary");
     TOTAL_DAYS = programme.total_days || (programme.weeks || []).length * 7;
-    var projects = [];
-    var projectsError = null;
-    if (results[1].status === "fulfilled") {
-      projects = Array.isArray(results[1].value.projects) ? results[1].value.projects : [];
-    } else {
-      projectsError = results[1].reason;
-    }
-
+    var days = programme.weeks.flatMap(function (week) { return week.days; });
+    var current = programme.scheduled_day;
     var today = null;
-    var todayError = null;
     var catchUp = null;
-    var catchUpError = null;
     var upcomingDays = [];
-    var previewDay = null;
-    var previewError = null;
-
     if (programme.start_date) {
-      var scheduleResults = await Promise.allSettled([
-        A.api.get("/api/programmes/" + encodeURIComponent(programmeId) + "/today"),
-        A.api.get("/api/programmes/" + encodeURIComponent(programmeId) + "/catch-up")
-      ]);
-      if (scheduleResults[0].status === "fulfilled") today = scheduleResults[0].value;
-      else todayError = scheduleResults[0].reason;
-      if (scheduleResults[1].status === "fulfilled") catchUp = scheduleResults[1].value;
-      else catchUpError = scheduleResults[1].reason;
-
-      var upcomingStart = null;
-      if (today && today.status === "active" && today.day_number) {
-        upcomingStart = today.day_number + 1;
-      } else if (today && today.status === "before_start") {
-        upcomingStart = 1;
-      }
-
-      if (upcomingStart && upcomingStart <= TOTAL_DAYS) {
-        var dayNumbers = [upcomingStart, upcomingStart + 1].filter(function (n) { return n <= TOTAL_DAYS; });
-        var dayResults = await Promise.allSettled(dayNumbers.map(function (n) {
-          return A.api.get("/api/programmes/" + encodeURIComponent(programmeId) + "/days/" + n);
-        }));
-        upcomingDays = dayResults
-          .filter(function (result) { return result.status === "fulfilled"; })
-          .map(function (result) { return result.value; });
-      }
-    } else {
-      try {
-        previewDay = await A.api.get("/api/programmes/" + encodeURIComponent(programmeId) + "/days/1");
-      } catch (error) {
-        previewError = error;
-      }
+      var day = days.find(function (item) { return item.day === current; });
+      today = {
+        date: programme.date,
+        start_date: programme.start_date,
+        day_number: current,
+        day: day,
+        status: day ? "active" : (current < 1 ? "before_start" : "after_end")
+      };
+      var missed = days.filter(function (item) { return item.day < current && item.week_status === "ready"; })
+        .flatMap(function (item) { return item.activities; })
+        .filter(function (item) { return !item.completed; });
+      catchUp = { count: missed.length, activities: missed };
+      upcomingDays = days.filter(function (item) { return item.day > current; }).slice(0, 2);
     }
 
     renderDashboard({
       programme: programme,
-      projects: projects,
-      projectsError: projectsError,
+      projects: programme.projects || [],
       today: today,
-      todayError: todayError,
       catchUp: catchUp,
-      catchUpError: catchUpError,
       upcomingDays: upcomingDays,
-      previewDay: previewDay,
-      previewError: previewError
+      previewDay: programme.start_date ? null : days[0]
     });
   }
 

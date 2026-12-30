@@ -6,6 +6,7 @@ Runtime data is never fetched from or persisted to SQLite.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from typing import Any
 
@@ -120,68 +121,56 @@ def cloud_list_assigned_programmes(user_id: str) -> list[dict[str, Any]]:
     return cloud_call(user_id, operation)
 
 
-def list_curriculum(user_id: str, programme_id: str) -> dict[str, Any] | None:
-    """Fetch one cloud programme, weeks, and activities in one adapter result."""
+# Limit fan-out across concurrent page loads in each worker process.
+_reads = ThreadPoolExecutor(max_workers=8, thread_name_prefix="curriculum")
+
+
+def list_curriculum(
+    user_id: str, programme: dict[str, Any], *,
+    include_bodies: bool = True, activity_key: str | None = None,
+) -> dict[str, Any]:
+    """Read independent tables only after the caller has verified assignment."""
     client = account.get_service().api_client()
+    scope = {"programme_id": f"eq.{programme['id']}"}
+    fields = "id,week_id,activity_key,day_number,title,activity_type,estimated_minutes,day_title,day_goal"
+    endterm = programme.get("client_key") == "iitm-mad1-dbms-endterm-2027-01-10"
+    if endterm:
+        fields += ",references_json"
+    if include_bodies and not activity_key:
+        fields += ",body_markdown"
 
     def operation(token: str):
-        programme = client.api_request(
-            token,
-            "GET",
-            "/rest/v1/programmes",
-            params={
-                "select": "id,client_key,title,description,total_days,total_activities,days_per_week,daily_minutes,projects",
-                "id": f"eq.{programme_id}",
-            },
-        )
-        if not isinstance(programme, list) or not programme:
-            return None
-        weeks = client.api_request(
-            token,
-            "GET",
-            "/rest/v1/programme_weeks",
-            params={
-                "select": "id,week_number,title,theme,objectives,status",
-                "programme_id": f"eq.{programme_id}",
-                "order": "week_number.asc",
-            },
-        )
-        activities = client.api_request(
-            token,
-            "GET",
-            "/rest/v1/activities",
-            params={
-                "select": "id,week_id,activity_key,day_number,title,activity_type,estimated_minutes,body_markdown,references_json,day_title,day_goal",
-                "programme_id": f"eq.{programme_id}",
-                "order": "day_number.asc",
-            },
-        )
-        progress = client.api_request(
-            token,
-            "GET",
-            "/rest/v1/activity_progress",
-            params={
-                "select": "activity_id,completed,completed_at",
-                "owner_id": f"eq.{user_id}",
-                "completed": "eq.true",
-            },
-        )
-        quizzes = client.api_request(
-            token,
-            "GET",
-            "/rest/v1/curriculum_quizzes",
-            params={
-                "select": "id,activity_id,quiz_key,title,pass_percentage,content_version",
-                "programme_id": f"eq.{programme_id}",
-            },
-        )
-        if not all(isinstance(value, list) for value in (weeks, activities, progress, quizzes)):
-            raise AuthProtocolError()
-        if programme[0].get("client_key") == "iitm-mad1-dbms-endterm-2027-01-10":
+        def read(table, columns, **params):
+            rows = client.api_request(token, "GET", "/rest/v1/" + table,
+                                      params={"select": columns, **params})
+            if not isinstance(rows, list):
+                raise AuthProtocolError()
+            return rows
+
+        jobs = [
+            _reads.submit(read, "programme_weeks", "id,week_number,title,theme,objectives,status",
+                          **scope, order="week_number.asc"),
+            _reads.submit(read, "activities", fields, **scope, order="day_number.asc"),
+            _reads.submit(read, "activity_progress", "activity_id,completed,completed_at",
+                          owner_id=f"eq.{user_id}", completed="eq.true"),
+            _reads.submit(read, "curriculum_quizzes",
+                          "id,activity_id,quiz_key,title,pass_percentage,content_version", **scope),
+        ]
+        body_job = None
+        if include_bodies and activity_key:
+            body_job = _reads.submit(read, "activities", "activity_key,body_markdown",
+                                     **scope, activity_key=f"eq.{activity_key}")
+        weeks, activities, progress, quizzes = (job.result() for job in jobs)
+        if body_job:
+            bodies = {r["activity_key"]: r.get("body_markdown") for r in body_job.result()}
+            for item in activities:
+                if item["activity_key"] == activity_key:
+                    item["body_markdown"] = bodies.get(activity_key)
+        if endterm:
             activities.sort(key=lambda row: (row["day_number"], row["references_json"][0]["session_order"]))
         activity_ids = {row["id"] for row in activities}
         return {
-            "programme": programme[0],
+            "programme": programme,
             "weeks": weeks,
             "activities": activities,
             "progress": [row for row in progress if row["activity_id"] in activity_ids],
@@ -325,6 +314,42 @@ def submit_quiz_attempt(user_id: str, quiz_id: str, answers: dict[str, Any], sub
         )
         if not isinstance(result, dict):
             raise AuthProtocolError()
+        return result
+
+    return cloud_call(user_id, operation)
+
+
+def quiz_history_summary(user_id: str, quizzes: list[dict[str, Any]]) -> dict[str, list]:
+    """Fetch only scorecard fields for quizzes in the verified programme."""
+    client = account.get_service().api_client()
+    keys = {str(q["id"]): q.get("quiz_key") or str(q["id"]) for q in quizzes}
+
+    def operation(token: str):
+        result = {key: [] for key in keys.values()}
+        ids = list(keys)
+        # Bound both the URL length and page size for large programmes.
+        for index in range(0, len(ids), 50):
+            batch = ids[index:index + 50]
+            offset = 0
+            while True:
+                rows = client.api_request(token, "GET", "/rest/v1/curriculum_quiz_attempts", params={
+                    "owner_id": f"eq.{user_id}",
+                    "quiz_id": "in.(" + ",".join(batch) + ")",
+                    "select": "quiz_id,submitted_at,score,max_score,percentage:result->percentage,passed:result->passed",
+                    "order": "submitted_at.desc,id.desc",
+                    "limit": "500", "offset": str(offset),
+                })
+                if not isinstance(rows, list):
+                    raise AuthProtocolError()
+                for row in rows:
+                    if row["quiz_id"] in batch:
+                        result[keys[row["quiz_id"]]].append({
+                            field: row.get(field) for field in
+                            ("submitted_at", "score", "max_score", "percentage", "passed")
+                        })
+                if len(rows) < 500:
+                    break
+                offset += len(rows)
         return result
 
     return cloud_call(user_id, operation)

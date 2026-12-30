@@ -269,21 +269,8 @@
 
     A.setLoading(root, "Loading week " + weekNumber + "…");
     try {
-      var results = await Promise.allSettled([
-        A.api.get("/api/weeks/" + weekNumber),
-        A.api.get("/api/projects")
-      ]);
-      if (results[0].status !== "fulfilled") throw results[0].reason;
-
-      var week = results[0].value;
-      var projects = [];
-      var projectsError = null;
-      if (results[1].status === "fulfilled") {
-        projects = Array.isArray(results[1].value.projects) ? results[1].value.projects : [];
-      } else {
-        projectsError = results[1].reason;
-      }
-      renderWeek(week, projects, projectsError);
+      var week = await A.api.get("/api/weeks/" + weekNumber + "?view=summary");
+      renderWeek(week, week.projects || [], null);
     } catch (error) {
       var isNotFound = error && error.status === 404;
       root.innerHTML = A.errorStateHtml({

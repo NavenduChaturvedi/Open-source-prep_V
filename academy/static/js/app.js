@@ -183,9 +183,18 @@
     return data;
   }
 
+  var programmeListRequest;
   var api = {
     request: request,
     get: function (path) {
+      if (path === "/api/programmes") {
+        if (!programmeListRequest) {
+          programmeListRequest = request(path, { method: "GET" }).finally(function () {
+            programmeListRequest = null;
+          });
+        }
+        return programmeListRequest;
+      }
       return request(path, { method: "GET" });
     },
     post: function (path, body, options) {
@@ -619,7 +628,7 @@
     var select = document.getElementById("programme-switcher");
     if (!select) return;
     try {
-      var data = await request("/api/programmes");
+      var data = await api.get("/api/programmes");
       var programmes = data && Array.isArray(data.programmes) ? data.programmes : [];
       if (!programmes.length) {
         setActiveProgrammeId("");

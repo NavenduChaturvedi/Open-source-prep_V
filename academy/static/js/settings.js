@@ -755,7 +755,7 @@
     A.setLoading(root, "Loading settings…");
     try {
       var results = await Promise.allSettled([
-        A.getActiveProgrammeId() ? A.api.get("/api/programme") : null,
+        A.getActiveProgrammeId() ? A.api.get("/api/programme?view=summary") : null,
         A.api.get("/api/health"),
         A.api.get("/api/account/session"),
         A.api.get("/api/sync/status")
