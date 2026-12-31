@@ -30,6 +30,58 @@ def test_launcher_icon_assets_are_valid() -> None:
     assert ICON_ICO.is_file()
 
 
+def test_setup_check_never_opens_browser(monkeypatch):
+    _, root = _make_tk_root()
+    monkeypatch.setattr(launcher.tk, "Tk", lambda: root)
+    monkeypatch.setattr(launcher.webbrowser, "open", lambda *a, **kw: pytest.fail("Browser opened"))
+    assert launcher.main(["--check"]) == 0
+
+
+def test_setup_retry_and_launch(monkeypatch, tmp_path):
+    _, root = _make_tk_root()
+    attempts, opened = [], []
+
+    def worker(folder, events):
+        attempts.append(folder)
+        events.put(("line", "==> Checking Python"))
+        events.put(("line", "==> Installing packages"))
+        if len(attempts) == 1:
+            events.put(("line", "Network unavailable"))
+            events.put(("exit", 1))
+        else:
+            events.put(("line", "==> Checking launcher"))
+            events.put(("line", "==> Creating shortcut"))
+            events.put(("exit", 0))
+
+    monkeypatch.setattr(launcher, "run_setup", worker)
+    monkeypatch.setattr(launcher.webbrowser, "open", lambda url, new: opened.append(url) or True)
+    app = AcademyLauncher(root, setup=True, desktop_dir=str(tmp_path))
+    try:
+        for attempt in range(2):
+            app.primary.invoke()
+            assert app.primary.instate(["disabled"])
+            root.after(2000, root.quit)
+            def wait_for_exit():
+                if app.running:
+                    root.after(10, wait_for_exit)
+                else:
+                    root.quit()
+            wait_for_exit()
+            root.mainloop()
+            assert not app.running
+            if attempt == 0:
+                assert app.step == 1
+                assert app.log.winfo_manager()
+                assert "Network unavailable" in app.log.get("1.0", "end")
+        assert app.step == len(launcher.STEPS)
+        assert attempts == [str(tmp_path)] * 2
+        assert not opened
+        app.primary.invoke()
+        assert opened == [RAILWAY_URL]
+    finally:
+        app.on_close()
+
+
 def test_browser_open_uses_railway_url(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[tuple[str, int]] = []
 

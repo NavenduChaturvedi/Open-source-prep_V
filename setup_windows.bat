@@ -1,5 +1,11 @@
 @echo off
 setlocal
+title LUMORA Setup
+if not "%~1"=="" goto console
+powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%~dp0setup_windows.ps1" -Gui
+exit /b %ERRORLEVEL%
+
+:console
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup_windows.ps1" %*
 set "EXIT_CODE=%ERRORLEVEL%"
 echo.

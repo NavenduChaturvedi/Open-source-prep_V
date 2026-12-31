@@ -152,6 +152,19 @@ Security is built around Supabase authentication and PostgreSQL Row Level Securi
 
 ---
 
+## Windows desktop setup
+
+Install Python 3.11 or newer with Tcl/Tk, then double-click `setup_windows.bat`.
+Select **Start setup** to prepare the virtual environment, install packages,
+verify the launcher and create the LUMORA desktop shortcut. Use **Show details**
+to inspect the log. If a step fails, correct the issue and select **Retry setup**.
+
+Keep the project folder in place. The shortcut opens the hosted workspace in
+your default browser. You can close the launcher afterwards.
+
+For terminal setup, run `setup_windows.bat -Console`. To choose another shortcut
+folder, run `setup_windows.bat -DesktopDir "C:\Path To Folder"`.
+
 ## 🚀 Deployment
 
 The application is deployed using Railway, with Supabase providing the database and authentication infrastructure.

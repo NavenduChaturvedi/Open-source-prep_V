@@ -1,6 +1,8 @@
 [CmdletBinding()]
 param(
-    [string]$DesktopDir = ""
+    [string]$DesktopDir = "",
+    [switch]$Gui,
+    [switch]$Console
 )
 
 $ErrorActionPreference = "Stop"
@@ -120,6 +122,31 @@ function Find-BootstrapPython {
     throw "Python was not found. Install Python 3.11 or newer from https://www.python.org/downloads/windows/ and make sure 'Add python.exe to PATH' (or the Python Launcher) is enabled, then run setup again."
 }
 
+if ($Gui) {
+    try {
+        if (Test-PythonVersion $venvPython) {
+            $python = $venvPython
+            $prefix = @()
+        } else {
+            $bootstrap = Find-BootstrapPython
+            $python = $bootstrap.Command
+            $prefix = $bootstrap.PrefixArgs
+        }
+        $options = @("--setup")
+        if ($DesktopDir) { $options += @("--desktop-dir", $DesktopDir) }
+        & $python @prefix $launcher @options
+        if ($LASTEXITCODE -ne 0) {
+            throw "Could not open setup. Check that launcher.py is present and Python includes Tcl/Tk. Run setup_windows.bat -Console for details."
+        }
+        return
+    } catch {
+        Add-Type -AssemblyName System.Windows.Forms
+        [void][System.Windows.Forms.MessageBox]::Show($_.Exception.Message, "LUMORA setup", "OK", "Error")
+        exit 1
+    }
+}
+
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 Write-Host ""
 Write-Host "LUMORA - Windows setup" -ForegroundColor White
 Write-Host "Project: $projectRoot"
@@ -147,7 +174,8 @@ if (Test-Path -LiteralPath $venvPython) {
 else {
     $bootstrap = Find-BootstrapPython
     Write-Host ("Using Python {0}.{1} from {2} to create .venv" -f $bootstrap.Major, $bootstrap.Minor, $bootstrap.Command)
-    & $bootstrap.Command @($bootstrap.PrefixArgs) -m venv $venvDir
+    $prefix = $bootstrap.PrefixArgs
+    & $bootstrap.Command @prefix -m venv $venvDir
     if ($LASTEXITCODE -ne 0) {
         throw "Could not create the virtual environment at $venvDir."
     }
